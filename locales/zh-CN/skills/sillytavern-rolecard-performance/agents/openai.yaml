@@ -1,0 +1,4 @@
+interface:
+  display_name: "测量角色卡开销"
+  short_description: "测量卡片体积、提示长度、资源负担与运行样本，比较实测差异。"
+  default_prompt: "使用 $sillytavern-rolecard-performance。用相同样本建立基线，说明开销来自哪里，哪些可以安全缩减。"

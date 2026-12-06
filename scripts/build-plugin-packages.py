@@ -26,6 +26,7 @@ COMMON_FILES = {
 }
 MANIFESTS = {"Codex": ".codex-plugin/plugin.json", "Claude-ZCode": ".claude-plugin/plugin.json"}
 CODEX_ONLY = {"scripts/register-local.ps1", "scripts/install-codex-skills.py"}
+CODEX_LOCALE_FILES = {"scripts/check-codex-locales.py"}
 # Claude Code plugin components discovered at the plugin root; Codex never receives them.
 CLAUDE_ONLY_PREFIXES = ("hooks/", "agents/")
 RUNTIME_PATHS = {
@@ -75,8 +76,8 @@ def committed_files(repo, ref):
         tracked[path.decode("utf-8")] = (mode, kind, oid)
     selected = {
         name: value for name, value in tracked.items()
-        if name in COMMON_FILES or name in MANIFESTS.values() or name in CODEX_ONLY
-        or name.startswith(("skills/", "docs/", "host-adapters/") + CLAUDE_ONLY_PREFIXES)
+        if name in COMMON_FILES or name in MANIFESTS.values() or name in CODEX_ONLY | CODEX_LOCALE_FILES
+        or name.startswith(("skills/", "docs/", "host-adapters/", "locales/") + CLAUDE_ONLY_PREFIXES)
     }
     require(COMMON_FILES | set(MANIFESTS.values()) | CODEX_ONLY <= selected.keys(),
             "missing required package file in committed source")
@@ -130,6 +131,27 @@ def validate_source(contents, selected, tracked=None):
     require(len(skills) > 0 and len(set(skills)) == len(skills), "package must contain unique native Skills")
     require(install.get("skillCount") == len(skills) and install.get("skills") == skills,
             "declared Skills do not match committed SKILL.md files")
+    if "codexSkillLanguages" in install:
+        require(CODEX_LOCALE_FILES <= selected.keys(), "missing Codex localization validator")
+        require(install["codexSkillLanguages"] == ["zh-CN", "en"], "unsupported Codex locale manifest")
+        for skill in skills:
+            for entry in ("SKILL.md", "agents/openai.yaml"):
+                require(f"locales/zh-CN/skills/{skill}/{entry}" in selected, f"missing Chinese {entry}: {skill}")
+        require(any(name.startswith("locales/en/skills/") for name in selected), "missing English locale")
+        catalogue = "locales/reviewed-sources.json"
+        require(catalogue in contents and "locales/authoring-rules.json" in contents,
+                "missing reviewed locale revisions or authoring rules")
+        for language in install["codexSkillLanguages"]:
+            require(f"locales/{language}/host-adapters/tavernweave-front-door.md" in selected,
+                    f"missing {language} front door")
+        localized = {name.split("/", 2)[2] for name in selected
+                     if name.startswith(("locales/en/", "locales/zh-CN/"))}
+        revisions = json_object(contents[catalogue], catalogue)
+        require(set(revisions) == localized, "locale revision inventory differs")
+        for source in localized:
+            require(source in contents, f"missing original resource: {source}")
+            data = contents[source].replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            require(hashlib.sha256(data).hexdigest() == revisions[source], f"stale locale revision: {source}")
     declared = list(install.get("requiredPaths", [])) + list(install.get("hostFrontDoor", {}).get("requiredSourcePaths", []))
     require(RUNTIME_PATHS <= selected.keys(), "plugin guide or runtime reference missing from package")
     require("skills/consult-tavernweave-library/references/plugin-runtime.md" in install.get("requiredPaths", []),
@@ -166,6 +188,16 @@ def validate_source(contents, selected, tracked=None):
         require(claude_plugin.get("presetAgentId") == f"{install['package']}:"
                 + claude_plugin["presetAgent"].rsplit("/", 1)[-1].removesuffix(".md"),
                 "Claude preset agent id must be <plugin>:<agent file name>")
+    agy_plugin = install.get("antigravityPlugin", {})
+    if agy_plugin:
+        require(agy_plugin.get("status") == "plugin-bundle", "invalid Antigravity plugin status")
+        for field in ("packageManifest", "logo", "i18n", "presetAgent", "presetAgentZhCN", "guide"):
+            path = agy_plugin.get(field)
+            require(isinstance(path, str) and path in selected,
+                    f"declared Antigravity plugin path missing from package: {path}")
+        build_script = agy_plugin.get("buildScript")
+        require(isinstance(build_script, str) and tracked is not None and build_script in tracked,
+                f"declared Antigravity build script missing from committed source: {build_script}")
     for host, manifest in manifests.items():
         require(manifest.get("name") == install["package"] and manifest.get("version") == version,
                 f"{host} manifest identity or version mismatch")
@@ -252,6 +284,89 @@ def verify_zip(path, names, contents, selected):
     return inventory
 
 
+def write_generated_zip(path, payload_map, stamp):
+    require(len(payload_map) <= 5000, "archive has too many entries")
+    require(sum(len(data) for _mode, data, _blob in payload_map.values()) <= 512 * 1024 * 1024,
+            "archive expands past 512 MiB")
+    with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for name in sorted(payload_map):
+            mode_str, data, _blob = payload_map[name]
+            require(len(data) <= 100 * 1024 * 1024, f"archive member too large: {name}")
+            info = zipfile.ZipInfo(ROOT + name, stamp)
+            info.create_system = 3
+            info.external_attr = int(mode_str, 8) << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, data, compresslevel=9)
+    require(path.stat().st_size <= 100_000_000, "compressed ZIP exceeds 100 MB")
+    inventory = []
+    seen = set()
+    with zipfile.ZipFile(path) as archive:
+        entries = archive.infolist()
+        require(len(entries) == len(payload_map) <= 5000, f"archive entry count mismatch: {path.name}")
+        require({entry.filename for entry in entries} == {ROOT + name for name in payload_map},
+                f"archive files differ from selection: {path.name}")
+        require(archive.testzip() is None, f"archive CRC failed: {path.name}")
+        for entry in entries:
+            safe_member(entry.filename, seen)
+            name = entry.filename[len(ROOT):]
+            data = archive.read(entry)
+            expected_mode, expected_bytes, blob_id = payload_map[name]
+            require(data == expected_bytes, f"archive byte mismatch: {name}")
+            inventory.append({"path": name, "gitBlob": blob_id, "bytes": len(data),
+                              "sha256": hashlib.sha256(data).hexdigest()})
+    return inventory
+
+
+def build_antigravity_payload(language, install, version, contents, selected):
+    agy = install["antigravityPlugin"]
+    template = json_object(contents[agy["packageManifest"]], agy["packageManifest"])
+    i18n_table = json_object(contents[agy["i18n"]], agy["i18n"])
+    require(language in i18n_table, f"missing Antigravity locale entry: {language}")
+    locale_meta = i18n_table[language]
+    payload = {}
+    for name in sorted(selected):
+        if name.startswith("skills/") and not re.fullmatch(r"skills/[^/]+/agents/openai\.yaml", name):
+            payload[name] = (selected[name][0], contents[name], selected[name][2])
+    prefix = f"locales/{language}/skills/"
+    for name in sorted(selected):
+        if name.startswith(prefix):
+            rel = name[len(f"locales/{language}/"):]
+            if not re.fullmatch(r"skills/[^/]+/agents/openai\.yaml", rel):
+                payload[rel] = (selected[name][0], contents[name], selected[name][2])
+    for common_doc in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+        payload[common_doc] = (selected[common_doc][0], contents[common_doc], selected[common_doc][2])
+    guide = agy["guide"]
+    payload["README.md"] = (selected[guide][0], contents[guide], selected[guide][2])
+    logo = agy["logo"]
+    payload["assets/logo.svg"] = (selected[logo][0], contents[logo], selected[logo][2])
+    agent_src = locale_meta["presetAgent"]
+    require(agent_src in selected, f"missing Antigravity preset agent blob: {agent_src}")
+    payload["agents/tavernweave.md"] = (selected[agent_src][0], contents[agent_src], selected[agent_src][2])
+    fd_local = f"locales/{language}/{install['hostFrontDoor']['managedBlock']}"
+    fd_src = fd_local if fd_local in contents else install["hostFrontDoor"]["managedBlock"]
+    fd_text = contents[fd_src].decode("utf-8").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").rstrip()
+    require(fd_text.startswith(f"<!-- tavernweave-host-front-door:begin version={version} -->"),
+            "Antigravity Front Door version mismatch")
+    rules_text = (
+        f"<!-- Generated from {fd_src}; edit the maintained source. -->\n"
+        f"{fd_text}\n\n{locale_meta['adapterRule'].rstrip()}\n"
+    )
+    rules_bytes = rules_text.encode("utf-8")
+    require(len(rules_bytes) <= 24000, "Generated AGY rule exceeds 24,000 bytes")
+    payload["rules/AGENTS.md"] = ("100644", rules_bytes, "generated")
+    manifest = {
+        **template,
+        "displayName": locale_meta["displayName"],
+        "version": version,
+        "description": locale_meta["description"],
+        "logo": "assets/logo.svg",
+        "suggestedPrompts": locale_meta["suggestedPrompts"],
+    }
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    payload["plugin.json"] = ("100644", manifest_bytes, "generated")
+    return payload
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -264,6 +379,7 @@ def build(repo, ref, output_dir):
     require(not output_dir.exists(), "output directory already exists; refusing to overwrite results")
     commit, tracked, selected = committed_files(repo, ref)
     contents = read_blobs(repo, selected)
+    install_meta = json_object(contents["tavernweave-install-manifest.json"], "install manifest")
     version, skills = validate_source(contents, selected, tracked)
     timestamp = int(git(repo, "show", "-s", "--format=%ct", commit))
     stamp = datetime.fromtimestamp(max(timestamp, 315532800), timezone.utc).timetuple()[:6]
@@ -278,7 +394,8 @@ def build(repo, ref, output_dir):
             if host == "Codex":
                 chosen -= {name for name in chosen if name.startswith(CLAUDE_ONLY_PREFIXES)}
             else:
-                chosen -= CODEX_ONLY
+                chosen -= CODEX_ONLY | CODEX_LOCALE_FILES
+                chosen -= {name for name in chosen if name.startswith("locales/")}
             target = temp / names[host]
             write_zip(target, chosen, contents, selected, stamp)
             inventories[host] = verify_zip(target, chosen, contents, selected)
@@ -298,6 +415,20 @@ def build(repo, ref, output_dir):
         }
         write_json(temp / marketplace_name, marketplace)
         sums = [(artifacts[host]["sha256"], names[host]) for host in MANIFESTS]
+        if install_meta.get("antigravityPlugin"):
+            for agy_key, lang, zname in (
+                ("Antigravity", "zh-CN", f"TavernWeave-Antigravity-v{version}.zip"),
+                ("Antigravity-en", "en", f"TavernWeave-Antigravity-en-v{version}.zip"),
+            ):
+                agy_target = temp / zname
+                agy_payload = build_antigravity_payload(lang, install_meta, version, contents, selected)
+                inventories[agy_key] = write_generated_zip(agy_target, agy_payload, stamp)
+                artifacts[agy_key] = {
+                    "file": agy_target.name, "bytes": agy_target.stat().st_size,
+                    "sha256": hashlib.sha256(agy_target.read_bytes()).hexdigest(),
+                    "fileCount": len(agy_payload), "language": lang,
+                }
+                sums.append((artifacts[agy_key]["sha256"], zname))
         sums.append((hashlib.sha256((temp / marketplace_name).read_bytes()).hexdigest(), marketplace_name))
         (temp / "SHA256SUMS.txt").write_text("".join(f"{sha}  {name}\n" for sha, name in sums),
                                              encoding="utf-8", newline="\n")

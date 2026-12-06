@@ -1,70 +1,49 @@
-# Retrofit and text cards
+# Adapting Existing Cards and Pure-Text Protocols
 
 ## Contents
 
-1. Retrofit scan
-2. Minimal MVU retrofit
-3. Text-card protocol
+1. Read-only inspection before editing
+2. Minimal MVU retrofits
+3. Structured text-only status blocks
 4. Preservation checks
-5. Inherited cards: continuation and derivative work
+5. Inherited-card workflow: continuation vs derivative
 
-## 1. Retrofit scan
+## 1. Read-only inspection before editing
 
-Before changing an existing card, inventory:
+Before changing an existing PNG or JSON card, inspect its active surfaces (`tw_card.py inspect` for single-file cards):
+- Classic prompt fields vs bound worldbook entries;
+- `first_mes` and `alternate_greetings` swipes;
+- Any inline text status block or MVU initialization/update dialect;
+- Character-local regexes, Tavern Helper script folders, embedded UIs, and remote CDN imports;
+- Whether maintained source files exist alongside the exported artifact.
 
-- voice and narrative anchors;
-- greetings and alternate branches;
-- existing state-like conventions in prose;
-- lorebook routing and optional content;
-- regex, scripts, UI, and external dependencies;
-- packaged artifacts versus maintained sources.
+Retain working structures—existing character palettes, stage controllers, or populated classic fields—unless the author specifically asks to restructure them. When fixing portrayal drift, run the [portrayal review checklist](character-review-and-correction.md) first so prompt-delivery misses are not misdiagnosed as profile prose flaws.
 
-Preserve the original experience unless the user explicitly requests redesign.
+## 2. Minimal MVU retrofits
 
-Existing personality palettes, face-based descriptions, stage controllers and effective
-field uses do not need conversion to the current [character-design method](character-design.md).
-For portrayal feedback, use [character-review-and-correction.md](character-review-and-correction.md)
-to distinguish source ambiguity, scene/preset effects and runtime delivery before
-proposing a change. Preserve player portrayal permission and existing saves; a
-creative diagnosis is not permission to install a stage runtime or rewrite the card.
+When adding persistent state to an existing card, introduce only the fields required by the new mechanic, pairing schema definitions, `[InitVar]`, update/hold rules, and prompt projection together (`tw_card.py add-kit` on standard projects). Leave static lore and descriptive details in the worldbook.
 
-## 2. Minimal MVU retrofit
+## 3. Structured text-only status blocks
 
-Start with the smallest state that unlocks the requested behavior. Add schema, shared initialization, update rules, and model projection as one complete chain. Do not variable-ize every noun merely because MVU is available.
+Cards that stay portable without helper scripts can track lightweight context via a short text block appended by the model each turn:
+- Fixed start/end delimiters;
+- Explicit required vs optional lines;
+- Carry-forward and summarization rules across turns;
+- Display-stage regex folding that hides raw delimiters on screen while keeping prompt history readable where needed.
 
-## 3. Text-card protocol
-
-A text card can maintain continuity with a compact, explicit state block that the model updates in prose. Define:
-
-- stable delimiters;
-- required and optional fields;
-- carry-forward behavior;
-- summary/archival rules;
-- how regex displays without deleting model-visible state.
-
-Do not introduce a variable runtime when the user wants a portable text-only card.
+Keep pure-text cards free of MVU runtime scripts when the author wants zero extension dependencies.
 
 ## 4. Preservation checks
 
-Compare before and after:
+Compare before and after across six surfaces: character voice, greeting premise, worldbook trigger behavior, token footprint, runtime dependencies, and PNG/JSON round-trip fidelity (including `chara`/`ccv3` sync and unknown extensions).
 
-- identity and tone;
-- opening semantics;
-- lorebook activation;
-- token footprint;
-- runtime dependencies;
-- import/export behavior.
+## 5. Inherited-card workflow: continuation vs derivative
 
-## 5. Inherited cards: continuation and derivative work
+When an author supplies an existing `.png` or `.json` card:
+1. **Inspect read-only first**: summarize cast, premise, greetings, UIs, worldbook entries, and runtime dependencies; note that extracted card payloads provide a working copy rather than the original creator's build repo.
+2. **Confirm continuation vs derivative scope**: clarify what must stay untouched, what changes first, and whether existing chat saves need to stay compatible.
+3. **Unpack into a separate working directory**: keep the original file untouched as a rollback baseline (`tw_card.py unpack <card> <dir>` once file writes are approved).
+4. **Land one scoped change first**: explain expected effect and trade-offs (for example, whether an edit affects new chats only or existing chat state as well).
+5. **Verify separately on fresh and existing chats**: test a fresh chat for opening and new-change behavior, and test a copy of an existing chat if save compatibility matters, before replacing the author's everyday card.
 
-Treat taking over a card as an independent starting path, including users who have only a PNG or JSON package:
-
-1. Inspect the supplied files and actual dependencies. Explain who the card is about, its main play loop, openings, UI, runtime requirements and known problems. Record missing material; extracted card data is a working source, not evidence of the original author's missing repository.
-2. Establish whether the user wants to continue the original direction or create a derivative. Ask only the decisions still open: what must stay, what should change, and which change matters first. Do not infer a redesign mandate from “二创”.
-3. Preserve the original and work on a traceable copy under the project's authorized path. Record which files are received originals, extracted working data, maintained sources and test exports. Use component extraction and pipeline skills only for their actual operations and permissions.
-4. Explain a small first change, its effect and the tradeoff. When the user is unsure, recommend one or two directions grounded in the inspected card. Continue after their creative choice without repeatedly asking the same questions.
-5. Compare new behavior and preserved behavior. For old chats, variables or saves, explain whether the change affects only new starts, requires migration, or still needs testing. Do not reset existing progress or test imports over the sole original card.
-6. Guide one actual trial: where to import/open, what to do, what should appear, and what evidence to bring back if it fails. Record local checks separately from observed SillyTavern use.
-7. After the first result, help the user request and complete one further modification within their scope. If a failure appears, explain the known cause versus uncertainty and recover from the preserved copy; do not discard the accepted creative decisions.
-
-For ongoing maintenance, reuse [creative-authority.md](creative-authority.md) and the existing continuation record. Keep the creator's guidance level in the client preference, not in card data or story prompts.
+Keep client guidance preferences in host configuration rather than embedding them inside card payloads.

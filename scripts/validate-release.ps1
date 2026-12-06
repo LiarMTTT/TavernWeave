@@ -365,6 +365,19 @@ foreach ($file in $textFiles) {
     if ($file.Extension -ieq '.md') {
         $markdownForLinks = [regex]::Replace($text, '(?ms)^```.*?^```\s*$', '')
         $markdownForLinks = [regex]::Replace($markdownForLinks, '`[^`\r\n]*`', '')
+        $markdownRelative = $file.FullName.Substring($PluginRoot.Length).TrimStart([char]92, [char]47).Replace([char]92, [char]47)
+        $linkDirectory = $file.DirectoryName
+        $allowedPrefix = $pluginRootPrefix
+        if ($markdownRelative -match '^locales/(?:zh-CN|en)/(?<source>skills/.+|host-adapters/.+)$') {
+            # Translations replace files at their common paths. Check links at the
+            # installed position; other skills and untranslated resources remain there.
+            $commonRelative = $Matches['source']
+            $linkDirectory = Split-Path -Parent (Join-Path $PluginRoot $commonRelative)
+            if ($commonRelative.StartsWith('skills/')) {
+                $allowedPrefix = (Join-Path $PluginRoot 'skills') + [System.IO.Path]::DirectorySeparatorChar
+            }
+            $markdownRelative = $commonRelative
+        }
         foreach ($match in [regex]::Matches($markdownForLinks, '\[[^\]]+\]\((?<target>[^)]+)\)')) {
             $target = $match.Groups['target'].Value.Trim().Trim('<', '>')
             if ($target -match '^(?:https?://|mailto:|codex:|#)') { continue }
@@ -372,18 +385,18 @@ foreach ($file in $textFiles) {
             if (-not $target) { continue }
             try { $target = [System.Uri]::UnescapeDataString($target) } catch { }
             try {
-                $resolved = [System.IO.Path]::GetFullPath((Join-Path $file.DirectoryName $target))
+                if ([System.IO.Path]::IsPathRooted($target)) { throw 'Expected a relative Markdown path.' }
+                $resolved = [System.IO.Path]::GetFullPath((Join-Path $linkDirectory $target))
             } catch {
                 Add-ValidationError "Invalid Markdown link target: $($file.FullName) -> $target"
                 continue
             }
-            if (-not $resolved.StartsWith($pluginRootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-                Add-ValidationError "Markdown link escapes plugin root: $($file.FullName) -> $target"
+            if (-not $resolved.StartsWith($allowedPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                Add-ValidationError "Markdown link escapes installation root: $($file.FullName) -> $target"
             } elseif (-not (Test-Path -LiteralPath $resolved)) {
                 Add-ValidationError "Broken Markdown link: $($file.FullName) -> $target"
             }
         }
-        $markdownRelative = $file.FullName.Substring($PluginRoot.Length).TrimStart([char]92, [char]47).Replace([char]92, [char]47)
         if ($markdownRelative -match '^skills/[^/]+/.+\.md$') {
             $bareScriptMatches = @()
             foreach ($codeBlock in [regex]::Matches($text, '(?ms)^```[^\r\n]*\r?\n(?<code>.*?)^```')) {
@@ -428,6 +441,22 @@ if (-not (Test-Path -LiteralPath $hostFrontDoorTest -PathType Leaf)) {
 }
 
 $nodeFiles = @($publicFiles | Where-Object { $_.Extension -iin @('.js', '.mjs') })
+$cardPython = Get-Command python -ErrorAction SilentlyContinue
+if (-not $cardPython) {
+    Add-ValidationError 'Python 3.9+ is required for the localized CLI and rolecard release gates.'
+} else {
+    $cardGates = @(
+        'scripts/check-codex-locales.py',
+        'tests/test_v2_distribution.py',
+        'tests/test_first_card_outline.py',
+        'skills/sillytavern-card-pipeline/tests/test_starter.py'
+    )
+    $cardGates += @(Get-ChildItem -LiteralPath (Join-Path $PluginRoot 'tests') -Filter 'test_card*.py' -File | ForEach-Object { 'tests/' + $_.Name })
+    foreach ($gate in $cardGates) {
+        $run = Invoke-NativeCapture -FilePath $cardPython.Source -Arguments @('-X', 'utf8', '-B', (Join-Path $PluginRoot $gate))
+        if ($run.ExitCode -ne 0) { Add-ValidationError ($gate + ': ' + ($run.Output -join ' ')) }
+    }
+}
 $workLibraryTests = Join-Path $PluginRoot 'skills\build-work-library\tests\test_work_library.py'
 if (Test-Path -LiteralPath $workLibraryTests -PathType Leaf) {
     $workLibraryPython = Get-Command python -ErrorAction SilentlyContinue
@@ -548,12 +577,95 @@ if (-not (Test-Path -LiteralPath $casePath -PathType Leaf) -or
         foreach ($extra in @($caseResultMap.Keys | Where-Object { $_ -notin $caseIds })) { Add-ValidationError "Unknown forward replay result: $extra" }
         foreach ($extra in @($adversarialResultMap.Keys | Where-Object { $_ -notin $adversarialIds })) { Add-ValidationError "Unknown adversarial replay result: $extra" }
 
+        $stale = @{}
         foreach ($skillDir in $skillDirs) {
             $property = $results.skillFingerprints.PSObject.Properties[$skillDir.Name]
             $actualFingerprint = Get-SkillFingerprint $skillDir.FullName
             if (-not $property -or [string]$property.Value -ne $actualFingerprint) {
-                Add-ValidationError "Replay evidence is stale for skill: $($skillDir.Name)"
+                $stale[$skillDir.Name] = $actualFingerprint
             }
+        }
+
+        # A source-contract review can carry compatible historical answers forward.
+        # Keep the full replay and its fingerprints intact. This receipt is specific
+        # to the historical records, original case definitions and reviewed source.
+        $reviewPath = Join-Path $PluginRoot 'tests\replay\source-review.json'
+        $reviewedSkills = @{}
+        if ($stale.Count -gt 0 -and (Test-Path -LiteralPath $reviewPath -PathType Leaf)) {
+            $review = Get-Content -LiteralPath $reviewPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($review.schemaVersion -ne 1 -or $review.kind -cne 'scoped-written-source-review' -or
+                -not [string]$review.reviewedAt -or -not [string]$review.scope -or
+                $review.history.resultsSha256 -cne (Get-PortableFileHash $resultsPath) -or
+                $review.history.forwardDefinitionsSha256 -cne (Get-PortableFileHash $casePath) -or
+                $review.history.adversarialDefinitionsSha256 -cne (Get-PortableFileHash $adversarialPath)) {
+                throw 'The scoped source review does not match the original case definitions and replay history.'
+            }
+
+            $receipts = @{ forward = @{}; adversarial = @{} }
+            $historicalResponseFiles = @{}
+            foreach ($row in @($review.cases)) {
+                $kind = [string]$row.kind
+                $id = [string]$row.id
+                if ($kind -cnotin @('forward', 'adversarial')) { throw "Unknown scoped replay case kind: $kind" }
+                $knownIds = if ($kind -eq 'forward') { $caseIds } else { $adversarialIds }
+                if ($id -cnotin $knownIds -or $receipts[$kind].ContainsKey($id) -or
+                    $row.historicalResponseSha256 -cnotmatch '^[0-9a-f]{64}$' -or
+                    -not [string]$row.rationale -or @($row.skills).Count -eq 0 -or
+                    $row.disposition -cnotin @('retained', 'separately-replayed')) {
+                    throw "Invalid scoped source-review evidence for case: $id"
+                }
+                foreach ($name in @($row.skills)) {
+                    if (-not $review.skills.PSObject.Properties[$name]) { throw "Unlisted source-review skill for case: $id" }
+                }
+                $historical = if ($kind -eq 'forward') { $caseResultMap[$id] } else { $adversarialResultMap[$id] }
+                $record = $historical.replayRecord
+                if ($row.historicalResponseFile -cne $record.responseFile -or
+                    $record.responseFile -cnotmatch '^runs/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.json$') {
+                    throw "Invalid historical response file for scoped case: $id"
+                }
+                if (-not $historicalResponseFiles.ContainsKey($record.responseFile)) {
+                    $historicalResponsePath = Join-Path (Split-Path -Parent $resultsPath) $record.responseFile
+                    $historicalResponseFiles[$record.responseFile] = (Get-Content -LiteralPath $historicalResponsePath -Raw -Encoding UTF8 | ConvertFrom-Json).cases
+                }
+                $answers = @($historicalResponseFiles[$record.responseFile] | Where-Object { $_.id -ceq $record.id })
+                if ($answers.Count -ne 1 -or -not [string]$answers[0].observedResponse) {
+                    throw "Missing complete historical response for scoped case: $id"
+                }
+                $algorithm = [System.Security.Cryptography.SHA256]::Create()
+                try {
+                    $bytes = [System.Text.Encoding]::UTF8.GetBytes([string]$answers[0].observedResponse)
+                    $answerHash = ([System.BitConverter]::ToString($algorithm.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
+                } finally { $algorithm.Dispose() }
+                if ($answerHash -cne $row.historicalResponseSha256) { throw "Historical response hash changed for scoped case: $id" }
+                if ($row.disposition -eq 'separately-replayed' -and
+                    (-not [string]$row.currentResponse -or -not [string]$row.independentAssessment)) {
+                    throw "Missing fresh written response or assessment for case: $id"
+                }
+                $receipts[$kind][$id] = $row
+            }
+
+            foreach ($item in $review.skills.PSObject.Properties) {
+                $name = [string]$item.Name
+                $history = $results.skillFingerprints.PSObject.Properties[$name]
+                if (-not $stale.ContainsKey($name) -or -not $history -or
+                    $item.Value.historicalFingerprint -cne $history.Value -or
+                    $item.Value.reviewedFingerprint -cne $stale[$name]) {
+                    throw "Scoped source-review fingerprint does not match skill: $name"
+                }
+                $required = @($cases.cases | Where-Object { $_.expectedPrimarySkill -ceq $name })
+                foreach ($case in $required) {
+                    if ($name -cnotin @($receipts.forward[[string]$case.id].skills)) {
+                        throw "Missing scoped source review for $name primary case $($case.id)"
+                    }
+                }
+                if (-not @($receipts.adversarial.Values | Where-Object { $name -cin @($_.skills) }).Count) {
+                    throw "Missing adversarial scoped source review for skill: $name"
+                }
+                $reviewedSkills[$name] = $true
+            }
+        }
+        foreach ($name in @($stale.Keys | Sort-Object)) {
+            if (-not $reviewedSkills.ContainsKey($name)) { Add-ValidationError "Replay evidence is stale for skill: $name" }
         }
     } catch {
         Add-ValidationError "Invalid replay evidence: $($_.Exception.Message)"

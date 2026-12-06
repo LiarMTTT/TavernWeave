@@ -22,11 +22,7 @@ Soul is a teaching and interaction overlay, not an authority, identity, memory s
 
 ## Resolve the command
 
-Recognize explicit commands before loading any private profile:
-
-```powershell
-node <skill-root>/scripts/resolve-soul-command.mjs "阿瞳助我！"
-```
+Recognize explicit commands directly from the user's message before loading any private profile:
 
 Stable commands:
 

@@ -6,10 +6,20 @@ const samePath = (a, b) => process.platform === "win32" ? a.toLowerCase() === b.
 const folders = [".agents", ".agent", "_agents", "_agent"];
 const names = ["AGENTS.md", "GEMINI.md"];
 
-exports.resolveInstructions = function ({ root, target, scope, read, marker }) {
-  const localNames = scope === "client"
+function candidateNames(scope) {
+  return scope === "client"
     ? [...names, ...names.map(name => `config/${name}`)]
     : [...names, ...folders.flatMap(folder => names.map(name => `${folder}/${name}`))];
+}
+
+exports.defaultTarget = function ({ root, scope, read, marker }) {
+  const allowed = candidateNames(scope).map(name => path.join(root, name));
+  const matches = allowed.filter(file => read(file).text.includes(marker));
+  return matches.length === 1 ? matches[0] : allowed[0];
+};
+
+exports.resolveInstructions = function ({ root, target, scope, read, marker }) {
+  const localNames = candidateNames(scope);
   const allowed = localNames.map(name => path.join(root, name));
   if (!allowed.some(file => samePath(file, target))) throw new Error("Unsupported Antigravity instruction target for this scope");
   const levels = [root];
@@ -19,10 +29,10 @@ exports.resolveInstructions = function ({ root, target, scope, read, marker }) {
       if (fs.existsSync(path.join(current, ".git"))) { repositoryRoot = current; break; }
       if (path.dirname(current) === current) break;
     }
-    if (repositoryRoot) {
-      for (let current = path.dirname(root); root !== repositoryRoot; current = path.dirname(current)) {
+    if (repositoryRoot && !samePath(root, repositoryRoot)) {
+      for (let current = path.dirname(root); ; current = path.dirname(current)) {
         levels.push(current);
-        if (current === repositoryRoot) break;
+        if (samePath(current, repositoryRoot) || path.dirname(current) === current) break;
       }
     }
   }

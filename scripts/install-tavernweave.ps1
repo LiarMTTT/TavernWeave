@@ -8,6 +8,9 @@ param(
     [ValidateSet('Recommend', 'Prompt', 'Preview', 'Install', 'Skip')]
     [string]$HostFrontDoorAction = 'Recommend',
     [string]$TargetInstructionFile,
+    [ValidateSet('zh-CN', 'en')]
+    [string]$Language,
+    [switch]$Replace,
     [switch]$KeepBackup
 )
 
@@ -95,8 +98,32 @@ function Invoke-HostFrontDoorStep([bool]$PreviewOnly = $false) {
         Action = $resolvedAction
     }
     if ($TargetInstructionFile) { $managerArgs.TargetInstructionFile = $TargetInstructionFile }
+    if ($supportsLanguage) {
+        $managerArgs.SkillRoot = $TargetSkillRoot
+        if ($Language) { $managerArgs.Language = $Language }
+    }
     if ($resolvedAction -in @('Install', 'Remove')) { $managerArgs.Confirm = $false }
     & $frontDoorManager @managerArgs
+}
+
+$portableInstaller = Join-Path $PluginRoot 'scripts/install-codex-skills.py'
+$supportsLanguage = Test-Path -LiteralPath $portableInstaller -PathType Leaf
+if ($supportsLanguage) {
+    $python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    $installArgs = @('-X', 'utf8', '-B', $portableInstaller, '--plugin-root', $PluginRoot, '--target', $TargetSkillRoot)
+    if ($Language) { $installArgs += @('--language', $Language) }
+    if ($Replace) { $installArgs += '--replace' }
+    $apply = $PSCmdlet.ShouldProcess($TargetSkillRoot, 'Install selected TavernWeave skill language')
+    if ($apply) { $installArgs += '--apply' }
+    & $python @installArgs
+    if ($LASTEXITCODE -ne 0) { throw 'Skill installation failed. Review the preview before replacing changes.' }
+    Invoke-HostFrontDoorStep -PreviewOnly (-not $apply)
+    return
+}
+if ($Language -or (Test-Path -LiteralPath (Join-Path $PluginRoot 'locales')) -or
+    (Test-Path -LiteralPath (Join-Path $PluginRoot '.codex-plugin/plugin.json')) -or
+    (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $TargetSkillRoot) '.tavernweave-language.json'))) {
+    throw 'This bundle has no language installer. Use the full repository to install the selected language.'
 }
 
 if (-not $PSCmdlet.ShouldProcess($TargetSkillRoot, "Install TavernWeave $($installManifest.version) with $($installManifest.skillCount) complete skills")) {

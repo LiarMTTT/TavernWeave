@@ -1,0 +1,4 @@
+interface:
+  display_name: "TavernWeave Library"
+  short_description: "Find the guides and design references a task needs"
+  default_prompt: "Use $consult-tavernweave-library to select the smallest relevant set of guides and distinguish catalog suggestions from adopted choices."

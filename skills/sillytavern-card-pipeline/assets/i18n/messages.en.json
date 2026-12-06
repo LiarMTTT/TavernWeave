@@ -1,0 +1,10 @@
+{
+  "E_CANDIDATE": "{path}: expected an artifact directory, JSON, or PNG file.",
+  "E_DETAIL": "{detail}",
+  "E_FIELD": "{file}: check the field or entry {field}.",
+  "E_NO_PREVIOUS": "There is no previously verified artifact.",
+  "E_PREVIOUS": "Previous verified artifact: {path}",
+  "E_PREVIOUS_INVALID": "The previous artifact could not be verified: {detail}",
+  "E_OUTLINE": "The standalone outline provider is missing: {path}",
+  "E_RECOVERY": "An export was interrupted. Run export to recover it."
+}

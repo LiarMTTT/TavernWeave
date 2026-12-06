@@ -1,0 +1,4 @@
+interface:
+  display_name: "制作 React 组件界面"
+  short_description: "用 shadcn/ui、Radix UI 和 Tailwind 构建可操作的 React 界面。"
+  default_prompt: "使用 $shadcn-tailwind-ui。检查组件组合、窄屏布局、键盘操作和配置，按项目现有样式完成这处界面。"

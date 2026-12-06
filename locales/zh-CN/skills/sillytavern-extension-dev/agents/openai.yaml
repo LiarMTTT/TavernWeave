@@ -1,0 +1,4 @@
+interface:
+  display_name: "开发酒馆扩展"
+  short_description: "设计扩展入口、生命周期和设置，检查依赖并准备试运行步骤。"
+  default_prompt: "使用 $sillytavern-extension-dev。核对扩展的清单、启动与清理流程，完成项目文件和离线检查。"

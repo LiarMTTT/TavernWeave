@@ -5,6 +5,29 @@ on:
   pull_request:
 
 jobs:
+  card-tools:
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    strategy:
+      matrix:
+        python: ['3.9', '3.13']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Exercise card workflows from source and installed documentation
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python -B -m unittest discover -s tests -p 'test_card*.py'
+          python -B tests/test_v2_distribution.py
+          python -B scripts/check-codex-locales.py
+          node --test tests/card-runtime-v2.test.mjs
+
   repository:
     runs-on: windows-latest
     steps:
@@ -25,6 +48,7 @@ jobs:
           $files = Get-ChildItem -LiteralPath ./skills -Filter *.py -File -Recurse
           foreach ($file in $files) {
             python -m py_compile $file.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: Run bundled Python tests
         shell: pwsh
@@ -32,7 +56,9 @@ jobs:
           $tests = Get-ChildItem -LiteralPath ./skills -Filter test_*.py -File -Recurse
           foreach ($test in $tests) {
             python $test.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+          python -B tests/test_first_card_outline.py
       - name: Test committed plugin packaging
         shell: pwsh
         run: |
@@ -85,3 +111,5 @@ jobs:
           mkdir -p "$TW_TEST_ROOT"
           node skills/consult-tavernweave-library/scripts/query-library.mjs --skill tavern-card-builder --intent "rolecard" --limit 1
           python -B skills/build-work-library/tests/test_work_library.py
+          python -B tests/test_first_card_outline.py
+          python -B skills/sillytavern-card-pipeline/tests/test_starter.py

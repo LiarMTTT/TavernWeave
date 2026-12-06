@@ -8,6 +8,9 @@ param(
     [ValidateSet('Check', 'Preview', 'Install', 'Remove')]
     [string]$Action = 'Check',
     [string]$TargetInstructionFile,
+    [ValidateSet('zh-CN', 'en')]
+    [string]$Language,
+    [string]$SkillRoot,
     [switch]$Json
 )
 
@@ -115,6 +118,39 @@ function Normalize-Newlines([string]$Text) {
     return $Text.Replace("`r`n", "`n").Replace("`r", "`n")
 }
 
+$fileState = Read-Utf8File $TargetInstructionFile
+if (-not $Language) {
+    $selectionRoot = Split-Path -Parent $TargetInstructionFile
+    if ($SkillRoot) {
+        $fullSkillRoot = [System.IO.Path]::GetFullPath($SkillRoot)
+        if ([System.IO.Path]::GetFileName($fullSkillRoot) -cne 'skills') { throw 'SkillRoot must end in skills.' }
+        $selectionRoot = Split-Path -Parent $fullSkillRoot
+    }
+    $selection = Join-Path $selectionRoot '.tavernweave-language.json'
+    if (Test-Path -LiteralPath $selection -PathType Leaf) {
+        $record = Get-Content -LiteralPath $selection -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($record.schemaVersion -ne 1 -or $record.language -cnotin @('zh-CN', 'en')) {
+            throw 'Invalid standalone skill installation language record.'
+        }
+        $Language = $record.language
+    }
+}
+if (-not $Language) {
+    # The selection travels inside the owned block, including across upgrades.
+    $selected = [regex]::Match($fileState.Text, '(?m)^<!-- tavernweave-host-front-door:begin version=[^ ]+ -->\r?\n<!-- tw-install-language:([^ ]+) -->')
+    if ($selected.Success) {
+        $Language = $selected.Groups[1].Value
+        if ($Language -cnotin @('zh-CN', 'en')) { throw 'Unsupported language marker in managed front door.' }
+    }
+}
+if (-not $Language -and ((Test-Path -LiteralPath (Join-Path $PluginRoot 'locales')) -or
+    (Test-Path -LiteralPath (Join-Path $PluginRoot '.codex-plugin/plugin.json')))) {
+    $Language = 'zh-CN'
+}
+if ($Language) {
+    $Language = if ($Language -ieq 'en') { 'en' } else { 'zh-CN' }
+    $templatePath = Join-Path $PluginRoot "locales/$Language/host-adapters/tavernweave-front-door.md"
+}
 $templateText = (Get-Content -LiteralPath $templatePath -Raw -Encoding UTF8).TrimEnd([char]13, [char]10)
 $beginPrefix = '<!-- tavernweave-host-front-door:begin version='
 $endMarker = '<!-- tavernweave-host-front-door:end -->'
@@ -123,6 +159,9 @@ if (-not $templateVersionMatch.Success -or ([regex]::Matches($templateText, [reg
     throw 'Host Front Door template markers are invalid.'
 }
 $templateVersion = $templateVersionMatch.Groups['version'].Value
+if ($Language) {
+    $templateText = $templateText.Insert($templateVersionMatch.Length, "`n<!-- tw-install-language:$Language -->")
+}
 $managedBlockPattern = '(?ms)^<!-- tavernweave-host-front-door:begin version=(?<version>[^ ]+) -->\r?\n.*?^<!-- tavernweave-host-front-door:end -->[ \t]*'
 
 function Get-FrontDoorState([pscustomobject]$FileState) {
@@ -178,7 +217,6 @@ function Write-Utf8File([string]$Path, [string]$Text, [bool]$HasBom) {
     [System.IO.File]::WriteAllText($Path, $Text, $encoding)
 }
 
-$fileState = Read-Utf8File $TargetInstructionFile
 $frontDoorState = Get-FrontDoorState $fileState
 $proposedText = if ($Action -eq 'Remove') {
     Get-RemovedText $fileState $frontDoorState
@@ -230,6 +268,7 @@ $receipt = [pscustomobject][ordered]@{
     action = $Action.ToLowerInvariant()
     targetInstructionFile = $TargetInstructionFile
     adapterVersion = $templateVersion
+    language = $Language
     statusBefore = $frontDoorState.Status
     installedVersionBefore = $frontDoorState.InstalledVersion
     statusAfter = $finalState.Status

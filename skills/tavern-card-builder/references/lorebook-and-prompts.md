@@ -1,133 +1,58 @@
-# Lorebooks and prompts
+# Worldbook Integration and Recipient Routing
 
 ## Contents
 
-1. Core component and entry boundaries
-2. Adopted authoring configuration
-3. Keyword reliability and state handoff
-4. Routing and visibility
+1. Whole-card integration boundaries
+2. Core-character activation policy
+3. Keyword scan window and state handoff
+4. Recipient routing (`[mvu_plot]` vs `[mvu_update]`)
 5. Conditional CoT modules and preset stitching
-6. Body/configuration pairs and import contracts
-7. Prompt budget
-8. Verification and local-change boundaries
+6. Paired configuration and shared-entry routing
+7. Verification boundaries
 
-## 1. Core component and entry boundaries
+## 1. Whole-card integration boundaries
 
-An opening and a lorebook remain required core components for `text`, `mvu_zod` and
-`hybrid` cards. The builder owns how setting, character material, author rules and
-variable content fit the whole card. New cards normally use the worldbook as their
-main content carrier; effective inherited prompt fields stay until their change is
-authorized.
+Every playable `text`, `mvu_zod`, or `hybrid` card requires a usable greeting and a bound worldbook. New projects place character profiles, world rules, and state protocols in the worldbook while leaving classic prompt fields empty; inherited cards retain working classic fields until changes are authorized.
 
-Independent worldbook work and the detailed entry method now belong to
-[worldbook-design-and-writing](../../worldbook-design-and-writing/SKILL.md):
-[scope and size](../../worldbook-design-and-writing/references/planning-and-loading.md#1-scope-size-and-authority),
-[configuration and native foundations](../../worldbook-design-and-writing/references/planning-and-loading.md#3-native-foundations-and-preserved-tw-policy),
-and [body writing](../../worldbook-design-and-writing/references/writing-contracts.md).
-Use the same Content map and creative/state authorities; do not maintain two plans.
-This reference retains core-character activation, recipient routing and CoT stitching.
+Entry splitting, loading mechanisms, and prose invariants are owned by [worldbook-design-and-writing](../../worldbook-design-and-writing/SKILL.md) ([scope and scale](../../worldbook-design-and-writing/references/planning-and-loading.md#1-scope-size-and-authority), [native loading baseline](../../worldbook-design-and-writing/references/planning-and-loading.md#3-native-foundations-and-preserved-tw-policy), and [writing contracts](../../worldbook-design-and-writing/references/writing-contracts.md)). Maintain one shared content map across the card rather than parallel plans.
+
+<a id="model-facing-body-and-processed-source"></a>
 
 ### Model-facing body and processed source
 
-The compatible destination is [model-facing body and processed source](../../worldbook-design-and-writing/references/writing-contracts.md#model-facing-body-and-processed-source).
-Keep its source/processing/input distinction when integrating the card; necessary
-syntax is not prose decoration and model input is not author documentation.
+Keep raw authoring notes, manifest metadata, and runtime template processing distinct per [model-facing body and processed source](../../worldbook-design-and-writing/references/writing-contracts.md#model-facing-body-and-processed-source): required macros or template delimiters stay intact, while author rationales stay out of model-visible text.
 
-## 2. Adopted authoring configuration
+## 2. Core-character activation policy
 
-General worldbook configuration has one authority in the linked worldbook reference.
-The following core-character policy remains a TW builder authoring requirement, not
-an assertion that the host enforces one universal design.
+Count independently defined **core characters** separately from card runtime type (`text` / `mvu_zod` / `hybrid`). Splitting one protagonist's profile across multiple thematic entries is still a single-character card; minor supporting NPCs do not turn a solo card into an ensemble card.
 
-### Character count and activation
-
-Determine the number of independently defined **core characters**, separately from
-`text` / `mvu_zod` / `hybrid`. A single character split into ten profile entries remains
-a single-character card; supporting NPCs do not automatically change the core count.
-
-| Character scope | Required baseline |
+| Cast structure | Activation baseline |
 |---|---|
-| One core character | All entries containing that core character's profile use blue/constant activation, even when split by topic |
-| Multiple core characters | A concise character overview uses blue/constant activation; each character's detailed profile entries use green/keyword activation |
+| One core character | Set all profile entries for that core character to blue / constant (`constant: true`), even if split by topic. |
+| Multiple core characters | Keep one concise cast overview blue / constant (`constant: true`), and set each character's detailed profile to green / keyword (`constant: false`). |
 
-These rules concern core profile entries. Do not turn the entire worldbook green just
-because the card has multiple characters; common world foundations, variable protocols,
-and other responsibilities need their own activation decisions. A conditional stage
-payload loaded by a verified controller is a separate delivery mechanism: record its
-ownership, conditions, and loading evidence rather than quietly treating it as an
-ordinary profile or claiming a routing marker overrides the baseline.
-Use this delivery class only where the project already explicitly adopted or authorized
-it. Do not relabel an ordinary profile as a payload or invent a controller to evade the
-single-character blue / multiple-character green requirements.
+Shared world rules, variable suite entries, and location entries choose their own activation per [planning-and-loading.md](../../worldbook-design-and-writing/references/planning-and-loading.md), keeping one dedicated subject per entry (avoiding unnecessary `X and Y` compound titles) rather than blindly turning the entire book green on multi-character cards. Baseline identity and relationship overlap between the blue cast overview and green character profiles is intentional fallback design—green entries match only the 2-message chat window and never chain-fire from names inside the blue overview—whereas sibling green profiles do not duplicate one another.
 
-Blue means constant activation strategy, not proof of delivery. Enabled state, budget,
-recipient routing, and other relevant host filters still require verification. Green
-cannot see a future keyword: an overview containing names must not be assumed to
-activate all profile details in the same generation.
+### Scan depth, recursion, and clarifications
 
-### Keyword scan depth and recursion
+Follow the [native loading baseline](../../worldbook-design-and-writing/references/planning-and-loading.md#3-native-foundations-and-preserved-tw-policy): effective `scan_depth = 2` and native recursion disabled in both directions. Keep existing verified positions and `order` values when editing inherited cards. Add standalone portrayal-clarification entries only when [character-review-and-correction.md](character-review-and-correction.md) confirms a specific recurring misread that cannot be fixed more cleanly inside the primary profile.
 
-Follow the [preserved worldbook policy](../../worldbook-design-and-writing/references/planning-and-loading.md#3-native-foundations-and-preserved-tw-policy):
-effective keyword scan depth 2 and both directions of native recursion disabled.
-This legacy heading is a navigation point, not another configurable default.
+## 3. Keyword scan window and state handoff
 
-### Placement, order, and other controls
+Handle scene entry, continuation across turns without repeated names, character departure, and alias collisions per [planning-and-loading.md](../../worldbook-design-and-writing/references/planning-and-loading.md#3-native-foundations-and-preserved-tw-policy). Persistent state fields stay owned by [variable-systems.md](variable-systems.md); when portrayal shifts by state, apply [character-stages.md](character-stages.md) remembering that an inner stage condition never evaluates if its outer green entry missed the 2-message scan window.
 
-General placement and controls use the same worldbook authority. For a new card,
-a concise core-character overview can start before character definitions and profile
-details after them; activation still follows the single/multiple-character policy
-above. Preserve an inherited card's proven placement and effective prompt fields.
-Variable protocols/controllers use their verified implementation's required placement.
-Do not infer a universal numerical order recipe or execution order from these roles.
+## 4. Recipient routing (`[mvu_plot]` vs `[mvu_update]`)
 
-An independent character clarification is optional: first consider improving the
-source entry. A separate brief instruction is warranted only by a specific author-
-identified or evidenced misreading with its own purpose; see
-[character-review-and-correction.md](character-review-and-correction.md). It cannot
-add facts, prescribe every response, advance a stage or silently override a conflicting
-foundation. Profile clarifications retain the single-/multiple-core activation policy;
-stage-specific ones retain their stage conditions. Keep diagnostic history outside
-model-visible entries and review duplicates or obsolete clarifications.
+In split-generation setups (separate plot model and variable-updater model), track which recipient receives each enabled entry:
+- **Single-pass generation**: one model sees plot context and update rules together.
+- **Split mode — plot model**: receives unprefixed shared entries plus `[mvu_plot]` entries; omits `[mvu_update]` entries.
+- **Split mode — updater model**: receives unprefixed shared entries (including `变量列表` current state projection) plus `[mvu_update]` entries; omits `[mvu_plot]` entries.
 
-## 3. Keyword reliability and state handoff
-
-Use the worldbook owner's [native scene checks and state/loading choices](../../worldbook-design-and-writing/references/planning-and-loading.md#3-native-foundations-and-preserved-tw-policy)
-for first use, continued scene, departure and collision. State design remains in
-[variable-systems.md](variable-systems.md); return its approved fields and reader to
-the same entry plan. No second mutable state or unapproved type migration is created.
-
-For state-selected character differences, read [character-stages.md](character-stages.md).
-Retain the foundation, select only applicable differences, and keep activation,
-conditional content and recipient routing separate. An unmet keyword cannot be
-repaired merely by making the inner stage condition true. Reuse proven controllers
-only within their existing adoption and the agreed recursion policy.
-
-## 4. Routing and visibility
-
-Prefixes and placement may route content differently depending on the installed
-prompt/MVU mode. Verify who sees the entry. An update model without current state can
-duplicate or overwrite valid data; a plot model does not need low-level mutation rules
-unless its responsibility requires them.
-
-For every model-visible entry, record a recipient ledger for:
-
-- same-generation plot and update;
-- plot model in an extra update-model workflow;
-- update model in an extra update-model workflow.
-
-Keep activation and routing separate. A routing marker is not an always-on switch or
-a replacement for keywords, scan settings, sticky behaviour, placement, or ordering.
-When the detected MVU Zod implementation supports `[mvu_plot]` and `[mvu_update]`, use
-the exact routing matrix in [variable-systems.md](variable-systems.md); flag dual markers
-as ambiguous. Model-visible knowledge is not character omniscience: preserve each
-person/group's access, degree, basis, mistaken beliefs, and outdated knowledge from
-[worldbook knowledge boundaries](../../worldbook-design-and-writing/references/writing-contracts.md#4-facts-knowledge-and-degrees-of-awareness).
+Routing prefixes filter recipients *after* normal worldbook activation; they do not override `enabled: false`, missing green keywords, or depth settings. Never place both `[mvu_plot]` and `[mvu_update]` on the same entry, and keep character awareness boundaries explicit ([awareness limits](../../worldbook-design-and-writing/references/writing-contracts.md#4-facts-knowledge-and-degrees-of-awareness)) even when the narrator sees shared context.
 
 ## 5. Conditional CoT modules and preset stitching
 
-Use a worldbook CoT module only when its judgment is conditional. Declare one
-responsibility, target main-CoT phase, stable rule IDs, activation/skip conditions,
-recipient model, dependencies, and output boundary.
+Introduce worldbook CoT modules only for conditional scene judgments. Declare one clear responsibility, target preset CoT phase, stable rule ID, activation/skip condition, recipient model, and output boundary:
 
 ```text
 preset main CoT phase
@@ -135,36 +60,12 @@ preset main CoT phase
 + currently activated conditional modules
 ```
 
-Do not copy the complete preset CoT into every entry or let a conditional module
-redefine the main phase order. Deduplicate by rule ID and meaning, order dependencies
-first, then use stable project priority or module IDs for ties. If the environment
-cannot stitch reliably, maintain fragments as sources and generate one complete
-fallback prompt with source versions and skip conditions; do not maintain a second
-independent CoT by hand. Read [cot-design-and-authoring.md](cot-design-and-authoring.md).
-Custom CoT is an author-written decision protocol, not access to hidden model reasoning.
+Avoid copying an entire preset CoT into worldbook entries or redefining main phase order inside conditional snippets. Deduplicate by rule ID, order dependencies deterministically, and generate any flat fallback prompt from the single maintained source rather than hand-editing two copies. See [cot-design-and-authoring.md](cot-design-and-authoring.md).
 
-## 6. Body/configuration pairs and import contracts
+## 6. Paired configuration and shared-entry routing
 
-Use the worldbook owner's [pairing and scoped delivery contract](../../worldbook-design-and-writing/references/planning-and-loading.md#7-pair-validate-and-deliver-the-changed-scope).
-Keep stable IDs, unknown fields, unrelated content and the verified source format.
-Packaging and release remain with `$sillytavern-card-pipeline`; a design worksheet is
-not an import schema. This heading remains for existing callers.
+Pair entry bodies and metadata per [paired configuration](../../worldbook-design-and-writing/references/planning-and-loading.md#7-pair-validate-and-deliver-the-changed-scope); packaging remains with `$sillytavern-card-pipeline`. In split mode, unprefixed entries go to both plot and updater requests, so tag recipient-specific rules with `[mvu_plot]` or `[mvu_update]`. Routine card authoring does not calculate or report token budgets; invoke `$sillytavern-rolecard-performance` only when explicitly auditing large-card performance or context overflow.
 
-## 7. Prompt budget
+## 7. Verification boundaries
 
-The worldbook owner's [state and mixed-path boundaries](../../worldbook-design-and-writing/references/planning-and-loading.md#6-state-and-mixed-path-boundaries)
-link to the performance authority for global deduplication and budget. At whole-card
-level, budget plot and extra update-model contexts independently. Treat every shared
-or unmarked entry as deliberate potential duplication; retain only the shared state
-and constraints both recipients need. Budget preset main CoT, card increments and
-conditional modules separately. A budget does not authorize changing core-profile
-activation policy or deleting semantic conditions and author-confirmed facts.
-
-## 8. Verification and local-change boundaries
-
-Use the worldbook owner's scoped checks and the whole-card [validation](validation.md)
-gate. Verify the core-character policy and recipient ledger here; check openings
-against world facts and initialization, plus cross-system ownership for hybrid cards.
-A file/schema check proves neither imported settings nor model delivery. Keep offline,
-real-request, model-behavior, author-acceptance and publication evidence separate.
-Local fixes preserve unrelated decisions and do not authorize installation or release.
+Check core-character activation, recipient routing, and greeting/initial-state alignment alongside whole-card [validation.md](validation.md), keeping static source checks distinct from live host request capture and playtesting.

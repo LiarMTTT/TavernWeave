@@ -1,7 +1,8 @@
 # Detectable project-tool adapter contract
 
-This skill supplies orchestration rules, not an executable card engine. Bind its
-capabilities to tools that already exist in the target repository.
+Bind capabilities to verified tools in the target repository. For an empty project
+with an approved card type, [the starter adapter](starter-project.md) supplies its own
+source format, executable and candidate checks.
 
 ## Discover capabilities without writing
 
@@ -101,5 +102,5 @@ If discovery cannot prove a required capability:
 3. complete any earlier read-only or independently verifiable checks;
 4. ask whether to implement a project-local capability as a separate change.
 
-Do not vendor a project engine into this skill, invent a command, or describe an
-unverified manual transformation as equivalent to the repository's release process.
+Keep other projects' engines in their own repositories. Use a documented command
+and independently re-open its actual outputs before reporting an artifact pass.

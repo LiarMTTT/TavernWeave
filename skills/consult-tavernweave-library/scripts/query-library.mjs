@@ -66,11 +66,17 @@ export function searchCatalog({ query = "", domains = [], limit = 6 } = {}) {
 
 export function queryLibrary({ skill = "", intent = "", write = false, includeExperimental = false, domains: requestedDomains = [], catalogLimit = 6 } = {}) {
   const normalized = `${skill} ${intent}`.toLowerCase();
+  const topics = routeMap.guideTopics.filter(topic => (!topic.explicitOnly || skill === topic.skill) && (!skill || topic.skill === skill) &&
+    topic.terms.some(term => intent.toLowerCase().includes(term.toLowerCase())));
   let routes = routeMap.routes.filter((route) => route.id === skill);
-  if (!routes.length) routes = routeMap.routes.filter((route) => route.terms.some((term) => normalized.includes(term.toLowerCase())));
+  if (!routes.length) routes = routeMap.routes.filter((route) => topics.some(topic => topic.skill === route.id) ||
+    route.terms.some((term) => normalized.includes(term.toLowerCase())));
   // Work-source research owns these specific wishes; generic database/catalog terms
   // must not pull in MVU or the bundled UI design catalog for a novel/fanwork task.
   if (!skill && routes.some((route) => route.id === "build-work-library")) routes = routes.filter((route) => route.id === "build-work-library");
+  if (!skill && routes.some(route => route.id === "reflect-on-vibe-code-growth")) {
+    routes = routes.filter(route => route.id !== "orchestrate-project-blueprint");
+  }
   // A worldbook-only request can mention its containing card without asking for
   // a whole-card workflow. Keep the builder for an explicit whole-card outcome.
   const nonWorldbookTask = /非世界书(?:用途|任务|项目)|(?:不要|不做|不用|无需|不需要)(?:做成|制作|生成)?世界书(?:[，。、；\s]|$)/u.test(intent);
@@ -88,7 +94,9 @@ export function queryLibrary({ skill = "", intent = "", write = false, includeEx
   const routedDomains = new Set();
   if (write) guideIds.add(routeMap.standingGuide);
   for (const route of routes) {
-    for (const id of route.guides || []) guideIds.add(id);
+    const focused = topics.filter(topic => topic.skill === route.id);
+    const guides = focused.length ? focused.flatMap(topic => topic.guides) : route.guides;
+    for (const id of guides || []) guideIds.add(id);
     if (includeExperimental) for (const id of route.experimentalGuides || []) guideIds.add(id);
     for (const domain of route.domains || []) routedDomains.add(domain);
   }

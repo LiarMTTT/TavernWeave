@@ -1,0 +1,4 @@
+interface:
+  display_name: "更新单个卡内组件"
+  short_description: "限定角色卡正则或助手脚本的修改范围，导出可单独导入的组件。"
+  default_prompt: "使用 $sillytavern-component-update。先确认组件和适用目标，只导出本次选定的部分并验证导入格式。"

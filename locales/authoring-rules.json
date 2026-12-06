@@ -1,0 +1,47 @@
+{
+  "A0.permission": {
+    "source": "skills/consult-tavernweave-library/references/st-guides/A0_驾驭工程从零搭建检查单.md",
+    "zh-CN": "复述需求、目标及本次会改什么",
+    "en": "restate the request, the goal, and what will change this time"
+  },
+  "A0.scope": {
+    "source": "skills/consult-tavernweave-library/references/st-guides/A0_驾驭工程从零搭建检查单.md",
+    "zh-CN": "把讨论当成执行许可",
+    "en": "Treating discussion as permission to proceed"
+  },
+  "outline.edit": {
+    "source": "skills/worldbook-design-and-writing/references/first-card-outline.md",
+    "zh-CN": "图示无法显示时，使用缩进文本树",
+    "en": "Use an indented text tree when the diagram cannot be shown"
+  },
+  "outline.approve": {
+    "source": "skills/worldbook-design-and-writing/references/first-card-outline.md",
+    "zh-CN": "逐条起草前，先确认修订后的大纲，并征得写作许可",
+    "en": "Confirm the revised outline and permission to write before drafting entries one at a time"
+  },
+  "outline.optional-story": {
+    "source": "skills/worldbook-design-and-writing/references/first-card-outline.md",
+    "zh-CN": "剧情篇章是可选的",
+    "en": "Story episodes are optional"
+  },
+  "export.initial-state": {
+    "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
+    "zh-CN": "默认禁用的 `[InitVar]` 初始化条目",
+    "en": "disabled `[InitVar]` initialization"
+  },
+  "export.readback": {
+    "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
+    "zh-CN": "先暂存两个文件，逐个读回",
+    "en": "stages both files, reads each back"
+  },
+  "export.failure": {
+    "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
+    "zh-CN": "构建失败时，先前导出的文件对仍可使用",
+    "en": "A failed build leaves earlier pairs available"
+  },
+  "acceptance.evidence": {
+    "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
+    "zh-CN": "分别记录源文件检查、离线导出的文件对、宿主中的实际观察和玩家验收结果",
+    "en": "Record source, offline pair, host observation and player acceptance separately"
+  }
+}

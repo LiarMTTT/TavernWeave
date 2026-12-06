@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -50,15 +51,24 @@ function encode(text, bom) {
 export function resolveTarget(options) {
   if (!Object.hasOwn(HOST_FILES, options.host)) throw new Error("Supported hosts are codex, claude and antigravity; DSH persistence is unavailable");
   if (!["workspace", "client"].includes(options.scope)) throw new Error("scope must be workspace or client");
-  const root = absolute(options.scopeRoot, "scope root");
-  const target = absolute(options.target, "target");
+  const rawRoot = options.scopeRoot === undefined && options.host === "antigravity"
+    ? (options.scope === "client" ? path.join(os.homedir(), ".gemini") : process.cwd())
+    : options.scopeRoot;
+  const root = absolute(rawRoot, "scope root");
   noLinks(root);
-  if (!fs.statSync(root).isDirectory()) throw new Error("scope root must be an existing directory");
-  noLinks(target);
+  if (options.host === "antigravity" ? (fs.existsSync(root) && !fs.statSync(root).isDirectory()) : !fs.statSync(root).isDirectory()) {
+    throw new Error("scope root must be an existing directory");
+  }
   if (options.host === "antigravity") {
-    const { resolveInstructions } = createRequire(import.meta.url)("../../consult-tavernweave-library/scripts/antigravity-instructions.cjs");
+    const { defaultTarget, resolveInstructions } = createRequire(import.meta.url)("../../consult-tavernweave-library/scripts/antigravity-instructions.cjs");
+    const target = options.target === undefined
+      ? defaultTarget({ root, scope: options.scope, read, marker: begin })
+      : absolute(options.target, "target");
+    noLinks(target);
     return resolveInstructions({ root, target, scope: options.scope, read, marker: begin });
   }
+  const target = absolute(options.target, "target");
+  noLinks(target);
   let candidates;
   if (options.host === "codex") {
     const fallbacks = options.scope === "workspace" ? options.fallbackNames : [];

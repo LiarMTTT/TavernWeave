@@ -49,17 +49,16 @@ have one owner in [shared communication](references/communication-and-guidance.m
 For guidance-level selection, queries or changes, read [communication-and-guidance.md](references/communication-and-guidance.md) and use its bounded preference manager. Do not search design catalogs for a settings-only request. Query and preview are read-only; a persistent choice uses the user's explicit scope and the existing write gate, without asking twice for the same approved operation. Missing preferences stay unset. For ordinary work, apply the common explanation rules and continue the engineering route below.
 
 1. Identify the primary engineering skill and whether the request is read-only or write-capable.
-2. For a write-capable task, read `references/st-guides/A0_驾驭工程从零搭建检查单.md` and check goal, red lines, and acceptance against available context. Continue when clear; ask only about a material gap or conflict, using the shared communication threshold.
-3. When the bundled script and a Node.js terminal are actually available, run the deterministic router:
+2. For a write-capable task, read `references/st-guides/A0_驾驭工程从零搭建检查单.md` and check goal, red lines, and acceptance against available context. Restate the goal and proposed changes. If the user has authorized that scope, proceed. Otherwise continue the discussion until the user explicitly asks to make the change.
+3. When looking up relevant guides or searching UI/motion design candidates for the task, optionally run the catalog helper (not required as a ceremony before routine card prose edits):
 
    ```sh
    node "<skill-root>/scripts/query-library.mjs" --skill tavern-card-builder --intent "设计一张 MVU 卡" --write
    ```
 
-   Without a terminal or a materialized script, read the relevant route in [route-map.json](references/route-map.json) and resolve only its document IDs in [library-manifest.json](references/library-manifest.json), plus A0 for writes. Mark this as manual routing and the deterministic router as not run; do not fabricate ranked candidates or load the entire catalog. If the host cannot read these resources either, report that gap and continue only from the supplied task material.
-
-4. Read only the returned guide and Wiki paths (or the bounded paths resolved during manual routing). Inspect only the bounded `candidates` receipt; rerun with a narrower `--intent`, `--domain`, or `--limit` instead of loading the full catalog. Use `--include-experimental` only when the user is explicitly evaluating an experimental route such as C8.
-5. Return a short receipt containing route ID, loaded document IDs, snapshot version, proposed candidate IDs, and unresolved source/runtime checks.
+   Without a terminal, consult [route-map.json](references/route-map.json) and [library-manifest.json](references/library-manifest.json) directly (loading A0 for writes). Do not fabricate ranked candidates or load the entire catalog.
+4. Read only the relevant guide paths and bounded `candidates` list (use `--include-experimental` only when explicitly evaluating experimental routes such as C8).
+5. Keep routing internal and concise—do not spam the user with internal route IDs or snapshot hashes during ordinary card creation; surface candidate design IDs (`proposed`) only when presenting visual options for the user to choose from.
 
 Read [library-usage.md](references/library-usage.md) for route semantics and receipt shape. The machine authority is [route-map.json](references/route-map.json); do not maintain a second hand-written route table.
 

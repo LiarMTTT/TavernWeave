@@ -1,0 +1,4 @@
+interface:
+  display_name: "Natural Prose Revision"
+  short_description: "Refine phrasing while preserving meaning, voice and syntax"
+  default_prompt: "Use $rewrite-natural-prose to revise this passage for natural phrasing while preserving its facts, character voice and technical structure."

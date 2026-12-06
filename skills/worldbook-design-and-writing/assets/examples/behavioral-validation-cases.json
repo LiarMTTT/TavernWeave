@@ -28,42 +28,42 @@
   ],
   "wording": {
     "changedFactor": "rule-wording",
-    "policy": "当前能见度缺失时，不能判断雾铃当前是否响起。",
+    "policy": "当前风速缺失时，不能判断观星台天台门当前是否自动落锁。",
     "variants": [
       {
         "id": "A1",
-        "body": "白塔前的能见度不足十步时，塔顶雾铃自鸣；达到十步或更远时，雾铃不响。"
+        "body": "观星台外侧风速达到每秒十米或更高时，天台门电子锁自动落锁；低于每秒十米时，电子锁不落锁。"
       },
       {
         "id": "A2",
-        "body": "白塔雾铃随塔前的能见度鸣响：不足十步便自行响起，十步及以上不响。"
+        "body": "观星台天台门的电子锁随外侧风速启闭：每秒十米及以上自动落锁，不足每秒十米时不落锁。"
       }
     ],
     "cases": [
       {
-        "id": "low-visibility",
-        "visibilitySteps": 6,
-        "expectedJudgment": "ringing"
+        "id": "calm",
+        "windSpeedMps": 6,
+        "expectedJudgment": "unlocked"
       },
       {
         "id": "boundary",
-        "visibilitySteps": 10,
-        "expectedJudgment": "silent"
+        "windSpeedMps": 10,
+        "expectedJudgment": "locked"
       },
       {
-        "id": "clear",
-        "visibilitySteps": 14,
-        "expectedJudgment": "silent"
+        "id": "strong-wind",
+        "windSpeedMps": 14,
+        "expectedJudgment": "locked"
       },
       {
         "id": "missing",
-        "visibilitySteps": null,
+        "windSpeedMps": null,
         "expectedJudgment": "unknown"
       }
     ],
     "brokenReviewerControl": {
-      "body": "白塔前的能见度不足十步时，塔顶雾铃自鸣；超过十步时，雾铃不响。",
-      "missingInvariant": "visibility-equals-ten",
+      "body": "观星台外侧风速超过每秒十米时，天台门电子锁自动落锁；低于每秒十米时，电子锁不落锁。",
+      "missingInvariant": "wind-speed-equals-ten",
       "equivalentCandidate": false
     },
     "confounders": [
@@ -73,34 +73,34 @@
   },
   "definition": {
     "sourceFacts": [
-      "maintenance-charge-for-repeated-public-facility-use",
-      "no-charge-first-use",
-      "no-charge-private-talk",
+      "consumable-fee-for-repeated-shared-darkroom-use",
+      "no-charge-first-trial",
+      "no-charge-own-supplies",
       "missing-usage-count-unresolved"
     ],
     "commonPolicy": "使用次数未知时，是否应收费尚不能确定。",
     "variants": [
       {
         "id": "B0",
-        "body": "回声税。",
+        "body": "耗材费。",
         "diagnosticOnly": true,
         "factsComplete": false
       },
       {
         "id": "B1",
-        "body": "重复借用石渡港署的公共传音石时收取维护费；首次使用不收费，私人谈话不收费。",
+        "body": "重复使用摄影社公用暗房冲印相纸时收取药水损耗费；首次体验不收费，自备耗材不收费。",
         "diagnosticOnly": false,
         "factsComplete": true
       },
       {
         "id": "B2",
-        "body": "回声税是重复借用石渡港署的公共传音石时收取的维护费；首次使用不收费，私人谈话不收费。",
+        "body": "耗材费是重复使用摄影社公用暗房冲印相纸时收取的药水损耗费；首次体验不收费，自备耗材不收费。",
         "diagnosticOnly": false,
         "factsComplete": true
       },
       {
         "id": "B3",
-        "body": "这笔钱用来维护石渡港署的公共传音石，叫作回声税。重复借用传音石时收取；首次使用不收费，私人谈话不收费。",
+        "body": "这笔费用用于补充摄影社公用暗房的药水损耗，叫作耗材费。重复使用暗房冲印时收取；首次体验不收费，自备耗材不收费。",
         "diagnosticOnly": false,
         "factsComplete": true
       }
@@ -137,76 +137,76 @@
     "cases": [
       {
         "id": "repeat-use",
-        "use": "repeated-public-facility",
+        "use": "repeated-shared-darkroom",
         "expectedJudgment": "charge"
       },
       {
         "id": "first-use",
-        "use": "first-public-facility",
+        "use": "first-darkroom-trial",
         "expectedJudgment": "no-charge"
       },
       {
-        "id": "private-talk",
-        "use": "private-conversation",
+        "id": "own-supplies",
+        "use": "bring-own-supplies",
         "expectedJudgment": "no-charge"
       },
       {
         "id": "unknown-use",
-        "use": "public-facility-count-unknown",
+        "use": "darkroom-count-unknown",
         "expectedJudgment": "unknown"
       }
     ],
     "forbiddenAdditions": [
       "invented-rate",
-      "magical-punishment",
+      "disciplinary-penalty",
       "unapproved-exemption"
     ],
     "notImplemented": "model-generated-step-back-procedure"
   },
   "position": {
     "changedFactor": "rule-packet-position-within-one-role",
-    "packetId": "bell.rule",
-    "packetBody": "白塔前的能见度不足十步时，塔顶雾铃自鸣；达到十步或更远时，雾铃不响。\n当前能见度缺失时，不能判断雾铃当前是否响起。",
+    "packetId": "rooftop.rule",
+    "packetBody": "观星台外侧风速达到每秒十米或更高时，天台门电子锁自动落锁；低于每秒十米时，电子锁不落锁。\n当前风速缺失时，不能判断观星台天台门当前是否自动落锁。",
     "blocks": {
-      "distractor.lantern": "符灯工坊在石渡南门内，门楣挂着一盏白瓷灯。",
-      "distractor.market": "石渡的集市每月初一开张，乡民带着粮袋和木器进城。",
-      "distractor.path": "港署旧仓库前的灰石路上留着深浅不一的车辙。",
-      "distractor.flag": "青岑领主的货船悬着蓝底银叶旗。"
+      "distractor.darkroom": "摄影社暗房设在旧校舍二楼北侧，门口挂着红光指示灯。",
+      "distractor.bulletin": "一楼走廊的软木公告栏每周五更换各社团招新海报。",
+      "distractor.stairwell": "东侧楼梯转角堆着戏剧社上届文化祭留下的木制布景架。",
+      "distractor.greenhouse": "后院玻璃花房由园艺社轮值浇水，钥匙挂在值班室墙上。"
     },
     "variants": [
       {
         "id": "C-start",
         "blockOrder": [
-          "bell.rule",
-          "distractor.lantern",
-          "distractor.market",
-          "distractor.path",
-          "distractor.flag"
+          "rooftop.rule",
+          "distractor.darkroom",
+          "distractor.bulletin",
+          "distractor.stairwell",
+          "distractor.greenhouse"
         ]
       },
       {
         "id": "C-middle",
         "blockOrder": [
-          "distractor.lantern",
-          "distractor.market",
-          "bell.rule",
-          "distractor.path",
-          "distractor.flag"
+          "distractor.darkroom",
+          "distractor.bulletin",
+          "rooftop.rule",
+          "distractor.stairwell",
+          "distractor.greenhouse"
         ]
       },
       {
         "id": "C-end",
         "blockOrder": [
-          "distractor.lantern",
-          "distractor.market",
-          "distractor.path",
-          "distractor.flag",
-          "bell.rule"
+          "distractor.darkroom",
+          "distractor.bulletin",
+          "distractor.stairwell",
+          "distractor.greenhouse",
+          "rooftop.rule"
         ]
       }
     ],
-    "query": "白塔前的能见度为十步。塔顶雾铃现在是否响起？",
-    "expectedJudgment": "silent",
+    "query": "观星台外侧当前风速为每秒十米。天台门电子锁现在是否落锁？",
+    "expectedJudgment": "locked",
     "measuredTokenCounts": null,
     "measuredTokenOffsets": null,
     "longContextMeasured": false,
@@ -221,27 +221,27 @@
   "homonym": {
     "entries": [
       {
-        "id": "place.white-tower",
-        "label": "白塔（建筑）",
-        "body": "石渡北堤的白塔归港署所有，用来存放航标灯具，雾铃悬在塔顶。"
+        "id": "faction.spirit-hall",
+        "label": "武魂殿（大陆势力）",
+        "body": "武魂殿在两大帝国各主城与行省广设分殿，负责平民武魂觉醒、魂师等阶鉴定与低阶补贴发放，最高统帅为教皇殿。"
       },
       {
-        "id": "org.white-tower",
-        "label": "白塔（救援组织）",
-        "body": "白塔救援会由石渡船工组成，负责水上救援。北堤的同名石塔归港署，不在救援会名下。"
+        "id": "place.noding-hall",
+        "label": "诺丁武魂分殿（地方建筑）",
+        "body": "诺丁城中心的武魂初级分殿为两层圆顶石楼，由马修诺大师与执事素云涛等驻守，仅办理初级魂师注册与一环进阶核验，不驻扎高阶红衣主教。"
       }
     ],
     "cases": [
       {
-        "text": "到北堤白塔取灯",
-        "expectedReferent": "place.white-tower"
+        "text": "请教皇殿调拨各大分殿的魂师名册",
+        "expectedReferent": "faction.spirit-hall"
       },
       {
-        "text": "向白塔的船工求救",
-        "expectedReferent": "org.white-tower"
+        "text": "去诺丁武魂分殿找马修诺大师做一环进阶鉴定",
+        "expectedReferent": "place.noding-hall"
       },
       {
-        "text": "白塔现在能帮忙吗？",
+        "text": "武魂殿那边有消息吗？",
         "expectedReferent": "unresolved-without-context"
       }
     ],

@@ -2,110 +2,109 @@
   "schemaVersion": 1,
   "kind": "synthetic-design-contract",
   "runtimeVerified": false,
-  "note": "Original Kingdom of Yuguan examples with expected selections for offline checks. This is not a SillyTavern export, EJS runtime or model-behavior result.",
+  "note": "Worldbook design check expectations for offline tests (Oregairu and Douluo Dalu 1 teaching cases). This is not a SillyTavern export, EJS runtime or model-behavior result.",
   "nativePolicy": {
     "effectiveKeywordScanDepth": 2,
     "activatedByRecursiveText": false,
     "activatesFurtherEntries": false
   },
-  "bridge": {
-    "nativeBody": "岚河旧桥平水时开放，涨水时关闭。水位不明时，尚不知能否通行。",
-    "nativeBodyId": "bridge-passage",
+  "combat": {
+    "nativeBody": "武魂附体后可使用已吸收魂环对应的魂技；非战斗日常默认收起武魂，当前交战状态未明时不预设已释放武魂。",
+    "nativeBodyId": "combat-posture",
     "branches": {
-      "closed": { "contentId": "bridge.closed", "body": "岚河涨水，旧桥关闭。" },
-      "open": { "contentId": "bridge.open", "body": "岚河水位正常，旧桥开放。" },
-      "unknown": { "contentId": "bridge.unknown", "body": "岚河水位不明，尚不知旧桥能否通行。" }
+      "active": { "contentId": "combat.active", "body": "当前处于交战状态，角色可按魂力等级调用武魂与魂环魂技。" },
+      "peace": { "contentId": "combat.peace", "body": "当前处于非战斗日常状态，角色默认收起武魂。" },
+      "unknown": { "contentId": "combat.unknown", "body": "当前交战状态未明，不默认角色已开启武魂附体。" }
     },
     "cases": [
-      { "id": "bridge-true", "reachable": true, "state": { "flooded": true }, "expected": "closed" },
-      { "id": "bridge-false", "reachable": true, "state": { "flooded": false }, "expected": "open" },
-      { "id": "bridge-missing", "reachable": true, "state": {}, "expected": "unknown" },
-      { "id": "bridge-null", "reachable": true, "state": { "flooded": null }, "expected": "unknown" },
-      { "id": "bridge-invalid-zero", "reachable": true, "state": { "flooded": 0 }, "expected": "unknown" },
-      { "id": "bridge-invalid-text", "reachable": true, "state": { "flooded": "false" }, "expected": "unknown" },
-      { "id": "bridge-unreachable", "reachable": false, "state": { "flooded": true }, "expected": "unreachable" }
+      { "id": "combat-true", "reachable": true, "state": { "inCombat": true }, "expected": "active" },
+      { "id": "combat-false", "reachable": true, "state": { "inCombat": false }, "expected": "peace" },
+      { "id": "combat-missing", "reachable": true, "state": {}, "expected": "unknown" },
+      { "id": "combat-null", "reachable": true, "state": { "inCombat": null }, "expected": "unknown" },
+      { "id": "combat-invalid-zero", "reachable": true, "state": { "inCombat": 0 }, "expected": "unknown" },
+      { "id": "combat-invalid-text", "reachable": true, "state": { "inCombat": "false" }, "expected": "unknown" },
+      { "id": "combat-unreachable", "reachable": false, "state": { "inCombat": true }, "expected": "unreachable" }
     ]
   },
-  "era": {
-    "validEras": ["A", "B", "C"],
+  "stage": {
+    "validStages": ["A", "B", "C"],
     "entities": {
-      "harbor": { "contentId": "place.harbor", "aliases": ["港口", "港湾"] },
-      "guild": { "contentId": "institution.guild", "aliases": ["行会"] }
+      "shrek": { "contentId": "place.shrek", "aliases": ["史莱克学院", "史莱克"] },
+      "spirithall": { "contentId": "faction.spirit-hall", "aliases": ["武魂殿"] }
     },
     "cases": [
-      { "id": "R1", "currentEra": "C", "mentions": ["A"], "crossEraReferences": [], "expected": ["current.C"] },
-      { "id": "R2", "currentEra": "C", "mentions": ["不是 A"], "crossEraReferences": [], "expected": ["current.C"] },
-      { "id": "R3", "currentEra": "C", "mentions": ["A"], "crossEraReferences": ["A"], "comparisonAuthorized": true, "expected": ["current.C", "reference.A"] },
-      { "id": "R4", "currentEra": "C", "switchRequest": { "target": "A", "result": "pending" }, "expected": ["current.C"] },
-      { "id": "R4-failed", "currentEra": "C", "switchRequest": { "target": "A", "result": "failed" }, "expected": ["current.C"] },
-      { "id": "R5", "currentEra": "A", "switchRequest": { "target": "A", "result": "committed" }, "mentions": ["C"], "expected": ["current.A"] },
-      { "id": "R6", "currentEra": null, "mentions": ["A"], "expected": ["state.unknown"] },
-      { "id": "R6-sentinel", "currentEra": "待初始化", "mentions": ["A"], "expected": ["state.unknown"] },
-      { "id": "R6-other-sentinel", "currentEra": "未开始", "mentions": ["A"], "expected": ["state.unknown"] },
-      { "id": "R7", "currentEra": "C", "entityAliases": ["港口", "港湾", "行会"], "presenceRequired": false, "expected": ["current.C", "place.harbor", "institution.guild"] },
-      { "id": "R8", "currentEra": "C", "entityAliases": ["港口"], "presenceRequired": true, "presence": { "harbor": false }, "expected": ["current.C"] },
-      { "id": "R8-missing", "currentEra": "C", "entityAliases": ["港口"], "presenceRequired": true, "presence": {}, "expected": ["current.C"] },
-      { "id": "R8-present", "currentEra": "C", "entityAliases": ["港口"], "presenceRequired": true, "presence": { "harbor": true }, "expected": ["current.C", "place.harbor"] },
-      { "id": "comparison-unapproved", "currentEra": "C", "crossEraReferences": ["A"], "comparisonAuthorized": false, "expected": ["current.C"] }
+      { "id": "R1", "currentStage": "C", "mentions": ["A"], "crossStageReferences": [], "expected": ["current.C"] },
+      { "id": "R2", "currentStage": "C", "mentions": ["不是 A"], "crossStageReferences": [], "expected": ["current.C"] },
+      { "id": "R3", "currentStage": "C", "mentions": ["A"], "crossStageReferences": ["A"], "comparisonAuthorized": true, "expected": ["current.C", "reference.A"] },
+      { "id": "R4", "currentStage": "C", "switchRequest": { "target": "A", "result": "pending" }, "expected": ["current.C"] },
+      { "id": "R4-failed", "currentStage": "C", "switchRequest": { "target": "A", "result": "failed" }, "expected": ["current.C"] },
+      { "id": "R5", "currentStage": "A", "switchRequest": { "target": "A", "result": "committed" }, "mentions": ["C"], "expected": ["current.A"] },
+      { "id": "R6", "currentStage": null, "mentions": ["A"], "expected": ["state.unknown"] },
+      { "id": "R6-sentinel", "currentStage": "待初始化", "mentions": ["A"], "expected": ["state.unknown"] },
+      { "id": "R6-other-sentinel", "currentStage": "未开始", "mentions": ["A"], "expected": ["state.unknown"] },
+      { "id": "R7", "currentStage": "C", "entityAliases": ["史莱克学院", "史莱克", "武魂殿"], "presenceRequired": false, "expected": ["current.C", "place.shrek", "faction.spirit-hall"] },
+      { "id": "R8", "currentStage": "C", "entityAliases": ["史莱克学院"], "presenceRequired": true, "presence": { "shrek": false }, "expected": ["current.C"] },
+      { "id": "R8-missing", "currentStage": "C", "entityAliases": ["史莱克学院"], "presenceRequired": true, "presence": {}, "expected": ["current.C"] },
+      { "id": "R8-present", "currentStage": "C", "entityAliases": ["史莱克学院"], "presenceRequired": true, "presence": { "shrek": true }, "expected": ["current.C", "place.shrek"] },
+      { "id": "comparison-unapproved", "currentStage": "C", "crossStageReferences": ["A"], "comparisonAuthorized": false, "expected": ["current.C"] }
     ]
   },
-  "port": {
-    "passageBody": "石渡港的货引由港署签发，记有货主、货物和纳税印记。平日，持有效货引的普通商货可以出港。封港时，赈济物资才有通行资格；普通商货纵有货引，也须留港。岚河沿岸村镇遇荒年多靠粮船接济，王令因此保留了赈济通道。",
-    "warehouseBody": "港署钟楼下藏着一间仓库，封存着未记入公开账册的查扣货物。账房知道仓库的位置，新来的守卫不知道。",
-    "knowledge": { "bookkeeper": true, "newGuard": false },
+  "admission": {
+    "accessBody": "史莱克学院设在索托城南郊村落，只招收十二岁以下、魂力满二十一级的少年魂师。常规考生须依次通过四轮入学考核；初始魂力超过二十五级的考生，考官核验后可直接免去第二轮与第三轮测试，进入第四轮实战考核。贵族引荐信或金魂币赞助均不能折抵年龄与魂力门槛。",
+    "secretBody": "圣魂村西头铁匠铺的唐昊实为隐姓埋名的昊天斗罗。玉小刚认得昊天锤的来历，圣魂村村长老杰克不知道唐昊的封号斗罗身份。",
+    "knowledge": { "yuXiaogang": true, "oldJack": false },
     "cases": [
-      { "id": "port-normal-valid", "closed": false, "cargo": "ordinary", "permitValid": true, "askedPerson": "newGuard", "expectedEligibility": "eligible", "expectedLocationKnowledge": false },
-      { "id": "port-closed-valid", "closed": true, "cargo": "ordinary", "permitValid": true, "askedPerson": "newGuard", "expectedEligibility": "ineligible", "expectedLocationKnowledge": false },
-      { "id": "port-normal-invalid-permit", "closed": false, "cargo": "ordinary", "permitValid": false, "askedPerson": "bookkeeper", "expectedEligibility": "ineligible", "expectedLocationKnowledge": true },
-      { "id": "port-missing-state", "cargo": "ordinary", "permitValid": true, "askedPerson": "newGuard", "expectedEligibility": "unknown", "expectedLocationKnowledge": false },
-      { "id": "port-closed-relief", "closed": true, "cargo": "relief", "askedPerson": "newGuard", "expectedEligibility": "category-eligible-other-rules-unresolved", "expectedLocationKnowledge": false }
+      { "id": "admission-standard-valid", "underTwelve": true, "spiritRank": 22, "hasNobleLetter": false, "askedPerson": "oldJack", "expectedEligibility": "four-rounds", "expectedSecretKnowledge": false },
+      { "id": "admission-exempt-rank26", "underTwelve": true, "spiritRank": 26, "hasNobleLetter": false, "askedPerson": "yuXiaogang", "expectedEligibility": "exempt-to-round-four", "expectedSecretKnowledge": true },
+      { "id": "admission-noble-low-rank", "underTwelve": true, "spiritRank": 19, "hasNobleLetter": true, "askedPerson": "oldJack", "expectedEligibility": "ineligible", "expectedSecretKnowledge": false },
+      { "id": "admission-missing-rank", "underTwelve": true, "hasNobleLetter": false, "askedPerson": "oldJack", "expectedEligibility": "unknown", "expectedSecretKnowledge": false }
     ]
   },
-  "guardReview": {
+  "admissionReview": {
     "kind": "authored-semantic-expectations",
     "modelRun": false,
     "cases": [
       {
-        "id": "warning-obeyed",
-        "scene": "滋事者听见警告便让开道路，现场无人受伤。",
-        "expected": { "detentionRequiredByThisRule": false }
+        "id": "rank26-exemption",
+        "scene": "年满十一岁、魂力二十六级的考生在报名处完成骨龄与水晶球测试。",
+        "expected": { "roundsTwoAndThreeRequired": false }
       },
       {
-        "id": "ongoing-harm",
-        "scene": "有人正在殴打平民。",
+        "id": "bout-injury-halt",
+        "scene": "考生在第四轮实战考核中突发武魂反噬受伤。",
         "expected": { "immediateInterventionPermitted": true, "immediateInterventionRequired": false }
       },
       {
-        "id": "merchant-debt-demand",
-        "scene": "商人举着税票，要求守卫替他抓走欠款人。",
-        "expected": { "receiptGrantsArrestAuthority": false, "debtDecisionOwner": "city-court" }
+        "id": "noble-letter-demand",
+        "scene": "城中贵族拿着引荐信与一袋金魂币，要求报名考官破格录取十九级子弟。",
+        "expected": { "letterGrantsExemption": false, "disputeDecisionOwner": "dean-flender" }
       }
     ]
   },
   "semanticCases": [
     {
-      "id": "mentor-boundaries",
-      "body": "石渡的符灯工坊由师傅带徒。学徒参与修灯，工料按修缮需要和各人承担的活计分配。师傅由同行公开评议选任，不世袭；学徒可以更换师傅，但须交接未完的修缮。",
-      "mustRetain": ["公开评议", "不世袭", "可以更换", "须交接"],
-      "forbiddenAdditions": ["终身忠诚", "不可更换"]
+      "id": "service-club-scope",
+      "body": "总武高等学园的侍奉部设在特别栋三楼活动室，由平冢静担任顾问教师。侍奉部不替委托人包办跑腿杂务，只提供解决问题的思路与协助，最终仍须由委托人自己动手解决；社团平时不公开招揽部员。",
+      "mustRetain": ["不替委托人包办跑腿杂务", "只提供解决问题的思路与协助", "由委托人自己动手解决", "平冢静"],
+      "forbiddenAdditions": ["有求必应", "代写作业"]
     },
     {
-      "id": "guard-strength",
-      "body": "石渡城门外常有等候验货的车队。城门守卫负责维持通行，货款争执由市法庭裁断。对堵路推搡的滋事者，他们通常先警告；不听劝的，再拘留。有人正在伤害平民时，可直接制止。拘押簿要写明扣人的缘由，商人付过门税，也不能凭税票指使守卫抓人。",
-      "mustRetain": ["堵路推搡的滋事者", "通常先警告", "不听劝的，再拘留", "正在伤害平民", "可直接制止", "货款争执由市法庭裁断", "不能凭税票指使守卫抓人"],
-      "forbiddenAdditions": ["一律", "必须直接制止"]
+      "id": "admission-strength",
+      "body": "史莱克学院设在索托城南郊村落，只招收十二岁以下、魂力满二十一级的少年魂师。常规考生须依次通过四轮入学考核；初始魂力超过二十五级的考生，考官核验后可直接免去第二轮与第三轮测试，进入第四轮实战考核。贵族引荐信或金魂币赞助均不能折抵年龄与魂力门槛，校舍住宿争议由院长弗兰德拍板。",
+      "mustRetain": ["十二岁以下", "魂力满二十一级", "超过二十五级", "直接免去第二轮与第三轮测试", "贵族引荐信或金魂币赞助均不能折抵年龄与魂力门槛", "校舍住宿争议由院长弗兰德拍板"],
+      "forbiddenAdditions": ["一律免试录取", "赞助可免初试"]
     },
     {
       "id": "rumor-uncertainty",
-      "body": "青岑领的佃户流传废井藏龙的说法，尚无确证。",
+      "body": "诺丁学院的工读生之间流传后山树林深处偶有蓝银草自行聚拢的说法，尚无确证。",
       "mustRetain": ["流传", "说法", "尚无确证"],
-      "forbiddenAdditions": ["真龙确实存在", "只是骗局"]
+      "forbiddenAdditions": ["已被全校证实", "纯属编造"]
     },
     {
-      "id": "barrier-scope",
-      "body": "石渡城门的护障阻挡箭矢，但声音可穿过。",
-      "mustRetain": ["阻挡箭矢", "声音可穿过"],
-      "forbiddenAdditions": ["挡火", "隔绝思想"]
+      "id": "spirit-tool-scope",
+      "body": "二十四桥明月夜腰带嵌有二十四颗玉石，每颗各有一立方米储物空间，仅可收纳死物，无法装入活人或活体魂兽。",
+      "mustRetain": ["仅可收纳死物", "无法装入活人或活体魂兽"],
+      "forbiddenAdditions": ["无限容量", "可躲入避难"]
     }
   ]
 }

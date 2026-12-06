@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TavernWeave card project",
+  "type": "object",
+  "properties": {
+    "projectFormat": {
+      "const": "tavernweave.card-project"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": [
+        "new",
+        "preserve"
+      ]
+    },
+    "cardType": {
+      "enum": [
+        "text",
+        "mvu",
+        "unclassified"
+      ]
+    },
+    "targetSpec": {
+      "enum": [
+        "v2",
+        "v3"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "creator": {
+          "type": "string"
+        },
+        "character_version": {
+          "type": "string"
+        },
+        "creator_notes": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    "cover": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+    },
+    "greetings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "default",
+              "alternate",
+              "groupOnly"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "worldbook": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+    },
+    "kits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][A-Za-z0-9._-]+)?$"
+          },
+          "files": {
+            "type": "object",
+            "required": [
+              "kit.json"
+            ],
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "files"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "kit.schema.json#/$defs/component"
+      }
+    },
+    "componentOverrides": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "mvu": {
+          "type": "object",
+          "properties": {
+            "initEntryKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "schemaFile": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+            },
+            "stateCasesFile": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+            }
+          },
+          "required": [
+            "initEntryKey",
+            "schemaFile",
+            "stateCasesFile"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "preservation": {
+      "type": "object",
+      "properties": {
+        "residualFile": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+        },
+        "payloadKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "chara",
+              "ccv3"
+            ]
+          }
+        },
+        "coverProvided": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "residualFile",
+        "payloadKinds"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "projectFormat",
+    "schemaVersion",
+    "id",
+    "mode",
+    "cardType",
+    "targetSpec",
+    "metadata",
+    "cover",
+    "greetings",
+    "kits",
+    "components",
+    "capabilities"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "new"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "worldbook"
+        ],
+        "properties": {
+          "cardType": {
+            "enum": [
+              "text",
+              "mvu"
+            ]
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "greetings": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "default"
+                }
+              }
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "preservation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "cardType": {
+            "const": "mvu"
+          },
+          "mode": {
+            "const": "new"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "required": [
+              "mvu"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

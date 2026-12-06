@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TavernWeave kit descriptor",
+  "type": "object",
+  "properties": {
+    "id": {
+      "enum": [
+        "mvu-runtime",
+        "mvu-regex",
+        "mvu-fold",
+        "mvu-hide"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][A-Za-z0-9._-]+)?$"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "mvu-runtime",
+          "mvu-regex",
+          "mvu-fold",
+          "mvu-hide"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "components"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "component": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "script",
+            "folder",
+            "regex"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provides": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "file",
+        "enabled",
+        "required"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

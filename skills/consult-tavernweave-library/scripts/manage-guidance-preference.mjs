@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -41,14 +42,20 @@ function read(target) {
 
 export function resolveClientTarget(options) {
   if (!["codex", "claude", "antigravity"].includes(options.host)) throw new Error("仅支持 codex / claude / antigravity 客户端；DSH 尚无持久文件适配");
-  const root = absolute(options.scopeRoot, "客户端全局目录");
-  const target = absolute(options.target, "指令文件");
+  const rawRoot = options.scopeRoot === undefined && options.host === "antigravity"
+    ? path.join(os.homedir(), ".gemini")
+    : options.scopeRoot;
+  const root = absolute(rawRoot, "客户端全局目录");
   noLinks(root);
   if (fs.existsSync(root) && !fs.statSync(root).isDirectory()) throw new Error("客户端全局目录不是文件夹");
   if (options.host === "antigravity") {
-    const { resolveInstructions } = createRequire(import.meta.url)("./antigravity-instructions.cjs");
+    const { defaultTarget, resolveInstructions } = createRequire(import.meta.url)("./antigravity-instructions.cjs");
+    const target = options.target === undefined
+      ? defaultTarget({ root, scope: "client", read, marker: begin })
+      : absolute(options.target, "指令文件");
     return resolveInstructions({ root, target, scope: "client", read, marker: begin });
   }
+  const target = absolute(options.target, "指令文件");
   const candidates = (options.host === "codex" ? ["AGENTS.override.md", "AGENTS.md"] : ["CLAUDE.md"]).map(name => path.join(root, name));
   const states = candidates.map(file => ({ file, state: read(file) }));
   const effective = states.find(item => item.state.text.trim().length)?.file || candidates.at(-1);

@@ -97,6 +97,24 @@ test("workspace policy checks parents through the Git root without applying clie
   assert.equal(policy({ ...options, scopeRoot: nested, target }).statusAfter, "current");
 });
 
+test("AGY omitted --target auto-selects existing managed file and deep nested workspace walks terminate cleanly", t => {
+  const options = fixture(t);
+  const customGlobal = path.join(options.scopeRoot, "config", "GEMINI.md");
+  fs.mkdirSync(path.dirname(customGlobal), { recursive: true });
+  set({ ...options, target: customGlobal }, "老手");
+  const autoChecked = managePreference({ host: "antigravity", scopeRoot: options.scopeRoot });
+  assert.equal(autoChecked.target, customGlobal);
+  assert.equal(autoChecked.level, "老手");
+
+  const repoRoot = path.join(options.scopeRoot, "deep-repo");
+  const deepSub = path.join(repoRoot, "packages", "app", "src");
+  fs.mkdirSync(path.join(repoRoot, ".git"), { recursive: true });
+  fs.mkdirSync(deepSub, { recursive: true });
+  const wsCheck = managePolicy({ host: "antigravity", scope: "workspace", scopeRoot: deepSub });
+  assert.equal(wsCheck.statusAfter, "missing-file");
+  assert.equal(wsCheck.target, path.join(deepSub, "AGENTS.md"));
+});
+
 test("unsupported AGY discovery and linked files fail without writing", t => {
   const options = fixture(t);
   assert.throws(() => set({ ...options, target: path.join(options.scopeRoot, "other.md") }), /Unsupported/u);

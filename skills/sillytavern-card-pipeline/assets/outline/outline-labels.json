@@ -1,0 +1,36 @@
+{
+  "en": {
+    "variables": "Variables",
+    "suite": [
+      "[InitVar] · included, disabled by default",
+      "变量列表 · constant, enabled @D2",
+      "[mvu_update]变量更新规则 · constant, enabled @D1",
+      "[mvu_update]变量输出格式 · constant, enabled @D0"
+    ],
+    "overview": "Cast overview · constant, enabled",
+    "keyword": "keyword profile",
+    "constant": "constant profile",
+    "keywordEntry": "keyword entry",
+    "plotEntry": "plot branch",
+    "cast": "Cast",
+    "world": "World",
+    "story": "Optional story"
+  },
+  "zh-CN": {
+    "variables": "变量套餐",
+    "suite": [
+      "[InitVar] · 初始化变量，随卡保留，默认关闭",
+      "变量列表 · 常驻开启 @D2",
+      "[mvu_update]变量更新规则 · 常驻开启 @D1",
+      "[mvu_update]变量输出格式 · 常驻开启 @D0"
+    ],
+    "overview": "登场人物速览 · 常驻开启",
+    "keyword": "角色档案，按关键词触发",
+    "constant": "角色档案，常驻",
+    "keywordEntry": "按关键词触发",
+    "plotEntry": "剧情分支（按状态/条件门控）",
+    "cast": "角色",
+    "world": "世界",
+    "story": "可选剧情"
+  }
+}

@@ -1,5 +1,6 @@
 """Focused offline tests for the committed-source plugin packager."""
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -143,6 +144,113 @@ class PackageTests(unittest.TestCase):
         commit = self.commit()
         with self.assertRaisesRegex(ValueError, "declared Skills do not match"):
             packager.build(self.repo, commit, self.base / "drift-result")
+
+    def test_codex_locale_payload_is_complete_and_source_checked(self):
+        self.install["codexSkillLanguages"] = ["zh-CN", "en"]
+        for script in packager.CODEX_LOCALE_FILES:
+            (self.repo / script).write_bytes(b"# test validator\n")
+        self.save_manifests()
+        sources = {}
+        def localize(relative, languages):
+            source = self.repo / relative
+            if not source.is_file():
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(b"Original resource\n")
+            sources[relative] = hashlib.sha256(source.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+            for language in languages:
+                out = self.repo / "locales" / language / relative
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(f"{language} localized resource\n", encoding="utf-8")
+
+        for name in self.install["skills"]:
+            localize(f"skills/{name}/SKILL.md", ["zh-CN"])
+            localize(f"skills/{name}/agents/openai.yaml", ["zh-CN"])
+        localize("skills/consult-tavernweave-library/SKILL.md", ["en"])
+        localize("host-adapters/tavernweave-front-door.md", ["zh-CN", "en"])
+        write_json(self.repo / "locales/reviewed-sources.json", sources)
+        write_json(self.repo / "locales/authoring-rules.json", {})
+        commit = self.commit()
+        packager.build(self.repo, commit, self.output)
+        with zipfile.ZipFile(self.output / "TavernWeave-Codex-v1.9.1.zip") as codex, \
+                zipfile.ZipFile(self.output / "TavernWeave-Claude-ZCode-v1.9.1.zip") as claude:
+            self.assertIn(packager.ROOT + "locales/reviewed-sources.json", codex.namelist())
+            self.assertFalse(any("/locales/" in path for path in claude.namelist()))
+        (self.repo / "host-adapters/tavernweave-front-door.md").write_bytes(b"Changed common rule\n")
+        commit = self.commit()
+        with self.assertRaisesRegex(ValueError, "stale locale revision"):
+            packager.build(self.repo, commit, self.base / "stale-package")
+
+    def test_antigravity_plugin_zips_are_built_and_localized(self):
+        self.install["codexSkillLanguages"] = ["zh-CN", "en"]
+        for script in packager.CODEX_LOCALE_FILES:
+            (self.repo / script).write_bytes(b"# validator\n")
+        (self.repo / "scripts/build-antigravity-plugin.mjs").write_bytes(b"// agy builder\n")
+        (self.repo / "host-adapters/antigravity/logo.svg").parent.mkdir(parents=True, exist_ok=True)
+        (self.repo / "host-adapters/antigravity/logo.svg").write_bytes(b"<svg/>\n")
+        (self.repo / "host-adapters/antigravity/README.md").write_bytes(b"# AGY Guide\n")
+        (self.repo / "host-adapters/antigravity/tavernweave.md").write_bytes(b"---\nname: tavernweave\ndescription: EN\n---\nEN\n")
+        (self.repo / "host-adapters/antigravity/tavernweave.zh-CN.md").write_bytes(b"---\nname: tavernweave\ndescription: ZH\n---\nZH\n")
+        write_json(self.repo / "host-adapters/antigravity/plugin.template.json", {
+            "name": "tavernweave-agent-skills", "author": {"name": "Fixture"},
+        })
+        write_json(self.repo / "host-adapters/antigravity/i18n.json", {
+            "zh-CN": {"displayName": "TW中文", "description": "中文描述", "suggestedPrompts": ["你好"],
+                      "presetAgent": "host-adapters/antigravity/tavernweave.zh-CN.md", "adapterRule": "## AGY 中文"},
+            "en": {"displayName": "TW EN", "description": "EN desc", "suggestedPrompts": ["Hello"],
+                   "presetAgent": "host-adapters/antigravity/tavernweave.md", "adapterRule": "## AGY EN"},
+        })
+        self.install["hostFrontDoor"]["managedBlock"] = "host-adapters/tavernweave-front-door.md"
+        (self.repo / "host-adapters/tavernweave-front-door.md").write_text(
+            "<!-- tavernweave-host-front-door:begin version=1.9.1 -->\nBase\n<!-- tavernweave-host-front-door:end -->\n",
+            encoding="utf-8",
+        )
+        self.install["antigravityPlugin"] = {
+            "status": "plugin-bundle",
+            "packageManifest": "host-adapters/antigravity/plugin.template.json",
+            "logo": "host-adapters/antigravity/logo.svg",
+            "i18n": "host-adapters/antigravity/i18n.json",
+            "presetAgent": "host-adapters/antigravity/tavernweave.md",
+            "presetAgentZhCN": "host-adapters/antigravity/tavernweave.zh-CN.md",
+            "guide": "host-adapters/antigravity/README.md",
+            "buildScript": "scripts/build-antigravity-plugin.mjs",
+            "frontDoor": "rules/AGENTS.md",
+        }
+        sources = {}
+        def localize(relative, languages):
+            source = self.repo / relative
+            if not source.is_file():
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(b"Original resource\n")
+            sources[relative] = hashlib.sha256(source.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+            for language in languages:
+                out = self.repo / "locales" / language / relative
+                out.parent.mkdir(parents=True, exist_ok=True)
+                content = (
+                    f"<!-- tavernweave-host-front-door:begin version=1.9.1 -->\n{language} FD\n<!-- tavernweave-host-front-door:end -->\n"
+                    if relative.endswith("tavernweave-front-door.md")
+                    else f"{language} localized resource\n"
+                )
+                out.write_text(content, encoding="utf-8")
+
+        for name in self.install["skills"]:
+            localize(f"skills/{name}/SKILL.md", ["zh-CN"])
+            localize(f"skills/{name}/agents/openai.yaml", ["zh-CN"])
+        localize("skills/consult-tavernweave-library/SKILL.md", ["en"])
+        localize("host-adapters/tavernweave-front-door.md", ["zh-CN", "en"])
+        write_json(self.repo / "locales/reviewed-sources.json", sources)
+        write_json(self.repo / "locales/authoring-rules.json", {})
+        self.save_manifests()
+        commit = self.commit()
+        receipt = packager.build(self.repo, commit, self.output)
+        self.assertIn("Antigravity", receipt["archives"])
+        self.assertIn("Antigravity-en", receipt["archives"])
+        with zipfile.ZipFile(self.output / "TavernWeave-Antigravity-v1.9.1.zip") as zh_zip, \
+                zipfile.ZipFile(self.output / "TavernWeave-Antigravity-en-v1.9.1.zip") as en_zip:
+            self.assertIn(packager.ROOT + "plugin.json", zh_zip.namelist())
+            self.assertIn(packager.ROOT + "assets/logo.svg", zh_zip.namelist())
+            self.assertFalse(any(p.endswith("/agents/openai.yaml") for p in zh_zip.namelist()))
+            self.assertIn("zh-CN FD", zh_zip.read(packager.ROOT + "rules/AGENTS.md").decode("utf-8"))
+            self.assertIn("en FD", en_zip.read(packager.ROOT + "rules/AGENTS.md").decode("utf-8"))
 
     def test_rejects_unsafe_and_colliding_paths(self):
         for name in ("/absolute", "C:/absolute", "a//b", "a/../b", "a\\b", "a/./b", "/".join(["p"] * 21)):

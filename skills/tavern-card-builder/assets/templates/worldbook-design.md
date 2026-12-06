@@ -115,7 +115,7 @@ text-to-MVU migration or installation.
 | Single/multiple character configuration | <correct baseline, independent of technical type> | <evidence> |
 | Effective scan and recursion | <scan 2; both recursion directions disabled> | <evidence> |
 | Opening and initial state | <consistent with world and relevant branch> | <evidence> |
-| Model recipients and budget | <each model receives only required content> | <evidence> |
+| Model recipient routing | <plot and updater models receive their intended entries> | <evidence> |
 | Existing source preservation | <stable IDs and unknown/unrelated fields retained> | <diff evidence> |
 
 - Completed body/configuration pairs: <paths/IDs>

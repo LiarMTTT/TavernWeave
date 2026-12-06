@@ -1,0 +1,54 @@
+{
+  "cardType": "mvu_zod",
+  "worldbookId": "fog-harbor-mvu",
+  "bindings": {
+    "initial": [
+      1
+    ],
+    "projection": [
+      2
+    ],
+    "rules": [
+      3
+    ],
+    "format": [
+      4
+    ],
+    "runtime": [
+      "ffcbdd6c-5f74-557e-b7dc-8279db07ab4f"
+    ],
+    "schema": [
+      "be3ba9aa-329f-5800-b510-0a12f397cdec"
+    ],
+    "hide": [
+      "92b3b33b-e840-5ad2-94e3-b626b1525f25"
+    ],
+    "display": [
+      "6a6f7d4b-f51b-5f62-bc74-b3ce3790c000",
+      "45042d06-0ee5-5bfd-a293-539dfcf46ffd",
+      "b479c6e0-daaa-508d-8060-25ff970212ef",
+      "5100fc1c-4ec9-5797-b191-3aecc6068f23",
+      "cb1b8e2b-2710-598f-aad4-fc3702514749"
+    ],
+    "status": [
+      "76aaaab6-07be-517d-979d-5e36a15c0e62"
+    ]
+  },
+  "fields": {
+    "hasTicket": {
+      "type": "boolean",
+      "initial": false,
+      "reader": "76aaaab6-07be-517d-979d-5e36a15c0e62"
+    }
+  },
+  "remoteImports": {
+    "ffcbdd6c-5f74-557e-b7dc-8279db07ab4f": [
+      "https://cdn.jsdelivr.net/gh/MagicalAstrogy/MagVarUpdate@571f5d6439fc66415effb6fc45547cec88ab4062/artifact/bundle.js",
+      "https://testingcf.jsdelivr.net/gh/MagicalAstrogy/MagVarUpdate@571f5d6439fc66415effb6fc45547cec88ab4062/artifact/bundle.js"
+    ],
+    "be3ba9aa-329f-5800-b510-0a12f397cdec": [
+      "https://cdn.jsdelivr.net/gh/StageDog/tavern_resource@a796a5da2cc5993182d2ed44ddefac156e11af1c/dist/util/mvu_zod.js",
+      "https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource@a796a5da2cc5993182d2ed44ddefac156e11af1c/dist/util/mvu_zod.js"
+    ]
+  }
+}

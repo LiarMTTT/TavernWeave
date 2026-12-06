@@ -40,7 +40,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $legacyRoot 'unrelated-user-skill') -Force | Out-Null
     Assert-VerifyFails $legacyRoot 'A 21-skill legacy inventory must fail before it can claim current TavernWeave source completeness.'
 
-    & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $legacyRoot -Confirm:$false | Out-Null
+    & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $legacyRoot -Replace -Confirm:$false | Out-Null
     $legacyReceipt = @(& $verifyScript -PluginRoot $PluginRoot -TargetRoot $legacyRoot -Layout skills)
     Assert-True ($legacyReceipt -contains $expectedReceipt) 'The upgraded legacy target did not match the manifest inventory.'
     Assert-True (Test-Path -LiteralPath (Join-Path $legacyRoot 'build-work-library\scripts\work_library.py') -PathType Leaf) 'The upgrade did not create the new work-library Skill and its self-contained local tool.'
@@ -50,6 +50,12 @@ try {
     & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $cleanRoot -Confirm:$false | Out-Null
     $cleanReceipt = @(& $verifyScript -PluginRoot $PluginRoot -TargetRoot $cleanRoot -Layout skills)
     Assert-True ($cleanReceipt -contains $expectedReceipt) 'A clean install did not match the manifest inventory.'
+    $record = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $testRoot 'clean/.tavernweave-language.json') | ConvertFrom-Json
+    Assert-True ($record.language -ceq 'zh-CN') 'A new standalone installation must default to zh-CN without an AgentHost.'
+    $claudeTarget = Join-Path $testRoot 'claude/CLAUDE.md'
+    & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $cleanRoot -AgentHost Claude -HostFrontDoorAction Install -TargetInstructionFile $claudeTarget -Confirm:$false | Out-Null
+    $claudeVerify = (& $verifyScript -PluginRoot $PluginRoot -TargetRoot $cleanRoot -Layout skills -AgentHost Claude -TargetInstructionFile $claudeTarget -Json | Out-String) | ConvertFrom-Json
+    Assert-True ($claudeVerify.language -ceq 'zh-CN' -and $claudeVerify.hostFrontDoor -eq 'current') 'Claude standalone front door does not match the installed language.'
 
     $frontDoorTarget = Join-Path $testRoot 'host-front-door\AGENTS.md'
     & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $cleanRoot -AgentHost Codex -HostFrontDoorAction Install -TargetInstructionFile $frontDoorTarget -Confirm:$false | Out-Null
@@ -74,7 +80,7 @@ try {
     [System.IO.File]::AppendAllText((Join-Path $cleanRoot 'consult-tavernweave-library\SKILL.md'), "`ninstallation drift`n", [System.Text.UTF8Encoding]::new($false))
     Assert-VerifyFails $cleanRoot 'A modified Library skill must fail content verification.'
 
-    & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $cleanRoot -Confirm:$false | Out-Null
+    & $installScript -PluginRoot $PluginRoot -TargetSkillRoot $cleanRoot -Replace -Confirm:$false | Out-Null
     $pickerPath = Join-Path $cleanRoot 'consult-tavernweave-library\assets\picker\index.html'
     Remove-Item -LiteralPath $pickerPath -Force
     Assert-VerifyFails $cleanRoot 'A missing Library picker must fail required-path verification.'

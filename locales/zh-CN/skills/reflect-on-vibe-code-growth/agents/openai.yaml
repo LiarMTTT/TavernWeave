@@ -1,0 +1,4 @@
+interface:
+  display_name: "回顾 Vibe Code 成长历程"
+  short_description: "用可核实的项目和交付记录梳理能力变化，按需保存独立的回顾。"
+  default_prompt: "使用 $reflect-on-vibe-code-growth。根据当前能读到的证据评估我的进展，解释与以往记录可比较的地方。"

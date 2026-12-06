@@ -212,17 +212,17 @@ skills/consult-tavernweave-library/assets/picker/index.html
 
 ## 安装与更新
 
-Codex 用户可先看[Codex 专项使用与安装](docs/codex-skills.md)：区分插件与独立 Skill 发现位置，并提供无需 PowerShell 的 Python 安装／核验入口（默认只读预览，显式应用后才写入）。
+Codex 用户可先看[Codex 专项使用与安装](docs/codex-skills.md)：区分插件与独立 Skill 发现位置，并提供无需 PowerShell 的 Python 安装／核验入口。全新独立安装默认采用简体中文（`zh-CN`），也可显式选 `en`；默认只读预览，更新时自动沿用目标已记录语言。
 
-以下步骤用于 Codex 或 Claude Code 的**本地安装**。dots 账户中的插件启用与使用见[统一插件指南](docs/plugin-guide.md)，本地安装不会自动同步到云端。安装器必须以仓库 `skills/` 的完整清单为源，创建缺失目录，不能只覆盖本机已经存在的 Skill。Host Front Door 是可选本地增强；安装前先看目标规则文件和差异：
+以下步骤用于 Codex 或 Claude Code 的**本地安装**。dots 账户中的插件启用与使用见[统一插件指南](docs/plugin-guide.md)，本地安装不会自动同步到云端。安装必须调用仓库提供的安装器（不要直接裸拷根 `skills/` 目录，否则会跳过中文语言覆盖层并缺少 `.tavernweave-language.json` 记录）。Host Front Door 是可选本地增强；安装前先看目标规则文件和差异：
 
 ```text
-请完整安装并启用这个 Skill 仓库：
+请完整安装并启用这个 Skill 仓库（全新环境默认安装简体中文 zh-CN）：
 https://github.com/LiarMTTT/TavernWeave
 
-不要只覆盖本机已经存在的 Skill。请以仓库 skills/ 的完整目录为准；安装后按机器清单核对完整数量（2.3.0 为 23/23；已发布的 1.9.1 为 22/22），并单独确认 worldbook-design-and-writing、build-work-library、activate-tavernweave-soul、consult-tavernweave-library、orchestrate-project-blueprint、reflect-on-vibe-code-growth、rewrite-natural-prose 和 Library 离线挑选页存在。
+请使用仓库自带安装器（如 scripts/install-codex-skills.py 或 scripts/install-tavernweave.ps1），不要只覆盖已有目录或直接裸拷英文根 skills/。安装后用校验脚本核对完整数量（2.4.0 为 23/23）与已选语言记录，并确认 worldbook-design-and-writing、tavern-card-builder、sillytavern-card-pipeline、build-work-library、activate-tavernweave-soul、consult-tavernweave-library、orchestrate-project-blueprint、reflect-on-vibe-code-growth、rewrite-natural-prose 和 Library 离线挑选页均已就位。
 
-请检测我使用的是 Codex 还是 Claude Code，说明 TavernWeave Host Front Door 是可选本地增强；先展示目标路径、受控区块和 diff，得到我确认后再安装。不要改写受控区块以外的用户规则。
+请检测我使用的是 Codex 还是 Claude Code，说明 TavernWeave Host Front Door 是可选本地增强；先展示目标路径、受控区块和 diff，得到我确认后再按同语言安装。不要改写受控区块以外的用户规则。
 ```
 
 更新：
@@ -234,20 +234,20 @@ https://github.com/LiarMTTT/TavernWeave
 更新必须比较“仓库应有目录”和“实际安装目录”，创建新增 Skill，不能只修改旧目录；同时检查 Host Front Door 是否缺失、过期或漂移，明文给出“更新前门/先看 diff/仅更新 Skills”三种选择。完成后返回两份回执，再新建任务验证本地宿主发现。dots 账户导入另按插件指南验证。
 ```
 
-如果宿主或 Agent 使用“把每个 Skill 复制到某个项目级目录”的便携安装方式，可在仓库根运行：
+如果使用 PowerShell 独立安装到指定 `skills` 目录（全新目标省略 `-Language` 时默认安装 `zh-CN`），可在仓库根运行：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-tavernweave.ps1 -TargetSkillRoot '<实际 Skill 根目录>'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-tavernweave.ps1 -TargetSkillRoot '<实际 Skill 根目录>' -Language zh-CN
 ```
 
 需要在安装时处理全局前门，显式选择宿主并让脚本询问：
 
 ```powershell
 # Codex：默认目标为 $CODEX_HOME\AGENTS.md；未设置时为 ~/.codex/AGENTS.md
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-tavernweave.ps1 -TargetSkillRoot '<实际 Skill 根目录>' -AgentHost Codex -HostFrontDoorAction Prompt
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-tavernweave.ps1 -TargetSkillRoot '<实际 Skill 根目录>' -AgentHost Codex -Language zh-CN -HostFrontDoorAction Prompt
 
 # Claude Code：默认目标为 ~/.claude/CLAUDE.md
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-tavernweave.ps1 -TargetSkillRoot '<实际 Skill 根目录>' -AgentHost Claude -HostFrontDoorAction Prompt
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-tavernweave.ps1 -TargetSkillRoot '<实际 Skill 根目录>' -AgentHost Claude -Language zh-CN -HostFrontDoorAction Prompt
 ```
 
 安装动作只维护带版本的 `tavernweave-host-front-door` 注释区块；已有文件先留备份，重复安装幂等，错误/重复标记与链接路径会被拒绝。单独预览或安装可运行：

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vibe Code Growth Review"
+  short_description: "Review growth through a written assessment and visual history"
+  default_prompt: "Use $reflect-on-vibe-code-growth to reassess the current evidence, producing the standalone assessment and the seven-part interactive report."

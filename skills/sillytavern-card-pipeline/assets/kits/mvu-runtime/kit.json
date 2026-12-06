@@ -1,0 +1,15 @@
+{
+  "id": "mvu-runtime",
+  "version": "1.0.0",
+  "dependencies": [],
+  "components": [
+    {
+      "id": "24d0d8c3-a45c-46d5-a0a4-313b9603dc11",
+      "kind": "script",
+      "file": "script.json",
+      "enabled": true,
+      "required": true,
+      "role": "runtime"
+    }
+  ]
+}

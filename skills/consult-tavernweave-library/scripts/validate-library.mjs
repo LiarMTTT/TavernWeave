@@ -20,6 +20,10 @@ for (const record of allRecords) {
 }
 
 const ids = new Set(manifest.documents.map((record) => record.id));
+for (const topic of routeMap.guideTopics) {
+  if (!routeMap.routes.some(route => route.id === topic.skill)) errors.push(`unknown topic owner: ${topic.skill}`);
+  for (const id of topic.guides) if (!ids.has(id)) errors.push(`unknown topic guide: ${id}`);
+}
 if (!ids.has("ST-A0")) errors.push("standing A0 record missing");
 if (manifest.documents.filter((record) => record.type === "st-guide").length !== 33) errors.push("ST guide count is not 33");
 for (const route of routeMap.routes) {

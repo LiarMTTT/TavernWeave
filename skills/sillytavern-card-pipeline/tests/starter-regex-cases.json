@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "receive",
+      "input": "<UpdateVariable><JSONPatch>[{\"op\":\"replace\",\"path\":\"/hasTicket\",\"value\":true}]</JSONPatch></UpdateVariable>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "display",
+      "depth": 0,
+      "expected": "【本轮记录】接过一张蓝边船票。"
+    },
+    {
+      "id": "unchanged",
+      "input": "<UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "display",
+      "depth": 0,
+      "expected": "【本轮记录】船票未变。"
+    },
+    {
+      "id": "reading",
+      "input": "<StatusPlaceHolderImpl/>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "display",
+      "depth": 0,
+      "expected": "（当前持票情况可点「查看船票」。）"
+    },
+    {
+      "id": "stream",
+      "input": "阿潮递出票。<UpdateVariable><JSONPatch>[",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "display",
+      "depth": 0,
+      "expected": "阿潮递出票。【正在整理船票记录…】"
+    },
+    {
+      "id": "other-format",
+      "input": "<UpdateVariable><Analyze>...</Analyze><JSONPatch>[]</JSONPatch></UpdateVariable>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "display",
+      "depth": 0,
+      "expected": "【本轮记录】请点「查看船票」核对结果。"
+    },
+    {
+      "id": "history",
+      "input": "<UpdateVariable><JSONPatch>[{\"op\":\"replace\",\"path\":\"/hasTicket\",\"value\":true}]</JSONPatch></UpdateVariable><StatusPlaceHolderImpl/>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "prompt",
+      "depth": 0,
+      "expected": ""
+    },
+    {
+      "id": "projection",
+      "input": "<status_current_variable>hasTicket: true</status_current_variable><UpdateVariable><JSONPatch>[{\"op\":\"replace\",\"path\":\"/hasTicket\",\"value\":true}]</JSONPatch></UpdateVariable>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "prompt",
+      "depth": 0,
+      "expected": "<status_current_variable>hasTicket: true</status_current_variable>"
+    },
+    {
+      "id": "storage",
+      "input": "<UpdateVariable><JSONPatch>[{\"op\":\"replace\",\"path\":\"/hasTicket\",\"value\":true}]</JSONPatch></UpdateVariable>",
+      "source": "ai_output",
+      "placement": 2,
+      "destination": "raw",
+      "depth": 0,
+      "expected": "<UpdateVariable><JSONPatch>[{\"op\":\"replace\",\"path\":\"/hasTicket\",\"value\":true}]</JSONPatch></UpdateVariable>"
+    }
+  ]
+}

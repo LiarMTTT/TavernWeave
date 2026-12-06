@@ -40,7 +40,10 @@ try {
     Assert-True ($installedText.Contains('reflect-on-vibe-code-growth')) 'The managed block omitted the mirror-growth route.'
     Assert-True ($installedText.Contains('soul-ensemble-portable')) 'The managed block omitted the Soul ensemble route.'
     Assert-True ($installedText.Contains('runtimePersistentBlueprintBudget = 0')) 'The managed block omitted the persistent-blueprint execution guard.'
-    Assert-True ($installedText.Contains('return to the parent step')) 'The managed block omitted the temporary problem-refinement return contract.'
+    Assert-True ($installedText.Contains('<!-- tw-install-language:zh-CN -->')) 'A fresh front door must use the Chinese template.'
+    $localized = Get-Content -LiteralPath (Join-Path $PluginRoot 'locales/zh-CN/host-adapters/tavernweave-front-door.md') -Raw -Encoding UTF8
+    $guard = ($localized -split "[`r`n]+" | Where-Object { $_ -match 'runtimePersistentBlueprintBudget' } | Select-Object -First 1)
+    Assert-True ($guard -and $installedText.Contains($guard)) 'The localized front door omitted its complete refinement guard.'
     Assert-True ($installedText.Contains('rewrite-natural-prose')) 'The managed block omitted prose refinement.'
     Assert-True ($installedText.Contains('full-scan/architecture')) 'The managed block omitted full architecture review.'
     Assert-True (-not $installedText.Contains('tavernweave-rewrite-policy:begin')) 'Installing the front door must not enable persistent rewriting.'
@@ -80,6 +83,26 @@ try {
     Assert-True ($removedText.Contains("- $unicodeRule")) 'Removal discarded the user-owned global instructions.'
     Assert-True (-not $removedText.Contains('tavernweave-host-front-door:begin')) 'Removal left the managed begin marker behind.'
     Assert-True ($removedText.Contains('TW_GUIDANCE_LEVEL=' + $selectedLevel)) 'Removing the front door deleted user preferences.'
+
+    $languageTarget = Join-Path $testRoot 'language-client/AGENTS.md'
+    $languageSkills = Join-Path $testRoot 'language-project/.agents/skills'
+    New-Item -ItemType Directory -Path $languageSkills -Force | Out-Null
+    $languageRecord = Join-Path (Split-Path -Parent $languageSkills) '.tavernweave-language.json'
+    foreach ($code in @('zh-CN', 'en')) {
+        [IO.File]::WriteAllText($languageRecord, ('{"schemaVersion":1,"version":"2.4.0","language":"' + $code + '"}'))
+        $preview = ((& $managerScript -PluginRoot $PluginRoot -Host Codex -Action Preview -SkillRoot $languageSkills -TargetInstructionFile $languageTarget -Json) | Out-String) | ConvertFrom-Json
+        Assert-True ($preview.receipt.language -ceq $code) 'Skill installation language was not used for the preview.'
+        Assert-True ($preview.proposedManagedBlock.Contains("<!-- tw-install-language:$code -->")) 'Localized preview omitted its language.'
+        $set = Read-Receipt (& $managerScript -PluginRoot $PluginRoot -Host Codex -Action Install -SkillRoot $languageSkills -TargetInstructionFile $languageTarget -Confirm:$false -Json)
+        Assert-True ($set.statusAfter -eq 'current') 'Localized front door install failed.'
+        $again = Read-Receipt (& $managerScript -PluginRoot $PluginRoot -Host Codex -Action Check -TargetInstructionFile $languageTarget -Json)
+        Assert-True ($again.language -ceq $code -and $again.statusAfter -eq 'current') 'Front door forgot its installed language.'
+    }
+    $switchPreview = Read-Receipt (& $managerScript -PluginRoot $PluginRoot -Host Codex -Action Preview -Language zh-CN -TargetInstructionFile $languageTarget -Json)
+    Assert-True ($switchPreview.wouldChange -and -not $switchPreview.changed) 'Switching languages in preview wrote to disk.'
+    $nearbyFile = Join-Path (Split-Path -Parent $languageRecord) 'CLAUDE.md'
+    $nearby = ((& $managerScript -PluginRoot $PluginRoot -Host Claude -Action Preview -TargetInstructionFile $nearbyFile -Json) | Out-String) | ConvertFrom-Json
+    Assert-True ($nearby.receipt.language -ceq 'en') 'Claude preview ignored the language record beside its instruction file.'
 
     $overrideDirectory = Join-Path $testRoot 'override-client'
     New-Item -ItemType Directory -Path $overrideDirectory -Force | Out-Null

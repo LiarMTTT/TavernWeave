@@ -1,138 +1,58 @@
-# Player profile and portrayal permission
+# Player Profile and Portrayal Agency
 
-## 1. Scope
+## 1. Scope and opt-in boundary
 
-A player profile describes the fictional player character. Portrayal permission says
-which parts of that character the model may write. Keep these separate from the real
-person's private information and from the creator's working preferences.
+A player profile defines the fictional `{{user}}` character inside the story; portrayal agency defines what the model may or may not write on `{{user}}`'s behalf. Keep both distinct from the real-world author's personal data and client preferences.
 
-This reference applies to `text`, `mvu_zod`, and `hybrid`. The portrayal modes below
-are convenient descriptions of permission, not additional card types, required
-runtime systems, or a mandatory questionnaire. Reuse explicit decisions in the
-existing [creative authority](creative-authority.md). An inherited card's effective
-contract must be inspected before a change; adopting this reference does not itself
-authorize rewriting the card, an existing chat, or a Persona.
+**Preset-first default**: in SillyTavern, whether the model expands, narrates, or refrains from writing `{{user}}`'s speech and actions is normally governed by the player's own global Preset. **Do not inject blanket “never write or act for `{{user}}`” restrictions into a character card unless the user explicitly asks for that boundary** (or an inherited card already carries an active rule the author wants kept). Reuse settled choices from [creative-authority.md](creative-authority.md).
 
-## 2. Record only useful profile information
+## 2. Keep player profile fields lean
 
-Use a shallow structure appropriate to the work; omit unused sections.
+Include only the details that matter to play:
 
-| Part | Record when relevant | Does not authorize |
-| --- | --- | --- |
-| Fictional identity | Name or existing placeholder, age, role, distinguishing details | Collecting or publishing the real person's identity |
-| Confirmed background and relationships | Established history, relationship starting point, opening position | Inventing further history or future relationship outcomes |
-| Visibility and knowledge | What is observable, who knows which facts, and on what basis | Giving every character or narrator access to the complete profile |
-| Interpretation cues | Confirmed habits, intended meanings, their conditions and exceptions | Treating every similar action as having an identical motive |
-| Portrayal permission | Allowed content, exclusions, affected scene or passage, and duration | Extending a local permission to every later response |
-| Optional portrayal material | Voice, behavior tendencies, limits, and permitted improvisation | Requiring a complete personality system for every player |
+| Aspect | Record when relevant | Boundary |
+|---|---|---|
+| Fictional identity | Name or `{{user}}` placeholder, role, and recognizable traits | Never collect or embed real-world personal data |
+| Shared starting footing | Agreed history with the cast and starting position | Do not fabricate extra backstory or lock future relationship outcomes |
+| Observability & awareness | Which facts are visible on sight vs known only to specific characters | Do not make every NPC omniscient about `{{user}}`'s private background |
+| Habitual cues | Confirmed habits and their context | Do not force identical motives onto every similar gesture |
+| Opt-in portrayal rule | Requested `{{user}}` writing scope, exclusions, and duration (opening-only vs ongoing) | Add only when the user explicitly requests a boundary or delegation rule |
 
-Personality material is optional, not forbidden in player-controlled play. Its
-presence does not grant portrayal permission. For delegated portrayal, use only the
-parts of [character design](character-design.md) needed to perform the agreed role.
-Do not require a palette, every profile field, a fixed token fraction, or repeated
-feature warnings. If repetition is a real concern, state when a feature is useful to
-mention rather than attaching the same prohibition to every fact.
+Preserve `{{user}}` / `<user>` macros or explicit names consistently, and do not turn the player profile into a second mutable state store ([memory-architecture.md](memory-architecture.md)).
 
-Preserve existing placeholders such as `{{user}}`, `<user>`, or an explicit name.
-Keep confirmed facts, proposals, unresolved choices, and rejected material in their
-existing authority records. A generated passage cannot confirm its own new facts.
+## 3. Portrayal modes when requested by the user
 
-## 3. Use the actual permission scope
+When the author explicitly asks to specify `{{user}}` portrayal rules inside the card, match the requested mode cleanly:
 
-| Mode | Allowed scope | Boundary |
-| --- | --- | --- |
-| Player-controlled | Write the world and other characters; refer to established player facts and actions already supplied by the player | Do not invent player dialogue, voluntary action, decisions, inner thoughts, feelings, emotions, or bodily reactions |
-| Limited portrayal | Write only the explicitly permitted parts, such as wording an already supplied action or performing a named opening passage | Permission for actions does not automatically include dialogue, thoughts, feelings, or major decisions |
-| Delegated portrayal | Continue portraying the player character within the agreed creative scope | Still obey established facts, exclusions, scene boundaries, and the permitted degree of improvisation |
+| Requested mode | Permitted | Off-limits |
+|---|---|---|
+| **No-prefill / strict player control** | Depict the world and NPCs; reference established `{{user}}` facts and actions supplied by the player | Inventing new `{{user}}` dialogue, choices, actions, thoughts, or subjective emotional reactions |
+| **Scoped expansion** | Flesh out player-supplied actions into cohesive prose or draft an agreed opening beat | Overriding stated choices or inventing major decisions not implied by the input |
+| **Delegated co-writing** | Portray `{{user}}` within an agreed persona, tone, and scene scope ([character-design.md](character-design.md)) | Violating established `{{user}}` traits, stated exclusions, or scene boundaries |
 
-Without explicit portrayal permission, use player-controlled behavior. Subjective
-sensations, emotions, and involuntary bodily reactions remain for the player to
-write. Objective external effects and results already established by the selected
-rules may be described: rain may wet clothing, but that does not permit inventing
-the player's fear, shivering, or decision to run. Distinguish the effect from an
-unprovided personal response. Supplied reactions and confirmed facts may be
-referenced without inventing a continuation.
+When strict player control is requested, keep objective environmental effects separate from subjective reactions (for example, rain soaking a coat is environmental, whereas deciding to duck indoors belongs to the player), and keep opening-only delegation scoped to that opening branch.
 
-For an actual permission, record its source, allowed content, exclusions, context,
-and duration in the existing author record. Project only the model-needed rule into
-the prompt. Reuse a clear applicable permission without repeated approval; do not
-infer broader permission where its scope is unclear. Ask a focused question only
-when the missing scope changes the requested result. A withdrawal or scoped change
-applies to subsequent work in that scope; it does not silently rewrite prior text.
+## 4. Separate player intent, observable action, and NPC reaction
 
-Neither a detailed profile, a long player message, a third-person passage, nor a
-single completed action grants ongoing portrayal permission. A local permission
-for one opening branch does not automatically apply to other branches or the later
-conversation. An explicit lasting permission remains effective within its stated
-scope until changed; a new greeting must not silently erase it.
+1. Distinguish `{{user}}`'s stated intent, the observable physical action, and what each present character can actually perceive.
+2. Honor the player's explicitly stated intent for the current turn rather than overriding it with past habits; when intent is unstated and ambiguous, leave the motive open rather than assuming malice or flattery.
+3. Let NPCs react from their own vantage point, temperament, and awareness ([worldbuilding-design.md](worldbuilding-design.md))—knowing the player's intent in prompt context neither makes an NPC telepathic nor forces automatic agreement.
 
-## 4. Separate intention, observation, and response
+For example, in a crowded school hallway before evening classes, a player may write that `{{user}}` catches a clubmate's wrist to pull her clear of a rolling equipment cart. That settles `{{user}}`'s intent. Whether the clubmate saw the cart first, realizes it was a warning, minds sudden physical contact, or brushes it off with a quip still depends on the scene geometry and her own profile.
 
-Interpretation cues help avoid unsupported assumptions; they do not dictate another
-character's feelings or consent to an action.
+## 5. Where to store player context
 
-1. Distinguish what the player says they intend, what they do, what is observable,
-   and what each other character can know.
-2. A current explicit intention governs interpretation of that input. A habitual
-   cue is a conditional aid, not a rule that invalidates a different current input.
-3. Missing intention stays unresolved where it matters. Do not automatically supply
-   either a benevolent or hostile motive.
-4. Other characters respond through their own knowledge, relationships, judgment,
-   feelings, and boundaries. Knowing the player's intent as an author does not make
-   it known to every character, guarantee understanding, or compel acceptance.
-5. Do not turn a current action, intention, or temporary choice into a permanent
-   setting update. If it conflicts with a confirmed lasting fact, identify the
-   conflict and resolve it under the existing creative authority.
+| Location | Best suited for | Boundary |
+|---|---|---|
+| Player's global Preset / Persona | Cross-card `{{user}}` expansion/agency preference and reusable player identity | Never create, overwrite, or toggle host Presets/Personas without explicit permission |
+| Card worldbook | Card-specific `{{user}}` role, shared history, and any explicitly requested agency rule | Load only the active identity branch when multiple roles exist |
+| Author notes | Open options and edit history | Keep out of model-visible entries and exported card packages |
+| Turn input / opening choice | Current action, stated intent, and one-off choices | Do not promote temporary actions into permanent canon |
 
-At Shidu's city gate, a player may say that taking another character's hand is intended
-to warn them about an approaching wagon. This establishes the stated intention. Whether the other
-character sees the wagon, understands the warning, welcomes the contact, or
-responds differently still depends on the scene and their own characterization.
+Maintain each fact in one place rather than duplicating text across Persona and worldbook; verify host Persona macro behavior via `$sillytavern-api-reference` when needed.
 
-Apply the [world knowledge boundaries](worldbuilding-design.md) and their degrees
-of awareness. An intention-to-response example is not evidence of a fixed hidden
-model mechanism. Evaluate observable prose and prompt behavior instead.
+## 6. Review checklist
 
-## 5. Choose a source and prompt destination
-
-| Location | Suitable content | Boundary |
-| --- | --- | --- |
-| Card worldbook | Work-specific player identity, background, relationships, and the portrayal rules the model needs | Load only the selected identity where alternatives exist; maintain knowledge boundaries |
-| Player-managed Persona | A fictional identity the player explicitly wants to reuse in their chosen scope | Do not create, overwrite, enable, or globally persist it without explicit authorization for that operation |
-| Existing author records | Permission evidence, full scope, decisions, proposals, private sources, and change history | Keep private material and process commentary out of model-visible prose and public card packages |
-| Current input or opening choice | Current action, stated intention, temporary selection, and a local permission | Do not promote transient information to permanent world facts or global preferences |
-
-Use one maintained source for each fact and reference it rather than manually
-duplicating it between Persona and worldbook. Identify the sources and resolve
-conflicts explicitly. Do not automatically import real personal data or private
-creator preferences into a player character. The profile is not a new memory store;
-use the existing [memory boundary](memory-architecture.md) and prompt budget.
-
-Persona is an optional destination, not a prerequisite for this authoring method.
-Storage, precedence, macros, and injection behavior depend on the target host;
-verify exact implementation through `$sillytavern-api-reference` when implementing.
-
-## 6. Openings and review
-
-In [opening authoring](opening-strategies.md), establish the scene using confirmed
-player facts and the permission that actually applies to that branch. An established
-position or past event is a scene condition, not permission to invent the player's
-next action. Other characters may continue their own activities or change the
-situation; preserving player agency does not require an inert cast or a question
-at the end of every opening.
-
-Review the finished passage and relevant model-visible rules for:
-
-- correct fictional identity, established facts, and knowledge boundaries;
-- no portrayal beyond the applicable permission, including feelings and bodily reactions;
-- no inference of permission from the profile's length or personality content;
-- no forced equivalence between player intent and another character's knowledge or acceptance;
-- no local opening permission leaking into another branch or the later conversation;
-- no transient input becoming permanent setting or private information entering a package;
-- no contradictory absolute ban when limited or delegated portrayal is explicitly authorized.
-
-Link findings to the existing [character review](character-review-and-correction.md)
-and acceptance record. Static review can establish written scope and examples, but
-cannot guarantee that a target model follows the scope during play. When runtime
-acceptance is in scope, inspect representative outputs under the selected mode and
-record any untested boundary without demanding hidden reasoning.
+- Fictional identity, shared history, and NPC awareness limits match settled design.
+- No unrequested anti-puppeteering boilerplate was injected by default; if the user requested a `{{user}}` boundary, the prose matches that exact scope.
+- Stated player intent is neither overwritten nor treated as automatic NPC telepathy or consent.

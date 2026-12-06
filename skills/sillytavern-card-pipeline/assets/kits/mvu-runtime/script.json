@@ -1,0 +1,17 @@
+{
+  "id": "24d0d8c3-a45c-46d5-a0a4-313b9603dc11",
+  "type": "script",
+  "name": "MVU · 变量运行时",
+  "enabled": true,
+  "contentFile": "runtime.js",
+  "info": "",
+  "button": {
+    "enabled": false,
+    "buttons": []
+  },
+  "data": {},
+  "export_with": {
+    "data": false,
+    "button": false
+  }
+}

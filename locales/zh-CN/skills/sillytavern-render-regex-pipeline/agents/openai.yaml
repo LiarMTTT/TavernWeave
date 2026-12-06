@@ -1,0 +1,4 @@
+interface:
+  display_name: "排查酒馆正则渲染"
+  short_description: "用固定样例追踪角色卡正则在输入、显示和提示阶段的匹配结果。"
+  default_prompt: "使用 $sillytavern-render-regex-pipeline。找出这条正则应在哪一层匹配，使用固定样例核对替换结果。"

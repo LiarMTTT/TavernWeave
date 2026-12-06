@@ -1,0 +1,4 @@
+interface:
+  display_name: "静态审阅角色卡安全风险"
+  short_description: "只读检查卡内脚本、远程加载和权限，不执行可疑内容。"
+  default_prompt: "使用 $sillytavern-rolecard-security。检查这张卡的脚本、加载路径及权限边界，给出定位和复查依据。"

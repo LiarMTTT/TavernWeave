@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Worldbook Markdown source map",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "book": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "scan_depth": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exclude_recursion": {
+              "type": "boolean"
+            },
+            "prevent_recursion": {
+              "type": "boolean"
+            },
+            "probability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "useProbability": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "not": {
+        "required": [
+          "entries"
+        ]
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)[^\\\\:*?\"<>|]+$"
+          },
+          "role": {
+            "enum": [
+              "init",
+              "projection",
+              "rules",
+              "format",
+              "ordinary",
+              "plot"
+            ]
+          },
+          "entry": {
+            "type": "object",
+            "not": {
+              "required": [
+                "content"
+              ]
+            }
+          }
+        },
+        "required": [
+          "key",
+          "file",
+          "entry"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "book",
+    "entries"
+  ],
+  "additionalProperties": false
+}

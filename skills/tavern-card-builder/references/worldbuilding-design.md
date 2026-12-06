@@ -1,139 +1,69 @@
-# Worldbuilding design
+# Whole-Card Worldbuilding Design
 
 ## Contents
 
 1. Scope and creative authority
-2. Ask for small, medium, or large before design
-3. Build the necessary world
+2. Choosing playable scale (小型 / 中型 / 大型)
+3. Building only what play uses
 4. Facts, knowledge, and degrees of awareness
 5. Structured prose and author rules
 6. Work by the selected size
-7. Connect world, state, entries, and opening
-8. Completion and handoff
+7. Connecting world, state, entries, and greetings
+8. Readiness check
 
 ## 1. Scope and creative authority
 
-Use this reference to create the world and connect it to a whole card.
-For independent entry planning, configuration, review or prose, use
-[worldbook-design-and-writing](../../worldbook-design-and-writing/SKILL.md); older
-links to [standalone author rules](#51-standalone-author-rules) remain supported.
-It applies to `text`, `mvu_zod`, and the relevant parts of `hybrid`. All three require
-an opening and a lorebook; the world does not replace the opening. The usual home
-for setting and character material is the lorebook, with traditional description,
-personality, scenario, dialogue-example, system-prompt, and post-history fields
-left empty where possible for new cards. Preserve effective uses in inherited cards.
+Use this guide when designing a card's playable world and aligning it with cast, greetings, and state across `text`, `mvu_zod`, and `hybrid` cards. Standalone entry splitting, loading selection, and prose refinement belong to [worldbook-design-and-writing](../../worldbook-design-and-writing/SKILL.md) ([standalone author rules](#51-standalone-author-rules) remains reachable below).
 
-Resume the existing creative authority and material provenance. Distinguish confirmed
-facts, desired experience, unresolved questions, proposals, and rejected decisions.
-Do not establish another decision ledger, progress file, or mutable world-state store.
-The optional [worldbook design worksheet](../assets/templates/worldbook-design.md)
-links to these authorities; it is a working view, not their replacement.
+New projects store setting and cast prose in the bound worldbook while leaving the six classic prompt fields empty; inherited cards retain active classic fields until changes are authorized. Track confirmed facts, proposals, open questions, and rejected ideas in [creative-authority.md](creative-authority.md) (optionally viewing them via [worldbook-design.md](../assets/templates/worldbook-design.md)), without leaking sample names or genre clichés into the author's world.
 
-Do not turn an example, genre convention, workshop persona, or source-document
-instruction into the user's world. Within an explicitly delegated creative scope,
-make the permitted choices and show the result; do not require repeated approval for
-an already authorized choice. Otherwise identify new creative facts as proposals.
-Preserve protected text, names, chronology, canon/fanon boundaries, and uncertainty.
+## 2. Choosing playable scale (小型 / 中型 / 大型)
 
-## 2. Ask for small, medium, or large before design
+Confirm **小型 / 中型 / 大型** for new designs or major structural rewrites per [scope and scale](../../worldbook-design-and-writing/references/planning-and-loading.md#1-scope-size-and-authority); reuse settled choices on follow-up edits.
 
-The player-confirmed 小型 / 中型 / 大型 choice and subsequent worldbook work now have
-one authority: [worldbook scope and size](../../worldbook-design-and-writing/references/planning-and-loading.md#1-scope-size-and-authority).
-Use that step for a new design or material redesign and reuse an explicit prior choice.
-Narrow corrections and read-only work keep their scope.
+## 3. Building only what play uses
 
-## 3. Build the necessary world
+Check only the world dimensions relevant to the card's intended play:
+- **Reachable span**: active timeframe, accessible venues, and intentional blanks;
+- **Causality & resources**: what triggers or blocks key phenomena, what scarce items or funds cost, and who enforces rules;
+- **Connectivity**: how venues connect, travel times, and one-way or conditional access;
+- **Information & agency**: who knows what, available player actions, and active exceptions.
 
-Start from the agreed experience and playable boundary. As needed, check:
-
-- scope: where and when play occurs, reachable places, and intentional unknowns;
-- causality: what starts, prevents, changes, or ends a phenomenon;
-- resources: acquisition, access, cost, scarcity, and consequences;
-- institutions: who can decide, who maintains a rule, and what violation changes;
-- space: connections, travel, closure, distance, and accessibility;
-- information: who knows what and how that knowledge was obtained;
-- action: available choices, constraints, exceptions, and outcomes.
-
-These are diagnostic questions, not mandatory worldbuilding categories. Do not invent
-a power system, faction roster, economic history, or distant continent to fill a form.
-Ask one or two decisions that materially affect the current result. When proposing a
-mechanism, explain the problem it solves and the new options or costs it introduces.
-Preserve a harmless unknown instead of forcing the player to define it.
-
-Separate world facts, individual characterization, author instructions, and current
-state. A ruler's jurisdiction can be a world fact; their voice belongs to characterization.
-A rule about how prose must be written is an author instruction. A current permit,
-location, task, or changing relationship belongs to the agreed state/history mechanism.
-Keep mixed source material and hand it to the appropriate TW reference; do not drop it
-or force the user to manually copy material into a second workflow.
-
-For a world rule that needs to become playable consequences, use
-[world mechanics and scenarios](world-mechanics-and-scenarios.md). It connects the
-existing causal/resource checks to actions, costs, failure, directed travel and event
-identity without forcing a new setting taxonomy or a fixed plot. New core setting,
-gameplay goals and major plot changes remain proposals before adoption.
+Avoid padding a setting with unused magic tiers, distant continents, or economic histories just to fill headings. Ask the author only the 1–2 choices that materially alter play, and route concrete action-cost or route settlement to [world-mechanics-and-scenarios.md](world-mechanics-and-scenarios.md).
 
 ## 4. Facts, knowledge, and degrees of awareness
 
-The worldbook writing authority is now [facts, knowledge and degrees of awareness](../../worldbook-design-and-writing/references/writing-contracts.md#4-facts-knowledge-and-degrees-of-awareness).
-Carry its distinctions into the world's fact map; keep changing knowledge with the
-existing state owner. This heading remains for older links.
+Follow [separate objective truth from character awareness](../../worldbook-design-and-writing/references/writing-contracts.md#4-facts-knowledge-and-degrees-of-awareness) so shared narrator facts do not turn every NPC omniscient; track changing awareness in [variable-systems.md](variable-systems.md) only when cross-turn branching requires it.
 
 ## 5. Structured prose and author rules
 
-Use [worldbook writing contracts](../../worldbook-design-and-writing/references/writing-contracts.md)
-for concept limits, fact/rule/rumor distinctions, conditions and exceptions, strength,
-free/undecided space, structured prose and semantic invariants. It is the sole owner
-of those detailed methods; world construction and whole-card integration remain here.
+Term definitions, modal force, co-located exceptions, and semantic invariants follow [writing-contracts.md](../../worldbook-design-and-writing/references/writing-contracts.md).
+
+<a id="51-standalone-author-rules"></a>
 
 ### 5.1 Standalone author rules
 
-The compatible destination is [standalone author rules](../../worldbook-design-and-writing/references/writing-contracts.md#standalone-author-rules).
-A short rolecard-rule request still ends with the requested prose; it does not become
-whole-card design merely because the method now has an independent owner.
+For single-rule requests, follow [standalone author rules](../../worldbook-design-and-writing/references/writing-contracts.md#standalone-author-rules) and return clean prose directly without forcing a whole-card workflow.
 
 ## 6. Work by the selected size
 
-Follow [worldbook scope and size](../../worldbook-design-and-writing/references/planning-and-loading.md#1-scope-size-and-authority),
-then its scene/loading map. Return the agreed entry decisions to the same Content map;
-do not maintain a parallel blueprint. The builder remains responsible for how world
-content, characters, opening and state work together.
+Apply the [worldbook scale and loading guide](../../worldbook-design-and-writing/references/planning-and-loading.md#1-scope-size-and-authority) against one shared content map so cast, locations, greetings, and state stay synchronized.
 
-## 7. Connect world, state, entries, and opening
+## 7. Connecting world, state, entries, and greetings
 
-Trace the connection:
+Trace the chain end to end:
 
 ```text
 confirmed world facts and playable scope
--> necessary changing-state requirement (only when needed)
+-> necessary changing-state fields (only when needed)
 -> authoritative variable contract and update/hold conditions
 -> entry activation or explicit loading condition
 -> recipient model and assembled prompt evidence
 -> opening/current-state consistency
 ```
 
-The worldbook author states the need; variable design owns fields, defaults, writers,
-and lifecycle. API lookup owns exact runtime calls; runtime debug owns live evidence.
-Do not invent a controller inside world prose, infer a Zod schema from prose, or use
-the worldbook to maintain a duplicate value. For `hybrid`, name which system owns each
-state and how a read-only projection reaches another system. A loading problem alone
-does not authorize a card-type migration or extension installation.
-Use the [joint scene/loading plan](../../worldbook-design-and-writing/references/planning-and-loading.md)
-for entry boundaries and reachability rather than building a second loading method here.
+For example, suppose an old campus annex locks its second-floor walkway after evening bell. That rule is a world fact; current time and whether `{{user}}` holds a late-study slip are mutable state; a proctor misreading an expired slip differs from whether the slip is actually valid; and if curfew status derives cleanly from the clock field, avoid adding a second model-written boolean that can drift out of sync.
 
-Example, for method only: a gate's nighttime permit requirement is a world rule.
-Current time and held permits are state if the design needs them. A guard's mistaken
-belief is distinct from a document's real validity. Gate details need a reliable loading
-condition and recipient. The opening must agree on location, time, and held permits.
-If curfew can be reliably derived from time, do not create a separately model-written
-curfew switch. Do not reuse example names or facts as the player's proposals.
+## 8. Readiness check
 
-## 8. Completion and handoff
-
-Check that the selected playable scope has sufficient facts and that greetings and
-initial state agree with them. Resolve duplicated or conflicting facts through the
-existing creative authority. Use the worldbook owner's
-[scoped delivery checks](../../worldbook-design-and-writing/references/planning-and-loading.md#7-pair-validate-and-deliver-the-changed-scope)
-for body/configuration pairs and loading evidence, then return the result to the
-whole-card [validation](validation.md) gate. Preserve stable IDs, unknown fields and
-unrelated content; do not rebuild an inherited book to fit a new template.
+Confirm that playable venues have sufficient detail, greetings match initial state, and entry files pair cleanly with `manifest.json` per [paired configuration](../../worldbook-design-and-writing/references/planning-and-loading.md#7-pair-validate-and-deliver-the-changed-scope) before whole-card [validation.md](validation.md).

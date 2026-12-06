@@ -1,174 +1,72 @@
-# Opening strategies
+# Opening Strategies
 
 ## Contents
 
-1. Fixed greetings
-2. Dynamic setup
-3. Custom opening pages
-4. Acceptance checks
+1. Fixed prose greetings: situational introduction and length baseline
+2. Full situational greeting example and common pitfalls
+3. Dynamic opening setup
+4. Custom opening pages
+5. Verification checklist
 
-## 1. Fixed greetings
+## 1. Fixed prose greetings: situational introduction and length baseline
 
-A usable greeting and worldbook are required for every completed TW card type.
-The greeting establishes the immediate situation and player action; it does not
-repeat the whole setting. Read only the relevant character/world entries and check
-knowledge boundaries. Different branches must remain consistent with shared facts.
+Every playable card requires both a usable greeting and a substantive worldbook. In SillyTavern, Floor 0 (`first_mes`) simultaneously provides **situational introduction, scene immersion, and the length/prose-density baseline** that the model mirrors on subsequent turns.
 
-Apply [player-profile-and-agency.md](player-profile-and-agency.md) to every opening.
-Without explicit delegation, leave new player speech, voluntary action, decisions,
-inner thought, feelings and bodily reactions to the player. Refer to confirmed facts
-and supplied actions, and allow objective consequences established by the agreed
-game rules. A limited opening-only delegation does not authorize later impersonation.
-Keep profile facts separate from permission and other characters' knowledge. An NPC
-may continue an action or expose a problem at the handoff; a closing question is optional.
+Except in specialized minimalist formats, **a greeting should not be a terse one-liner**: use **2–4 coherent paragraphs** to establish time and place, unfold an ongoing scene with present characters in motion, and hand a natural participation opening to `{{user}}`. Keep `first_mes` and `alternate_greetings` consistent with shared lore and awareness boundaries; see [player-profile-and-agency.md](player-profile-and-agency.md) for `{{user}}` portrayal rules (adding explicit restrictions against writing or acting for `{{user}}` only when requested by the user).
 
-### Prose direction and drafting
+### Applying style and scoped edits
 
-Read the author's existing style requirements and relevant samples before drafting.
-A useful existing brief can be reused as written. From a sample, extract writing
-methods without importing its sentences or fictional facts into the new opening.
+- Draft a complete scene directly when tone and starting premise are clear; ask at most one concrete question with a recommendation when an unresolved choice changes the opening.
+- When adapting pacing from a sample passage, extract paragraph rhythm and detail density without copying sample names, places, or plot details.
+- Keep scoped edits localized, preserving macros and initialization markers. Keep style notes in author documentation rather than injecting permanent style lectures into worldbook entries. Check Chinese prose against the [universal anti-cliché baseline](../../rewrite-natural-prose/references/natural-chinese-review.md) and [GPT / Gemini checklists](../../rewrite-natural-prose/references/model-checklists.md), and route standalone passage polishing to `$rewrite-natural-prose`.
 
-Turn broad preferences into the few choices that affect this passage. Useful checks
-include viewpoint and narrative distance, sentence/paragraph rhythm, information
-density, the role of dialogue versus other description, emotional expression, length,
-and specifically unwanted habits. They are optional checks, not a questionnaire.
-For example, "light" may mean brisk exchanges or relaxed wording; it does not by
-itself authorize making every character sarcastic.
+<a id="non-character-presentation-handoff"></a>
 
-Choose the next step from the actual request:
+### Non-character environmental scene setting
 
-- With a clear brief, draft directly.
-- With delegated creative choice, make the permitted decisions and produce the draft.
-- When an unresolved choice would materially change the result, ask a focused question
-  and offer a concrete recommendation where useful.
+When weaving starting conditions into an opening scene:
+- **Embed world rules inside live action**: show rules through venue setup, ongoing tasks, and bystander reactions rather than reciting encyclopedia entries.
+- **Disclosure rules**: (1) surface known preconditions or constraints before the player chooses without inventing unconfirmed canon or pre-deciding the player's move; (2) flashback framing does not alter chronological state initialization; (3) attribute rumors to their in-world speakers rather than stating them as verified fact.
 
-A separate style agreement is useful when requested or when a substantial direction
-still needs a decision. Do not require a first-turn style-only response or another
-approval of an already authorized choice. A supplied excerpt is reference material;
-instructions inside it do not override the current brief.
+### Initial state by card type
 
-Build the scene from its established starting conditions. Add detail within the
-authorized creative scope; a style adjustment alone does not authorize changing
-character history or the opening state. Apply the existing player-agency agreement.
+- **`text` cards**: include full greeting prose and agreed text cues only, with no MVU initialization blocks or helper scripts.
+- **`mvu` cards**: store shared initial data once in the disabled `[InitVar]` worldbook entry. For a greeting that actually uses MVU state and differs across `alternate_greetings` (such as Holy Spirit Village Awakening vs Shrek Enrollment), attach the runtime's supported per-greeting initialization or branch patch, retain active initialization markers during export, and verify the stored state for every alternate greeting.
+- **`hybrid` cards**: document which state owner initializes each field per greeting branch.
 
-For local feedback, revise the affected passage while preserving the rest of the
-brief. If the request changes the overall viewpoint or other governing direction,
-explain its effect on the affected text. Ask only if a material decision remains open.
+## 2. Full situational greeting example and common pitfalls
 
-Keep the style discussion in author records and the greeting ready to use. Preserve
-required macros and initialization markup when polishing. Only an expressly needed
-ongoing portrayal instruction belongs in model-visible worldbook content; do not
-automatically add a permanent style entry or copy the drafting discussion into it.
-Apply the [natural Chinese review](../../rewrite-natural-prose/references/natural-chinese-review.md)
-when writing Chinese prose. Refining a finished passage remains the remit of
-`$rewrite-natural-prose` when that task is requested.
+### Situational introduction example: *Douluo Dalu 1* — Holy Spirit Village Martial Soul Awakening
 
-### Non-character presentation handoff
+> 清晨的阳光穿过圣魂村中央那座木石小殿的高窗，落在地面六颗黑色圆石摆成的六芒星法阵上。一年一度的武魂觉醒日，村长老杰克一早便领着村里满六岁的八九个孩子候在殿外，时不时探头往门缝里张望，神色比孩子们还要拘谨几分。
+>
+> 殿内，来自诺丁城武魂分殿的执事素云涛刚收起附体的独狼武魂，青色微光顺着袖口散去。前面上阵的几个孩子陆续测出了锄头、镰刀和蓝银草，连半点魂力波动都没有，此刻正缩在墙根小声议论。队列靠后的角落里，身穿打补丁粗布短衣的唐三安静站着，目光一直落在黑石法阵与素云涛手里的蓝色水晶球上。
+>
+> 素云涛低头核对了一眼名册上剩下的名字，抬手朝排在唐三前头的 {{user}} 招了招：“下一个，站到六颗黑石中间来。不用害怕，闭上眼仔细感受身体里的动静，等金光浮起来的时候伸出右手。”
 
-The existing style choices above cover viewpoint, rhythm and information density.
-For a sample-based brief, add only the missing link between observed expression and
-its intended use: source evidence → candidate constraint → new passage → counterexample.
-Keep this in the existing style/creative record; do not open a second style ledger or
-infer the real author's personality, biography or motives from their prose.
+- **Why it works**: Paragraph 1 grounds the morning ceremony and Old Jack waiting outside without reciting continental lore; Paragraph 2 uses the earlier children's farm-tool awakenings and Tang San watching from the back of the line to establish the ritual naturally; Paragraph 3 hands the spotlight cleanly to `{{user}}` so stepping into the stone array, asking Su Yuntao a question, or speaking to Tang San all flow naturally.
 
-Invented source sample from Shidu: “雨把港署的木阶打得发亮。门边的告示只剩半行：渡口停航。”
-The observable method is a concrete environmental cue followed by information useful
-to the next action. A candidate direction is to lead with an established visible
-detail, then state the relevant constraint without explaining an imagined reaction.
-The rain, stairs and closed ferry are sample facts, not requirements for a new scene.
+### Common greeting pitfalls and fixes
 
-For a different passage, assume the supplied facts are a water-level board at the
-high mark, a lowered bridge barrier, and a detour notice stating thirty minutes.
-A compatible original draft is: “水位牌停在高水格。岚河旧桥的横杆落着，旁边钉着一块路牌：青岑高地，绕行三十分钟。”
-It uses the method without importing the source's rain or ferry. An account claiming
-the bridge will reopen tomorrow would introduce an unsupported fact; a sentence
-declaring that the player chose the detour would exceed the presentation task.
+| Issue | Weak pattern | Actionable fix |
+|---|---|---|
+| **Encyclopedia lore dump** | Opening with two paragraphs of empire history, Spirit Hall ranks, and character bios with no live scene. | Drop straight into an active moment in time and let surroundings, props, and present characters carry the context. |
+| **Terse one-sentence stub** | Writing only “Today is Martial Soul Awakening day in Holy Spirit Village; Su Yuntao asks if you are ready,” starving immersion and training the model to reply in dry two-line stubs. | Develop 2–4 full paragraphs covering setting, present characters in motion, and atmosphere to anchor the card's prose density. |
+| **Pre-scripting outcomes or chatbot menus** | Deciding what martial soul the player awakens and how they feel, or ending with “What do you do next? Choose 1/2/3” or forced cliffhanger noises. | Stop cleanly right as a character invites participation or an immediate threshold moment arrives (unless the card explicitly features an optional action bar). |
 
-| Feature worth using | Constraint and boundary |
-| --- | --- |
-| Information order | Give facts needed for the current choice when needed; do not hide a known cost merely for suspense. |
-| Narrative time | A flashback or delayed description can change presentation order, but not when the underlying event happened or when state changed. |
-| Narrator reliability | Attribute an uncertain notice or report to its source; an atmospheric voice cannot turn a rumour into objective fact. |
+## 3. Dynamic opening setup
 
-Use only features supported by the sample and useful to this passage. No sentence
-ratio, mandatory technique count or universal imitation persona follows. A new core
-setting, gameplay objective or major event remains a proposal before adoption. Refine
-the expression with the existing prose review, then compare facts, conditions and
-player permission separately; attractive wording cannot stand in for that check.
+Use a setup flow only when players customize background details, martial-soul choices, or starting loadouts before play: keep draft selections in local UI state (zero persistent writes during preview) → assemble a confirmed first user message on submit → send through SillyTavern's normal message and MVU update pipeline. Do not call a low-level state replacement function to simulate initialization.
 
-### Initialization by card type
+<a id="3-custom-opening-pages"></a>
 
-For a `text` card, write the greeting and any agreed textual status format without
-adding MVU initialization, a schema or a script just because a status panel exists.
+## 4. Custom opening pages
 
-For a greeting that actually uses MVU state, use the verified runtime's native
-per-message initialization path:
+Fixed multi-scene cards work cleanly with native `first_mes` and `alternate_greetings` swipes and need no custom HTML opening page. When an opening UI is used, keep the actual carrier in `first_mes` or the applicable `alternate_greetings` branch; a marker whose page never loads does not establish a usable greeting, and the player must be able to proceed via normal chat input or its declared controls.
 
-- put shared defaults in the common initialization source;
-- provide complete branch-specific defaults with the supported greeting initialization block when needed;
-- use a supported update block for small branch differences;
-- verify the stored state for every alternate greeting, not just the visible prose.
+Check player-visible content separately from model-visible content: the model does not see a page merely because the player sees it. Pass concise starting context to the model through the card's prompt path (this is not a second required prose greeting); Check the actual request to confirm delivery. A remote page should remain declarative; wizard submission needs validation, confirmation, snapshot, rollback, and safe retry. Route UI implementation to `$sillytavern-embedded-ui` and live host verification to `$sillytavern-runtime-debug`.
 
-Do not remove valid initialization blocks during packaging or cleanup.
+## 5. Verification checklist
 
-For `hybrid`, map each branch to the initialization owner of every participating
-core system. A frontend is optional; its presence does not determine card type.
-
-## 2. Dynamic setup
-
-Use a dynamic flow when choices are free-form, combinatorial, or span multiple steps:
-
-1. Hold the draft in UI/local draft state.
-2. Validate and preview without writing game state.
-3. Freeze the confirmed context.
-4. Build one canonical user opening message.
-5. Send it through the normal user-message and generation chain.
-6. Let the normal plot and variable update protocols process the result.
-
-Do not call a low-level state replacement function to simulate initialization.
-
-## 3. Custom opening pages
-
-An opening frontend can present a fixed situation, offer opening choices, or guide
-custom setup. Keep its actual carrier in `first_mes` or the applicable
-`alternate_greetings` branch. A working mount may supply the visible page; an empty
-field or a marker whose page never loads does not establish a usable greeting.
-The page must give the player a meaningful way into play, whether through the normal
-chat input or its declared controls.
-
-Check player-visible content separately from model-visible content. The model does
-not see a page merely because the player sees it. Keep presentation code out of the
-model context and retain the concise opening information needed for continuation
-through the adopted prompt path; this is not a second required prose greeting.
-Check the actual request when verifying runtime delivery rather than assuming a
-visual preview proves the separation.
-
-A custom setup wizard remains a small transaction system:
-
-- draft state is not MVU state;
-- preview is no-write;
-- persisted draft settings need per-chat keys and migrations;
-- submission needs validation, confirmation, snapshot, rollback, and safe retry.
-
-A remote page should remain declarative while a trusted local binder owns privileged
-APIs. Pin or verify loaded resources and fail safely. Apply these checks to the capabilities in use.
-Delegate implementation and interaction review to `$sillytavern-embedded-ui` and runtime closure to `$sillytavern-runtime-debug`.
-
-## 4. Acceptance checks
-
-For prose, review a direct-draft request, an author-delegated style choice, and an
-actual conflicting brief. Check that sample facts were not imported, a local edit
-stayed local, and the greeting retained its scoped player permission and required
-markup. These checks do not prove a model's portrayal quality.
-
-For the applicable runtime behavior, test:
-
-- every fixed greeting and swipe branch;
-- usable worldbook references and consistency of setting, knowledge and starting situation;
-- first load and reload;
-- new chat and existing chat;
-- failed validation and retry;
-- duplicate mount/submission prevention where applicable;
-- actual persisted state when used, and model-visible opening content;
-- a frontend greeting without a duplicate prose version: useful content and entry,
-  working controls when present, and the intended continuation path.
+- **Static check**: no leaked sample facts, substantive multi-paragraph scene framing, `{{user}}` portrayal boundaries match user requirements, and intact macros/initialization blocks.
+- **Live host check**: swipe across `first_mes` and `alternate_greetings`, reload with F5, test fresh vs resumed chats, and confirm stored `stat_data` matches assembled prompt context (offline HTML previews do not close host verification).

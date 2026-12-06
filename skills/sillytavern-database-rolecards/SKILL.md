@@ -11,7 +11,7 @@ description: >-
 
 # SillyTavern Database Rolecards
 
-For source-backed novel/work/fan-creation libraries, web/image references and Markdown/JSONL/SQLite research exports, use `$build-work-library`. This skill owns the in-card MVU/message-floor model and its consumers.
+For source-backed novel/work/fan-creation libraries, web/image references, and Markdown/JSONL/SQLite research exports, use `$build-work-library`. This skill owns structured in-card MVU / message-floor multi-table state models and their consumers.
 
 <!-- tw-guidance-entry:begin -->
 ## Shared communication
@@ -25,78 +25,26 @@ Apply [TW plain-language and guidance rules](../consult-tavernweave-library/refe
 When this Skill runs through a plugin, cloud host, or remote machine, read [the plugin execution contract](../consult-tavernweave-library/references/plugin-runtime.md) at entry and apply its host, tool, and persistence checks before host-specific commands. Keep this Skill's scope, authorization, and acceptance gates.
 <!-- tw-plugin-runtime-entry:end -->
 
-Before schema or migration writes, use `$consult-tavernweave-library` with the `sillytavern-database-rolecards` route and load A0, C4, and C7. C8 is returned only with explicit experimental opt-in and remains blocked from mature claims until real-host acceptance.
+Keep `scripts/schema.js` (Zod), `[InitVar]`, and `state-cases.json` as the single source of truth—never force authors to hand-write duplicate proprietary JSON schemas (`model.json` / `bindings.json`) that SillyTavern does not consume.
 
-Treat structured rolecard state as versioned application data. Keep schema,
-migration, storage scope, writers, and UI bindings machine-checkable.
+## 1. Storage route and API boundaries
 
-## Fix the supported storage route
+Support standard `multi-floor` state stored in message-floor `stat_data`. Keep experimental same-floor database routes marked `DBR-C8-UNVERIFIED` without silent scope fallbacks.
 
-First-batch support is limited to normal multi-floor state using message-floor or MVU
-data. Mark same-floor compatibility as `DBR-C8-UNVERIFIED`; do not add a fallback that
-silently changes scope.
+- Read [rolecard-data-model.md](references/rolecard-data-model.md) for table keys, dynamic records (`z.record`), and idempotent migration patterns, and [floor-and-ui-binding.md](references/floor-and-ui-binding.md) before wiring scripts, prompts, status bars, or control centers.
+- Trace worldbook state consumers via [worldbook-target-state-contract.md](references/worldbook-target-state-contract.md) without introducing a second schema.
+- Verify exact runtime calls (`getVariables`, `updateVariablesWith`, `Mvu.getMvuData`, and lifecycle events) via `$sillytavern-api-reference`, favoring leaf-scoped incremental updates over whole-object replacement.
 
-Read [rolecard-data-model.md](references/rolecard-data-model.md) before defining tables
-or migrations. Read [floor-and-ui-binding.md](references/floor-and-ui-binding.md)
-before connecting a field to a script, prompt, status bar, or control center.
+## 2. Single-source Zod modeling, migrations, and consumer ownership
 
-For worldbook consumers, use [target and state completeness](references/worldbook-target-state-contract.md)
-to trace typed aliases, stable targets and initialization sentinels through the existing
-field ledger, including the scopes used by writers, readers and consumers. It does
-not introduce a second schema.
+1. **Single-source Zod schema and fixtures**: follow [variable-systems.md](../tavern-card-builder/references/variable-systems.md)—agree on top-level domain blocks first, define complete value schemas in `scripts/schema.js` even when `[InitVar]` starts with `{}` or `[]`, and verify initial, boundary, and cross-field `.refine(...)` states in `state-cases.json`.
+2. **Idempotent migrations**: when upgrading an existing card's table layout, ensure migrations are deterministic and idempotent (`migrate(migrate(x)) === migrate(x)`), preserve unknown extension fields, and require explicit author confirmation before any destructive field removal.
+3. **Single writer per field**: assign one writer owner per field path in each phase (MVU patch updater vs deterministic helper script), keeping worldbook EJS and status bars strictly read-only. Route UI work to `$sillytavern-embedded-ui` and card packaging to `$sillytavern-card-pipeline`.
 
-When exact runtime calls matter, verify `getVariables`, `updateVariablesWith`,
-`Mvu.getMvuData`, MVU events, and message events with
-`$sillytavern-api-reference`. Prefer updater functions and event-driven refresh over
-replacing an entire variable object.
+## 3. Open live-host checks and resources
 
-## Validate the model
+Offline Zod checks do not prove new-chat initialization, message editing, swiping, chat switching, or reload persistence in SillyTavern; keep those checks open for live verification.
 
-```text
-node <skill-root>/scripts/validate-rolecard-schema.mjs model.json
-```
-
-Require a stable model ID and version, a `stat_data` storage root, `multi-floor`
-strategy, explicit tables, primary keys, typed fields, valid defaults, and unique
-identifiers. Follow the shared [variable design contract](../tavern-card-builder/references/variable-systems.md): empty collections still need complete future element/child shapes. The local model supports recursive `items`, fixed `properties`, and typed `additionalProperties`; it is a bounded interchange format, not a substitute for the actual runtime Schema. Reject same-floor strategy in this release.
-
-Legacy shallow models remain readable with `--allow-shallow` for inventory only. Their report has `structureComplete: false` and unresolved paths; this mode cannot close schema or binding acceptance. Normal validation rejects missing collection shapes.
-
-## Run migration fixtures
-
-```text
-node <skill-root>/scripts/run-database-migrations.mjs --migration migration.json --input before.json --expected after.json
-```
-
-Require deterministic output and idempotence. Preserve unknown records and fields.
-Reject destructive operations unless the migration declares data loss and the caller
-passes `--allow-data-loss`. Do not write migrated data without `--write` and `--out`.
-
-## Check every consumer
-
-```text
-node <skill-root>/scripts/check-field-bindings.mjs --schema model.json --bindings bindings.json
-```
-
-Every binding must reference a declared table and field, name its reader or writer,
-identify the UI or prompt surface, and state refresh events. Enforce one writer owner per field and write phase; multiple entry points of the same owner are allowed. Initialization and migration require explicit conditions and must finish before runtime writing starts. Static declarations do not prove that these conditions hold in the host. Route UI implementation
-to `$sillytavern-embedded-ui` and packaging to `$sillytavern-card-pipeline`.
-
-## Keep runtime acceptance open
-
-Static checks cannot prove new-chat initialization, edit, swipe, chat switch, reload,
-or persistence behavior. Require a real-SillyTavern matrix for those cases before
-claiming runtime compatibility. Keep C8 excluded until that matrix passes.
-
-## Report
-
-State the model version, storage route, table and binding counts, migration result,
-preserved unknown data, destructive-operation decision, and pending host cases.
-
-## Resources
-
-- `scripts/validate-rolecard-schema.mjs`: validate the model contract.
-- `scripts/run-database-migrations.mjs`: apply deterministic migration fixtures.
-- `scripts/check-field-bindings.mjs`: verify table/field consumers.
-- `references/rolecard-data-model.md`: schema and migration format.
-- `references/floor-and-ui-binding.md`: MVU/message-floor and UI lifecycle contract.
+- [rolecard-data-model.md](references/rolecard-data-model.md): multi-table record keys and idempotent migration patterns.
+- [floor-and-ui-binding.md](references/floor-and-ui-binding.md): MVU floor storage and UI refresh lifecycle.
+- [worldbook-target-state-contract.md](references/worldbook-target-state-contract.md): read-only worldbook consumer completeness rules.

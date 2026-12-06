@@ -1,0 +1,34 @@
+{
+  "id": "mvu-regex",
+  "version": "1.0.0",
+  "dependencies": [],
+  "components": [
+    {
+      "id": "29d7ba4a-9ab7-4974-ba42-3aa9775cd131",
+      "kind": "regex",
+      "file": "hide-history.json",
+      "enabled": true,
+      "required": true,
+      "order": 10,
+      "role": "hide"
+    },
+    {
+      "id": "7c4e91a2-5b8d-4f31-9e60-1d2c3b4a5e6f",
+      "kind": "regex",
+      "file": "hide-truncated.json",
+      "enabled": true,
+      "required": true,
+      "order": 11,
+      "role": "hide"
+    },
+    {
+      "id": "dfbcedca-f3e3-4c7b-b1c3-4677b71ff5b7",
+      "kind": "regex",
+      "file": "display-placeholder.json",
+      "enabled": true,
+      "required": true,
+      "order": 90,
+      "role": "display"
+    }
+  ]
+}

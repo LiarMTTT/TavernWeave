@@ -1,0 +1,4 @@
+interface:
+  display_name: "制作卡内嵌入界面"
+  short_description: "为开场页、状态栏和控制台设计界面，连接实际数据和操作。"
+  default_prompt: "使用 $sillytavern-embedded-ui。根据卡内的字段、写入者和展示位置实现这块界面，说明如何在酒馆中复验。"

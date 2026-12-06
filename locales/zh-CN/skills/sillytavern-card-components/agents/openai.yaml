@@ -1,0 +1,4 @@
+interface:
+  display_name: "拆分与复用角色卡组件"
+  short_description: "把卡片拆到独立目录，追踪组件依赖，再核对组合前后的内容。"
+  default_prompt: "使用 $sillytavern-card-components。梳理这张卡的组件与依赖，在独立目录校验拆分结果及可复用范围。"

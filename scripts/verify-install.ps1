@@ -106,6 +106,16 @@ if (Test-Path -LiteralPath $targetSkillRoot -PathType Container) {
 $presentSkills = [System.Collections.Generic.List[string]]::new()
 $missingSkills = [System.Collections.Generic.List[string]]::new()
 $driftedSkills = [System.Collections.Generic.List[string]]::new()
+$languageReceipt = $null
+$languageRecord = Join-Path (Split-Path -Parent $targetSkillRoot) '.tavernweave-language.json'
+if ($Layout -eq 'skills' -and (Test-Path -LiteralPath $languageRecord -PathType Leaf)) {
+    $python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    $portableInstaller = Join-Path $PluginRoot 'scripts/install-codex-skills.py'
+    $report = & $python -X utf8 -B $portableInstaller --plugin-root $PluginRoot --target $targetSkillRoot --verify
+    if (-not $report) { throw 'Cannot verify the recorded installation language.' }
+    $languageReceipt = ($report | Out-String) | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -and $languageReceipt.status -ne 'verification-failed') { throw 'Installation language verification failed.' }
+}
 foreach ($skillName in $expectedSkills) {
     $targetSkill = Join-Path $targetSkillRoot $skillName
     if (-not (Test-Path -LiteralPath (Join-Path $targetSkill 'SKILL.md') -PathType Leaf)) {
@@ -113,7 +123,9 @@ foreach ($skillName in $expectedSkills) {
         continue
     }
     $presentSkills.Add($skillName)
-    if ((Get-TreeFingerprint (Join-Path $sourceSkillRoot $skillName)) -ne (Get-TreeFingerprint $targetSkill)) {
+    if ($languageReceipt) {
+        if ($skillName -in $languageReceipt.changedSkills) { $driftedSkills.Add($skillName) }
+    } elseif ((Get-TreeFingerprint (Join-Path $sourceSkillRoot $skillName)) -ne (Get-TreeFingerprint $targetSkill)) {
         $driftedSkills.Add($skillName)
     }
 }
@@ -159,10 +171,12 @@ if ($AgentHost -ne 'None') {
     }
     $frontDoorArgs = @{ PluginRoot = $PluginRoot; AgentHost = $AgentHost; Action = 'Check'; Json = $true }
     if ($TargetInstructionFile) { $frontDoorArgs.TargetInstructionFile = $TargetInstructionFile }
+    if ($languageReceipt) { $frontDoorArgs.Language = $languageReceipt.language }
     $frontDoorPayload = (& $frontDoorManager @frontDoorArgs | Out-String) | ConvertFrom-Json
     $frontDoorReceipt = $frontDoorPayload.receipt
 }
 $failures = [System.Collections.Generic.List[string]]::new()
+if ($languageReceipt -and $languageReceipt.status -ne 'verified') { $failures.Add('locale-verification') }
 if ($missingSkills.Count -gt 0) { $failures.Add('missing-skills') }
 if ($driftedSkills.Count -gt 0) { $failures.Add('content-drift') }
 if ($missingRequiredPaths.Count -gt 0) { $failures.Add('missing-required-paths') }
@@ -175,6 +189,7 @@ $receipt = [pscustomobject][ordered]@{
     layout = $Layout
     targetRoot = $TargetRoot
     expectedSkills = [int]$installManifest.skillCount
+    language = if ($languageReceipt) { $languageReceipt.language } else { $null }
     installedSkills = $presentSkills.Count
     matchedSkills = $matchedSkills.Count
     missingSkills = @($missingSkills)

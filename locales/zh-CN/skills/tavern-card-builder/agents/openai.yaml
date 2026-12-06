@@ -1,0 +1,4 @@
+interface:
+  display_name: "制作 SillyTavern 角色卡"
+  short_description: "从愿望或旧卡材料开始，设计人物、开场、世界书和可玩的第一版。"
+  default_prompt: "使用 $tavern-card-builder。先理解我希望怎样玩，再和我确认可以增删的大纲，按已决定的范围制作。"

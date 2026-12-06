@@ -1,0 +1,4 @@
+interface:
+  display_name: "精修自然表达"
+  short_description: "在保留原意、证据和人物声音的前提下，修整重复、僵硬的句子。"
+  default_prompt: "使用 $rewrite-natural-prose。保留这段文字的事实、语气和用途，理顺不自然的句子，给我一个可直接使用的版本。"

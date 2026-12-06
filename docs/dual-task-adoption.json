@@ -360,8 +360,7 @@
         }
       ],
       "verification": [
-        "tests/worldbook-runtime-contracts.test.mjs",
-        "skills/sillytavern-database-rolecards/tests/scripts.test.mjs"
+        "tests/worldbook-runtime-contracts.test.mjs"
       ]
     },
     "mechanics": {
@@ -556,7 +555,8 @@
         }
       ],
       "verification": [
-        "skills/sillytavern-component-update/tests/scripts.test.mjs"
+        "tests/test_card_project.py",
+        "skills/sillytavern-render-regex-pipeline/tests/scripts.test.mjs"
       ]
     }
   },

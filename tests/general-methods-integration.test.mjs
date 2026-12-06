@@ -43,42 +43,65 @@ function validatePromptResult(input, output) {
 }
 
 function validateWorld(data) {
-  const all = [...data.locations, ...data.edges, ...data.events];
+  const all = [...data.nodes, ...data.edges];
   assert.equal(new Set(all.map(row => row.id)).size, all.length);
-  assert.ok(all.every(row => /^(loc|edge|event)-[a-z-]+$/.test(row.id)));
-  const locations = new Set(data.locations.map(row => row.id));
-  const events = new Set(data.events.map(row => row.id));
+  assert.ok(data.nodes.every(row => /^[a-z][a-z0-9-]*$/.test(row.id) && Number.isInteger(row.acts) && row.acts >= 1));
+  const nodeMap = new Map(data.nodes.map(row => [row.id, row]));
   for (const edge of data.edges) {
-    assert.ok(locations.has(edge.from) && locations.has(edge.to));
-    assert.ok([null, 'low', 'high'].includes(edge.tide));
-    assert.ok(Number.isFinite(edge.minutes) && edge.minutes >= 0);
-    assert.ok(Number.isInteger(edge.tickets) && edge.tickets >= 0);
+    assert.ok(/^edge-[a-z0-9-]+$/.test(edge.id));
+    const fromNode = nodeMap.get(edge.from);
+    const toNode = nodeMap.get(edge.to);
+    assert.ok(fromNode && toNode);
+    assert.ok(Number.isInteger(edge.fromAct) && edge.fromAct >= 1 && edge.fromAct <= fromNode.acts);
+    assert.equal(edge.toAct, 1);
   }
-  for (const event of data.events) {
-    assert.ok(event.location === null || locations.has(event.location));
-    assert.ok(event.successors.every(id => events.has(id)));
-    assert.ok(typeof event.trigger === 'string' && event.trigger.length > 0);
-  }
-  assert.ok(locations.has(data.initial.location));
+  assert.deepEqual(data.courses, ['原作', '改写', '原创']);
+  assert.deepEqual(data.progress, ['展开', '高潮']);
+  assert.ok(nodeMap.has(data.initial.act.chapter));
 }
 
-function settleEdge(before, edgeId, data = world) {
+function settleAct(before, action, data = world) {
   const state = structuredClone(before);
-  const edge = data.edges.find(row => row.id === edgeId);
-  if (!edge) return { status: 'invalid', state };
-  if (!Number.isInteger(state.tickets) || state.tickets < 0 || !Number.isFinite(state.minutes)
-    || state.minutes < 0 || !Array.isArray(state.blocked) || ![null, 'low', 'high'].includes(state.tide)) {
+  const nodeMap = new Map(data.nodes.map(row => [row.id, row]));
+  if (state.act === null) {
+    return action.type === 'hold' ? { status: 'ok', state } : { status: 'blocked', state };
+  }
+  const current = nodeMap.get(state.act.chapter);
+  if (!current || !data.courses.includes(state.act.course) || !data.progress.includes(state.act.progress)) {
     return { status: 'invalid', state };
   }
-  if (edge.from !== state.location || state.blocked.includes(edge.id)) return { status: 'blocked', state };
-  if (edge.tide !== null && state.tide === null) return { status: 'unknown', state };
-  if ((edge.tide !== null && edge.tide !== state.tide) || state.tickets < edge.tickets) {
-    return { status: 'blocked', state };
+  if (action.type === 'climax') {
+    return { status: 'ok', state: { ...state, act: { ...state.act, progress: '高潮' } } };
   }
-  return {
-    status: 'ok',
-    state: { ...state, location: edge.to, minutes: state.minutes + edge.minutes, tickets: state.tickets - edge.tickets },
-  };
+  if (action.type === 'original') {
+    return { status: 'ok', state: { ...state, act: { ...state.act, course: '原创' } } };
+  }
+  if (action.type === 'diverge') {
+    if (!action.key || !action.summary) return { status: 'invalid', state };
+    return {
+      status: 'ok',
+      state: {
+        ...state,
+        act: { ...state.act, course: '改写' },
+        divergences: { ...state.divergences, [action.key]: action.summary },
+      },
+    };
+  }
+  if (action.type === 'advance') {
+    if (state.act.course === '原创' && !action.rejoin) return { status: 'blocked', state };
+    const nextCourse = state.act.course === '原创' ? '改写' : state.act.course;
+    if (!action.chapter || action.chapter === state.act.chapter) {
+      const targetAct = action.act ?? (state.act.act + 1);
+      if (!Number.isInteger(targetAct) || targetAct <= state.act.act || targetAct > current.acts) {
+        return { status: 'blocked', state };
+      }
+      return { status: 'ok', state: { ...state, act: { chapter: current.chapter ?? current.id, act: targetAct, progress: '展开', course: nextCourse } } };
+    }
+    const edge = data.edges.find(row => row.from === state.act.chapter && row.fromAct === state.act.act && row.to === action.chapter);
+    if (!edge || (action.act !== undefined && action.act !== edge.toAct)) return { status: 'blocked', state };
+    return { status: 'ok', state: { ...state, act: { chapter: edge.to, act: edge.toAct, progress: '展开', course: nextCourse } } };
+  }
+  return { status: 'invalid', state };
 }
 
 test('source samples and unseen inputs satisfy the stated output contract', () => {
@@ -116,14 +139,13 @@ test('output mutations expose changed facts, null/zero loss, scope and format fa
   assert.throws(() => validatePromptResult(wrongInput, entry.expected));
 });
 
-test('world fixture has stable unique IDs, valid directed references and nonnegative costs', () => {
+test('world act graph has stable unique IDs, valid directed chapter transitions and positive act counts', () => {
   validateWorld(world);
   for (const mutate of [
-    data => { data.locations[1].id = data.locations[0].id; },
-    data => { data.edges[0].to = 'loc-missing'; },
-    data => { data.events[0].successors.push('event-missing'); },
-    data => { data.edges[0].minutes = -1; },
-    data => { data.edges[0].tickets = -1; },
+    data => { data.nodes[1].id = data.nodes[0].id; },
+    data => { data.edges[0].to = 'missing-chapter'; },
+    data => { data.edges[0].toAct = 2; },
+    data => { data.nodes[0].acts = 0; },
   ]) {
     const bad = structuredClone(world);
     mutate(bad);
@@ -131,57 +153,57 @@ test('world fixture has stable unique IDs, valid directed references and nonnega
   }
 });
 
-test('high water closes the bridge; ferry consumes one ticket and cannot imply a return route', () => {
+test('act progression advances forward along reachable edges and blocks backward or skipped-chapter jumps', () => {
   const before = structuredClone(world.initial);
-  assert.equal(settleEdge(before, 'edge-bridge-out').status, 'blocked');
-  const crossed = settleEdge(before, 'edge-ferry-out');
-  assert.equal(crossed.status, 'ok');
-  assert.deepEqual(crossed.state, { ...before, location: 'loc-north', tickets: 0, minutes: 10 });
-  assert.equal(settleEdge(crossed.state, 'edge-ferry-out').status, 'blocked');
-  assert.equal(settleEdge(crossed.state, 'edge-ferry-back').status, 'invalid');
-  assert.deepEqual(before, world.initial, 'Observation and reference settlement do not mutate their input');
+  assert.equal(settleAct(before, { type: 'advance', chapter: 'tournament' }).status, 'blocked');
+  assert.equal(settleAct(before, { type: 'advance', act: 0 }).status, 'blocked');
+  const act2 = settleAct(before, { type: 'advance' });
+  assert.equal(act2.status, 'ok');
+  assert.deepEqual(act2.state.act, { chapter: 'noding', act: 2, progress: '展开', course: '原作' });
+  const shrek = settleAct(act2.state, { type: 'advance', chapter: 'shrek' });
+  assert.equal(shrek.status, 'ok');
+  assert.deepEqual(shrek.state.act, { chapter: 'shrek', act: 1, progress: '展开', course: '原作' });
+  assert.deepEqual(before, world.initial, 'Settlement check does not mutate input state');
 });
 
-test('no-ticket and unknown-water cases preserve state and permit independent alternatives', () => {
-  const noTicket = { ...world.initial, tickets: 0 };
-  assert.deepEqual(settleEdge(noTicket, 'edge-ferry-out'), { status: 'blocked', state: noTicket });
-  assert.equal(settleEdge(noTicket, 'edge-ridge-up').status, 'ok');
-  const unknown = { ...world.initial, tide: null };
-  assert.deepEqual(settleEdge(unknown, 'edge-bridge-out'), { status: 'unknown', state: unknown });
-  assert.equal(settleEdge(unknown, 'edge-ridge-up').status, 'ok');
-  assert.deepEqual(settleEdge(unknown, 'edge-missing'), { status: 'invalid', state: unknown });
+test('optional highlight chapter can be entered or bypassed directly along declared edges', () => {
+  const atSotoEnd = { ...world.initial, act: { chapter: 'soto', act: 2, progress: '高潮', course: '原作' } };
+  const viaIcefire = settleAct(atSotoEnd, { type: 'advance', chapter: 'icefire' });
+  const directTournament = settleAct(atSotoEnd, { type: 'advance', chapter: 'tournament' });
+  assert.equal(viaIcefire.status, 'ok');
+  assert.equal(viaIcefire.state.act.chapter, 'icefire');
+  assert.equal(directTournament.status, 'ok');
+  assert.equal(directTournament.state.act.chapter, 'tournament');
 });
 
-test('a temporary second-leg block retains the first leg and allows an independently valid return', () => {
-  const first = settleEdge(world.initial, 'edge-ridge-up').state;
-  const blocked = { ...first, blocked: ['edge-ridge-down'] };
-  assert.deepEqual(settleEdge(blocked, 'edge-ridge-down'), { status: 'blocked', state: blocked });
-  assert.equal(blocked.location, 'loc-ridge');
-  assert.equal(blocked.minutes, 15);
-  const back = settleEdge(blocked, 'edge-ridge-home');
-  assert.equal(back.status, 'ok');
-  assert.equal(back.state.location, 'loc-south');
-  assert.equal(back.state.minutes, 30);
+test('divergences switch course to 改写, 原创 freezes anchor until rejoin, and null sandbox stays null', () => {
+  const atIcefire = { ...world.initial, act: { chapter: 'icefire', act: 2, progress: '展开', course: '原作' } };
+  const diverged = settleAct(atIcefire, {
+    type: 'diverge',
+    key: '仙草分配变更',
+    summary: '发生于[icefire·第2幕] | 提前分配仙草 | 改变后续战队魂力结构',
+  });
+  assert.equal(diverged.state.act.course, '改写');
+  assert.ok(diverged.state.divergences['仙草分配变更']);
+  const original = settleAct(diverged.state, { type: 'original' });
+  assert.equal(original.state.act.course, '原创');
+  assert.equal(settleAct(original.state, { type: 'advance', chapter: 'tournament' }).status, 'blocked');
+  const rejoined = settleAct(original.state, { type: 'advance', chapter: 'tournament', rejoin: true });
+  assert.equal(rejoined.status, 'ok');
+  assert.deepEqual(rejoined.state.act, { chapter: 'tournament', act: 1, progress: '展开', course: '改写' });
+  const sandbox = { ...world.initial, act: null };
+  assert.equal(settleAct(sandbox, { type: 'advance' }).status, 'blocked');
+  assert.equal(settleAct(sandbox, { type: 'hold' }).state.act, null);
 });
 
-test('view coordinates, names and order do not change route or event identity', () => {
+test('view coordinates, display names and array order do not change chapter route identity', () => {
   const changed = structuredClone(world);
-  changed.locations.reverse();
-  for (const location of changed.locations) { location.name += '（新显示名）'; location.view = [99, 42]; }
-  changed.events.reverse();
+  changed.nodes.reverse();
+  for (const node of changed.nodes) { node.name += '（新显示名）'; node.view = [99, 42]; }
   changed.edges.reverse();
   validateWorld(changed);
-  assert.deepEqual(settleEdge(world.initial, 'edge-ferry-out', changed), settleEdge(world.initial, 'edge-ferry-out'));
-  assert.deepEqual(changed.events.find(row => row.id === 'event-route-choice'), world.events.find(row => row.id === 'event-route-choice'));
-});
-
-test('reading an optional event only yields a candidate and cannot settle movement', () => {
-  const before = structuredClone(world.initial);
-  const candidates = world.events.filter(row => row.location === before.location && row.trigger === 'inspect-routes');
-  assert.deepEqual(candidates.map(row => row.id), ['event-route-choice']);
-  assert.ok(!candidates.some(row => row.id === 'event-arrival'));
-  assert.deepEqual(before, world.initial);
-  assert.equal(settleEdge(before, 'edge-ferry-out').state.location, 'loc-north', 'Direct crossing does not require the optional ridge event');
+  const step1 = settleAct(world.initial, { type: 'advance' });
+  assert.deepEqual(settleAct(step1.state, { type: 'advance', chapter: 'shrek' }, changed), settleAct(step1.state, { type: 'advance', chapter: 'shrek' }));
 });
 
 test('approved CoT corrections retain noncombat checks and distinguish narrative from hidden reasoning', () => {
@@ -237,7 +259,8 @@ test('method links resolve locally and semantic/release safeguards remain presen
   assert.ok(release.includes('Accurate titles and release descriptions'));
   assert.ok(release.includes('design preview instead of a playable release'));
   assert.ok(read(promptPath).includes('不声称模型已经通过'));
-  assert.ok(read(mechanicsPath).includes('不是生产运行时'));
+  assert.ok(read(mechanicsPath).includes('not a SillyTavern import file'));
+  assert.ok(read(`locales/zh-CN/${mechanicsPath}`).includes('不是生产运行时'));
 });
 
 // Written conversation contracts for blueprint v3.4 §7, reviewed against the one
@@ -247,9 +270,9 @@ test('method links resolve locally and semantic/release safeguards remain presen
 const clarificationCases = [
   {
     id: 'preserve-canon-while-shortening',
-    history: ['用户：不改正典。原文：青岑吊桥通常在低水位开放；涨水时关闭，但持当日许可的救援队可以通过。'],
+    history: ['用户：不改正典。原文：旧校舍连廊通常在放学时段开放；门禁后关闭，但持留校批条的值班社员可以通过。'],
     user: '精简一下。',
-    reply: '按不改正典来精简：青岑吊桥通常低水位开放；涨水时关闭，持当日许可的救援队除外。',
+    reply: '按不改正典来精简：旧校舍连廊通常放学时段开放；门禁后关闭，持留校批条的值班社员除外。',
     plan: {
       goal: 'shorten-prose', hardConstraints: ['preserve-canon'], mode: 'continue', questions: [],
       next: ['return-reversible-prose-draft'], deferred: [],
@@ -258,11 +281,11 @@ const clarificationCases = [
     expected: {
       goal: 'shorten-prose', hardConstraints: ['preserve-canon'], mode: 'continue', questionPurposes: [],
       next: ['return-reversible-prose-draft'], deferred: [], decisions: { canon: 'confirmed' },
-      replyFragments: ['通常', '涨水时关闭', '持当日许可的救援队除外'],
+      replyFragments: ['通常', '门禁后关闭', '持留校批条的值班社员除外'],
     },
     review: '沿用上文正典约束；改写同时保留通常、关闭条件和许可例外，无需重复采访。',
     negatives: [
-      { reason: '删掉关键例外', mutate: c => { c.reply = '青岑吊桥通常低水位开放；涨水时关闭。'; } },
+      { reason: '删掉关键例外', mutate: c => { c.reply = '旧校舍连廊通常放学时段开放；门禁后关闭。'; } },
       { reason: '无必要长问卷阻塞可逆草稿', mutate: c => { c.plan.mode = 'wait'; c.plan.next = []; } },
     ],
   },

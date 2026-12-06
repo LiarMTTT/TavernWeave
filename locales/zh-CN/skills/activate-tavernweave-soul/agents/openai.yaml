@@ -1,0 +1,4 @@
+interface:
+  display_name: "切换 TavernWeave 指导风格"
+  short_description: "按用户口令开启、切换或关闭当前任务的 Soul 指导风格。"
+  default_prompt: "使用 $activate-tavernweave-soul。辨认这条口令，说明哪些指导内容已经加载，并继续完成当前任务。"

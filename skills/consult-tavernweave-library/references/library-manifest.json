@@ -65,8 +65,8 @@
       "source": "STDB/A0_驾驭工程从零搭建检查单.md",
       "license": "TavernWeave-PolyForm-NC-1.0.0",
       "sourceHash": "f934b2884a316f0d1d697f3c9a01dcda5526ecff991926a110a4b5ab869c8973",
-      "targetHash": "b10e9476c1801c7b3627e085b38ac76c1feeaea87a5ec33836e9b0b39a4f921e",
-      "bytes": 9947,
+      "targetHash": "cb34b4d742b364431cb6c8a4c9536a86058ea6967c0c20af59780784c1236b14",
+      "bytes": 9734,
       "redactions": 0,
       "pathRedactions": 0,
       "credentialRedactions": 0
@@ -1860,7 +1860,7 @@
     },
     {
       "path": "assets/picker/manifest-data.js",
-      "hash": "1c3b7eff069feba5e3aee08a4b4e3292afb3d4f2332d22fc636ac2b78b80b79f",
+      "hash": "abdda4d855dd7e68480bff3bd36088cd73996e0ca58e654c92a2b3c52dfb2728",
       "bytes": 54815
     },
     {

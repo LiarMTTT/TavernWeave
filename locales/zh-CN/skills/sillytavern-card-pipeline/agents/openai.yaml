@@ -1,0 +1,4 @@
+interface:
+  display_name: "构建与导出角色卡"
+  short_description: "沿用项目的构建工具导出 JSON 或 PNG，再回读卡内实际内容。"
+  default_prompt: "使用 $sillytavern-card-pipeline。核对本次导出需要的脚本、世界书和资源，使用项目入口构建，回读成品并报告结果。"

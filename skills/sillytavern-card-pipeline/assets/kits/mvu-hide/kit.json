@@ -1,0 +1,18 @@
+{
+  "id": "mvu-hide",
+  "version": "1.0.0",
+  "dependencies": [
+    "mvu-regex"
+  ],
+  "components": [
+    {
+      "id": "4e81c3a9-2f74-4d1b-8a65-9c0d2e3f4a5b",
+      "kind": "regex",
+      "file": "hide-display.json",
+      "enabled": true,
+      "required": true,
+      "order": 80,
+      "role": "display"
+    }
+  ]
+}

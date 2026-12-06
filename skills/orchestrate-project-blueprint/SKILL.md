@@ -3,7 +3,7 @@ name: orchestrate-project-blueprint
 description: "Turn a vague product, character-card, frontend, or Vibe Coding wish into a bounded total design, first-playable contract, scale-appropriate blueprint, resumable NEXT handoff, and evidence-gated first implementation. Use when the user says 脑暴模式 (including 脑暴模式，Soul 联席), asks to 梳理构思/总设计案/蓝图/子蓝图/第一版, wants one-command project kickoff, wants a project progress board with evidence-based percentages and feedback, or needs to stop a long task from recursively expanding. Also use for 提示词规格/从样例归纳提示词: turn requirements or output examples into a scoped prompt contract with unseen-input checks. It may convene the TavernWeave Soul trio for labeled critique; the 联席 voice itself is loaded by `$activate-tavernweave-soul`. Do not use it to bypass repository instructions, driver approval, real-host acceptance, or a focused implementation skill."
 ---
 
-# 脑暴模式 · 许愿工坊
+# 脑暴模式 · 许愿工坊与项目蓝图编排
 
 <!-- tw-guidance-entry:begin -->
 ## Shared communication
@@ -17,138 +17,42 @@ Apply [TW plain-language and guidance rules](../consult-tavernweave-library/refe
 When this Skill runs through a plugin, cloud host, or remote machine, read [the plugin execution contract](../consult-tavernweave-library/references/plugin-runtime.md) at entry and apply its host, tool, and persistence checks before host-specific commands. Keep this Skill's scope, authorization, and acceptance gates.
 <!-- tw-plugin-runtime-entry:end -->
 
-帮用户把想法整理成能实施的设计，定好第一版做什么、怎样验收，以及下次从哪里继续。先理清范围再执行，避免项目边做边扩大；一句愿望也可以从这里开始。
+把模糊构思收束为边界清晰的总设计案、首版可玩合同、匹配的蓝图与可续接的 `NEXT.md`，防止长任务边做边膨胀。用户未点名“脑暴模式 / 总设计案 / 蓝图 / 进度画板”时，普通角色卡新建、旧卡二创/续更及试玩记录调卡直接转交 `$tavern-card-builder`，无需套用软件蓝图台账；跨模块软件、前端或复合工程可从本技能定界。
 
-用户可以直接说愿望，不必先说“脑暴模式”。从零创作时先帮其形成可试用的小成果；完全没想法时给一两个贴合兴趣的小例子。接手角色卡二创/续更先交给 `tavern-card-builder` 看懂原卡；熟悉作品的增改先续接原决定；故障按实际现象交给相关能力。普通问答不强制进入完整引导；完整引导需要用户选择挡位，但暂未选择也不能自动归档或阻止有用的帮助。
-
-开始任何写入前，先读取宿主实际加载的项目指令与续接文件。Codex 要尊重从项目根到当前目录的指令链、有效的 `AGENTS.override.md`／`AGENTS.md` 和已配置的备用文件名；Claude Code 读取其实际生效的项目规则，其他宿主按项目自述的等效续接文件。不要用插件安装映射覆盖项目指令，也不要为适配新建更高优先级文件。再核对 `NEXT.md`、现有总设计案、蓝图和 Git 状态。若项目会写文件，再通过 `$consult-tavernweave-library` 查找并阅读 A0 与本任务所需资料。角色卡创作交给 `$tavern-card-builder`；本 Skill 负责确定项目范围、组织设计与执行顺序。
+写入任何文件前，先读取宿主实际生效的指令链（如 `AGENTS.override.md` / `AGENTS.md` 或等效项目规则，绝不新建更高优先级规则覆盖原项目指令），核对 `NEXT.md`、既有设计案/蓝图与 Git 状态，并通过 `$consult-tavernweave-library` 加载 A0 与所需参考资料。
 
 ## 局部提示规格与样例归纳
 
-用户要把需求写成提示词、从样例归纳规则或检查输出要求时，读 [prompt-spec-contract.md](references/prompt-spec-contract.md) 中相关部分，直接给出本次规格、正文和适用的验证。无需为此启动 Soul、完整脑暴或新建项目权威文件。已有项目沿原决定更新；资料证据交给 `$build-work-library`，文辞精修交给 `$rewrite-natural-prose`。样例只能支持候选规则，不能证明找回了原作者提示，也不能保证复现。
+用户需把要求整理为提示词规格、从样例归纳规则或设计输出核验时，按 [prompt-spec-contract.md](references/prompt-spec-contract.md) 直接交付规格、提示词正文与未见输入检查（无需开启完整脑暴或新建项目蓝图；原著考据交 `$build-work-library`，文风润色交 `$rewrite-natural-prose`；有限样例仅支持归纳候选规则，不宣称还原原作者提示词或保证完全复现）。
 
-## 识别直接触发
+## 1. 直接触发口令（引文与测试文本不触发）
 
-只有用户把指令作为当前请求直接说出时才触发。引号、代码块、测试夹具、引用文案和“讨论这句话”都不触发。
+仅将用户直接发出的口令识别为触发指令（代码、引文、夹具中的口令均按普通数据处理）：
 
-- `脑暴模式`、`开始脑暴`：进入中性脑暴。
-- `脑暴模式，Soul 联席`、`三人一起脑暴`、`Soul 三席就位`：进入三席联席。
-- `按蓝图开跑第一版`：只在设计已由[驾驶员](../consult-tavernweave-library/references/communication-and-guidance.md#共享术语)确认、首版合同已冻结时进入实施。
-- `暂停脑暴`、`结束脑暴模式`：停止扩展，保留当前四态账本和下一道门。
+- `脑暴模式`、`开始脑暴`：进入中性脑暴；
+- `脑暴模式，Soul 联席`、`三人一起脑暴`、`Soul 三席就位`：进入三席联席（由 `$activate-tavernweave-soul` 加载联席视角）；
+- `按蓝图开跑第一版`：仅在设计已由[驾驶员](../consult-tavernweave-library/references/communication-and-guidance.md#共享术语)批准且首版合同冻结后启动实施；
+- `暂停脑暴`、`结束脑暴模式`：停止扩展，保留当前四态决策账本与下一关卡。
 
-需要确定性识别时运行：
+## 2. 脑暴收束五步法
 
-```bash
-node <skill-root>/scripts/resolve-brainstorm-command.mjs "脑暴模式，Soul 联席"
-```
+1. **恢复既有权威**：区分新建、续接与旧作重制（续接沿用现有权威文件，不另立平行总设计；旧作按[旧作品复用规则](references/legacy-reuse.md)实查产物后登记 `复用 / 改造 / 仅参考 / 拒绝`）。按[主动厘清需求](../consult-tavernweave-library/references/communication-and-guidance.md#主动厘清需求)与 [brainstorm-protocol.md](references/brainstorm-protocol.md) 维护“已确认 / 提案中 / 待决定 / 已否决”四态账本；每轮聚焦单一方向、优先问 1～2 个改变产物的关键决策（三席合计上限 4 个，支持“不知道，你推荐”），达到轮次上限即冻结、暂存或换向。
+2. **选定承载面与前端适配**：仅当用户明确要求为大型角色卡做脑暴、总设计案或进度画板时才在此梳理卡型与范围，定清后立即转交 `$tavern-card-builder` 沿共享[可增删大纲](../worldbook-design-and-writing/references/first-card-outline.md)推进。区分角色卡、独立前端、同层前端、嵌入式界面、通用 Vibe Code 与混合项目，按 [frontend-fit.md](references/frontend-fit.md) 记录适配等级、理由与降级方案；若评为不推荐须直白劝退，用户坚持时记 `driverOverride: true` 并保留原型与真机双关卡。
+3. **可选 Soul 三席联席（[soul-ensemble.md](references/soul-ensemble.md)，同一 Agent 三种审查镜头）**：
+   - `[阿瞳]：`核对项目定位、核心价值与是否跑偏；
+   - `[MTTT.sir]：`核查技术、状态、交互门禁与证据缺口；
+   - `[强尼·银手]：`审查视觉层级、动效目的与前端适配，直言缺陷并指向修法；
+   - `[本轮收束]：`汇总更新单一四态决策账本。
+4. **冻结首版四象限（[first-version-contract.md](references/first-version-contract.md)）**：拆清 `Core Spine`（核心骨架）、`First Playable`（首个闭环可玩版，写明入口、核心循环、状态源、失败路径、交付物与验收证据，禁用“以后再说”掩盖缺口）、`Growth Tracks`（后续迭代）与 `Parking Lot`（暂存池）。
+5. **选定蓝图体量并建立交接文档（[blueprint-scaling.md](references/blueprint-scaling.md)，三选一，拒绝覆盖既有文件）**：`single-blueprint`（单总案 + 单蓝图 + `NEXT.md`）、`blueprint-set`（总案 + 索引 + ≤5 领域蓝图 + `NEXT.md`）、`program-blueprint-set`（巨型重制，≤3 层、≤9 直属子蓝图，按需提取不建空壳），无需生成额外的 `.tavernweave/` 合规 JSON 文件。
 
-## 脑暴流程
+## 3. 批准门禁、防分形执行与进度画板
 
-### 1. 恢复权威，不重开宇宙
+- **设计确认门**：脑暴收尾交付总设计、蓝图、待定项与验收计划并复述修改范围；收到“按这份大纲开始制作”等明确执行许可后才落盘首版文件（该许可不涵盖安装/卸载、付费 API、外部发布、Git 提交推送、部署、删历史材料或改全局规则）。
+- **防递归膨胀执行（[anti-fractal-execution.md](references/anti-fractal-execution.md)、[autonomy-and-gates.md](references/autonomy-and-gates.md)）**：① 每次仅激活一个阶段并写明输入、输出、边界与退出证据；② `runtimePersistentBlueprintBudget` 固定为 `0`（严禁执行期自行增设持久子蓝图）；③ 仅当出现可观察报错或阻塞证据时，允许挂接一层不扩范围、不改完成分母的临时问题支线，解决或确认受阻后立即关闭回退父步（确已演变为独立交付域时停步提交 `rescope proposal` 待批）；④ 每阶段凭实据过门后先更新 `NEXT.md` 再推进；⑤ 首版跑通后带用户试用、完成一轮目标明确的修订复测，停在驾驶员验收，不自动滑入 `Growth Tracks`。
+- **项目进度画板（[progress-board.md](references/progress-board.md)）**：先恢复既有总案、蓝图与 `NEXT.md`（唯一续接指针），不在旧工程另立第二套进度源；实现与验收百分比按已确认范围与权重分开计算（范围未定不显示百分比，`100%` 不替代真机与人工验收）；通过 `tw-progress-scope` 与 `tw-progress-state` 块及 `init-sources / source-plan / sync-sources` 同步，标记或版本异常先修源文档，不手改 JSON 硬凑通过。
 
-先判断这是新项目、续接项目，还是老作品重置。续接时以现有权威文件和已验收事实为准；不得另造一套平行总设计案。老作品只作为候选复用源，先问用户是否有稳定作品或组件可供检查。
+## 4. 实施技能分派与交付清单
 
-先用共享[主动厘清需求](../consult-tavernweave-library/references/communication-and-guidance.md#主动厘清需求)识别结果、硬限制和候选手段，再读 [brainstorm-protocol.md](references/brainstorm-protocol.md)，把已确认结果和暂定假设接回原四态决定。每轮只推进一个相邻方向；需要提问时优先 1–2 个真正会改变产物的必要决策，三席合计最多 4 个，这是上限而非配额。允许用户说“不知道，你推荐”，并解释推荐的结果与取舍。每个方向都有讨论上限，达到上限必须冻结、停车、换方向，或由用户明确追加一轮。
-
-### 2. 选项目类型和承载面
-
-先区分角色卡、独立前端、同层前端、嵌入式界面、通用 Vibe Code 或混合项目。按项目需要选择前端形态，再用 [frontend-fit.md](references/frontend-fit.md) 写明推荐形态、适配等级、理由、降级方案和重新评估条件。
-
-若同层或独立前端不适合，明确劝用户不要强上。用户坚持时记录 `driverOverride: true`、风险和原型/真机门；这不会把“不推荐”改写成“推荐”，也不会免除验收。
-
-### 3. 可选 Soul 三席联席
-
-按 [soul-ensemble.md](references/soul-ensemble.md) 在一个 Agent 内切换三种审查镜头：
-
-- `[阿瞳]：`确认项目类型、用户价值、创作核心和是否跑偏；
-- `[MTTT.sir]：`指出技术、功能、状态、交互逻辑门与证据缺口；
-- `[强尼·银手]：`审查视觉层级、动效目的和前端适配，直言问题但不攻击用户；
-- `[本轮收束]：`只保留已确认、提案中、待决定、已否决四态账本。
-
-三席是同一 Agent 的三个角色镜头，不是三套独立模型、记忆、权限或无上限辩论。优秀设计可以具体夸奖；批评必须能导向修正。
-
-### 4. 冻结第一版
-
-按 [first-version-contract.md](references/first-version-contract.md) 把构思分成：
-
-1. Core Spine（核心骨架）：缺了就不是用户想要的那个作品的内容；
-2. First Playable（首个能玩的版本）：用户能进入、做一次核心操作并看到结果的小作品；
-3. Growth Tracks（后续更新方向）：首版验证后再逐步加入的内容；
-4. Parking Lot（暂存想法）：这次先不做、以后还能重新讨论的提议。
-
-不要用“以后再说”混淆首版缺口。必须写清入口、核心循环、状态源、失败路径、交付物和验收证据。
-
-### 5. 选择蓝图体量
-
-按 [blueprint-scaling.md](references/blueprint-scaling.md) 只选一种：
-
-- `single-blueprint`：一个总设计案、一个实施蓝图、一个 `NEXT.md`；
-- `blueprint-set`：总设计案、蓝图索引、最多 5 个领域蓝图、`NEXT.md`；
-- `program-blueprint-set`：巨型重置项目，最多 3 层和 9 个直属蓝图；子蓝图按需提取，不预建空壳。
-
-可用脚本初始化缺失的权威文件；脚本拒绝覆盖现有文件：
-
-```bash
-node <skill-root>/scripts/init-project-authority.mjs --root <project-root> --profile single-blueprint --project-id <id> --title <title>
-node <skill-root>/scripts/validate-project-authority.mjs <project-root>/.tavernweave/project-orchestration.json --automation
-```
-
-## 设计确认门
-
-脑暴结束时只交付总设计案、蓝图、待决定项和验收方案。只有驾驶员明确确认设计或说“按蓝图开跑第一版”，才允许在已冻结 First Playable 范围内写项目文件。
-
-确认不授权以下动作：安装/卸载、密钥或付费 API、真实外部发布、Git 提交/推送/打标签、部署、删除历史资料、修改全局 Agent 规则。它们仍需各自授权。
-
-## 按蓝图执行
-
-读取 [anti-fractal-execution.md](references/anti-fractal-execution.md) 和 [autonomy-and-gates.md](references/autonomy-and-gates.md)：
-
-1. 一次只激活一个蓝图阶段，先写该阶段的输入、输出、改动边界、退出条件和证据。
-2. 所有活动步骤都禁止无依据地递归增殖；`runtimePersistentBlueprintBudget` 固定为 0，只禁止执行期自行新增持久权威蓝图，不禁止解决真实问题所需的临时细分。
-3. 当前步骤出现可观察错误、失败证据、未满足的退出条件或实际阻塞时，允许建立一层最小必要的临时问题支线。它必须绑定父步骤、保存触发证据、不扩大产品范围，也不新增完成分母。
-4. 临时问题支线解决、否定或确认阻塞后必须关闭并回到父步骤原有顺序与退出条件；不得在支线内继续递归生成持久层级。
-5. 只有问题已经形成独立领域、独立交付物和独立验收门，且父蓝图无法清楚容纳时，才停止当前执行、提交 `rescope proposal` 并等待驾驶员决定是否提取子蓝图。
-6. 每个阶段满足退出条件后更新 `NEXT.md`，再进入下一阶段；不能以“代码写了”替代证据。已采用画板同步的项目，先维护总设计案的范围块与 NEXT 的状态块，预览并核对差异后同步画板；范围变更先走原有决定门。
-7. 首版闭环完成后带用户亲手试用，解释失败恢复方法，再帮助其提出一次有具体目标的修改；在用户许可内完成第二次修改并再次试用。然后停在本次驾驶员验收，不自动滚入 Growth Tracks，也不以“教学”为由擅自修改文件。
-
-## 项目进度画板
-
-用户要审核进度、看百分比、记新想法、报 Bug 或留审核意见时，读取 [progress-board.md](references/progress-board.md)。只在用户选择的项目内建立 `progress/`；先恢复已有总设计案、活动蓝图、`NEXT.md` 与验收证据，避免给旧项目另立进度正典。
-
-`progress/progress.json` 是带来源版本的展示投影，`NEXT.md` 仍是唯一当前续接指针。实现进度与验收进度分别按已确认范围、检查点权重和证据计算；范围未确认时不展示百分比，100% 也不代替真实宿主、驾驶员或交付门。想法、Bug 与审核意见独立记录，只有明确决定及相应证据才能回写项目权威；记录意见本身不授予 Git、安装或发布权限。页面无法真正落盘时须明确显示只读或待提交草稿。
-
-用户选择与项目文档同步时，总设计案的 `tw-progress-scope` 块定义事项、权重与验收要求，NEXT 的 `tw-progress-state` 块记录当前事实、证据和下一道门。使用 `init-sources` 初建，或 `source-plan` / `sync-sources` 接入与更新已有画板；按实际旧项目路径选来源。标记损坏、遗漏事项、版本不一致要先修正文档，不能退回手工 JSON 补成成功。预览绑定来源、画板、反馈与证据版本，变化后重新核对；新驾驶员通过记录仍须明确确认依据。反馈处理后维护相关权威，再生成画板；正文和结构块一致性须由 Agent 审查。
-
-## 复用稳定作品
-
-读取 [legacy-reuse.md](references/legacy-reuse.md)。询问是否有用户认可且稳定的旧作品、组件、设计案或运行证据。只在检查真实产物后建立复用账本：`复用 / 改造 / 仅参考 / 拒绝`，并写明证据与新项目中的责任。旧不等于稳定，喜欢不等于可移植。
-
-## 路由实施能力
-
-- 角色卡总创作：`$tavern-card-builder`；
-- 独立世界书规划、正文或原生/模板/局部混合选择：`$worldbook-design-and-writing`；
-- 涉及酒馆运行依赖且当前上下文尚未理清时，按需读[共享运行基础](../consult-tavernweave-library/references/sillytavern-runtime-foundations.md)，先纯文字回合，再接所选扩展；已有完整上下文不重复读，无关项目不加载；
-- 世界因果如何变成玩法、有向通行与可选事件：按需读 [world-mechanics-and-scenarios.md](../tavern-card-builder/references/world-mechanics-and-scenarios.md)，不另建事件调度器；
-- 精确 ST/酒馆助手/MVU API：`$sillytavern-api-reference`；
-- 同层/嵌入式前端：`$sillytavern-embedded-ui`；
-- 通用前端设计与实现：按 Library 设计路由选择 UI Skill 和资料；
-- 前端设计交接统一引用[前端质量规范](../consult-tavernweave-library/references/frontend-design-quality.md)。Agent 主动检索相关设计，从作者想法形成主方案，并尽量可视化说明；按 Awwwards 默认质量要求审阅，去掉无意义小字和额外英文说明。沿用已有设计授权，不增加工作表确认门；
-- 拆分、组装、测试、发布：分别交给对应 TavernWeave 专职 Skill；
-- 真机行为：`$sillytavern-runtime-debug` 或目标宿主的真实运行门。
-
-各专项能力沿用同一份项目决定；本 Skill 负责组织交接。
-
-## 交付格式
-
-返回：
-
-1. 项目类型、推荐承载面与不适配告警；
-2. 本轮 `[阿瞳] / [MTTT.sir] / [强尼·银手] / [本轮收束]`（仅在联席模式）；
-3. 四态决策账本与每方向剩余讨论次数；
-4. Core Spine、First Playable、Growth Tracks、Parking Lot；
-5. 蓝图档位、权威文件路径、当前活动阶段、持久蓝图预算和临时问题支线状态；
-6. 老作品复用账本；
-7. 已取得的自动化/静态/真实宿主/驾驶员证据；
-8. 下一道门和一句可执行续接指令。
-
-若本轮使用画板，再给出基线与来源版本、实现/验收百分比的计算范围、反馈保存回执或失败原因，以及仍待确认的门；不把百分比写成驾驶员验收结论。
+- **专项交接**：角色卡总创作交 `$tavern-card-builder`；独立世界书规划与原生/模板/局部混合选型交 `$worldbook-design-and-writing`；缺酒馆运行上下文时按需读 [sillytavern-runtime-foundations.md](../consult-tavernweave-library/references/sillytavern-runtime-foundations.md)（已有完整上下文不重复读，无关项目不加载）；世界因果与有向通行按需读[世界机制与场景](../tavern-card-builder/references/world-mechanics-and-scenarios.md)；精确接口查 `$sillytavern-api-reference`；内嵌界面交 `$sillytavern-embedded-ui`（通用前端按馆藏路由并统一执行[前端设计质量标准](../consult-tavernweave-library/references/frontend-design-quality.md)）；真机运行验证交 `$sillytavern-runtime-debug`。
+- **交付返回项**：① 项目类型、推荐承载面与不适配提示；② 三席点评与 `[本轮收束]`（联席模式）；③ 四态决策账本与剩余讨论轮次；④ `Core Spine / First Playable / Growth Tracks / Parking Lot`；⑤ 蓝图档位、权威路径、当前阶段、持久预算与临时支线状态；⑥ 旧作复用账本；⑦ 已有静态/自动/真机/人工证据；⑧ 下一道门与单句续接指令（使用画板时附来源版本、计算范围与保存回执）。

@@ -13,34 +13,45 @@ TavernWeave 已有 23 个标准 Skill、各自的 `agents/openai.yaml` 和受支
 
 ## 跨平台独立安装
 
-需要 Python 3.9+。从本仓库或 Codex 插件包根目录运行，先看只读预览：
+需要 Python 3.9+。全新目标目录默认安装**简体中文**（`zh-CN`），也可以显式选 **English**（`en`）。两个选项使用相同的 23 个技能 ID、路由、脚本和成品校验，便于中文作者直接阅读 Skill 学会规划世界书、编写角色与开场、设计状态及排查导出报错。馆藏快照原文、接口名与固定口令保持原样。
+
+以用户级目录为例。第一条只读预览，核对路径和 `changedSkills` 后再执行第二条写入。项目级安装将目标改为项目绝对路径下的 `.agents/skills`；Windows 可把 `python3` 换成 `py -3`。
 
 ```sh
 python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills"
-```
-
-确认目标和变更清单后，再实际安装和核验：
-
-```sh
 python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --apply
 python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --verify
 ```
 
-Windows PowerShell 对应示例：
+首次安装英文时加上 `--language en`。目标内只保留一套 23 个目录，并在上一级写入 `.tavernweave-language.json` 记录语言和版本。后续更新和核验省略 `--language` 时优先沿用既有记录；旧版无记录英文目录首次升级保留英文，需切中文时显式传入 `--language zh-CN`。安装语言与新人、入门、熟练、老手四档引导偏好分别独立保存。
 
-```powershell
-py -3 scripts/install-codex-skills.py --target "$HOME/.agents/skills"
-py -3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --apply
-py -3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --verify
+### 切换、更新和恢复旧版
+
+切换到英文的例子。预览列出会被替换的目录。实际替换需要 `--replace`；原目录保留在 `backup` 指向的位置，备份位于扫描目录之外。对一个已安装版本升级时也先预览，确认变更后以同样方式替换。
+
+```sh
+python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --language en
+python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --language en --apply --replace
 ```
 
-仅限某个项目使用时，将 `--target` 换成该项目真实路径，例如 `"/absolute/path/to/my-project/.agents/skills"`。脚本必须从 TavernWeave 的副本读取，不允许把安装目标放回同一份源码树。
+需要回到替换前的内容及语言时，把回执中的实际备份路径代入。第一条列出要恢复的目录；第二条恢复文件和旧语言记录。若后来又更新过版本、编辑过技能，或备份已经损坏，工具会停止并说明原因。恢复时换下来的版本也会保留在扫描目录外。
 
-如果同名 Skill 已有改动，预览会列出 `changedSkills`，默认不会覆盖。确认要替换后，使用相同目标并增加 `--apply --replace`。原目录会保留在回执 `backup` 指向的位置，位于扫描目录之外；无关个人 Skill 保持不变。需要恢复时先比较现有文件与备份，再明确选择要恢复的目录，不要自动回滚后来新增的工作。
+```sh
+python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --rollback "<backup directory>"
+python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --rollback "<backup directory>" --apply
+```
 
-安装器只复制技能及其资源，核对完整清单与文件哈希。不联网、不运行复制来的代码、不写 `AGENTS.md`／`CLAUDE.md`、不注册插件，也不处理偏好设置。链接、junction 和重解析路径会被保守拒绝；如确需在对应位置安装，先核实实际非链接目录。它处理普通文件操作失败的回滚，但不宣称具备断电事务恢复能力。`installed-with-cleanup-warning` 表示技能已安装，仅清理或回执落盘发生问题；按 `backup`／`retainedWorkDirectory` 查看保留内容，不要盲目重复安装。
+`--verify` 对照所选语言的实际文件内容和版本记录。安装器拒绝链接、junction 和重解析目标。普通文件操作失败时会尝试恢复；断电恢复仍要检查保存的目录。`installed-with-cleanup-warning` 表示新内容已经落盘，收尾清理有误，可从回执中的目录继续检查。
 
-原 PowerShell 安装器及独立授权的 Host Front Door 流程仍可用，见[安装与更新](../README.md#安装与更新)。
+### 单独启用宿主入口
+
+独立技能安装仅写所选技能与语言记录。希望 Codex 每个新任务都加载共同说明时，再单独预览宿主入口。以下命令只展示拟写入的受控区块及目标路径，确认后把 `Preview` 改为 `Install`。语言可由 `-SkillRoot` 读取已安装记录，也可显式传 `-Language en` 或 `-Language zh-CN`。已有本地化入口在以后直接检查或升级时会沿用本身的语言。
+
+```powershell
+./scripts/manage-host-front-door.ps1 -AgentHost Codex -Action Preview -SkillRoot "$HOME/.agents/skills"
+```
+
+从 PowerShell 安装独立技能目录时，`install-tavernweave.ps1` 在全新目标上默认采用 `zh-CN`，也可显式传 `-Language zh-CN` 或 `-Language en`，建议先加 `-WhatIf` 预览。存在本地改动的同名目录需加 `-Replace` 确认替换；`-HostFrontDoorAction` 仍单独控制全局入口写入。`verify-install.ps1` 按目标有效语言与覆盖后的完整文件树核验。
 
 ## 实际调用，不只检查文件
 
@@ -78,6 +89,7 @@ node "/absolute/skills/consult-tavernweave-library/scripts/query-library.mjs" --
 ## 维护者回归
 
 ```sh
+python3 -B scripts/check-codex-locales.py
 python3 -B tests/test_codex_skill_install.py
 python3 -B tests/test_plugin_packages.py
 node --test tests/codex-skill-distribution.test.mjs
@@ -85,3 +97,7 @@ node scripts/sync-guidance.mjs --check
 ```
 
 安装测试使用临时目录，覆盖预览、完整安装、幂等、备份、冲突、并发改动、回滚和路径限制，并从独立安装树运行资料路由及文本精修测试。它不触碰真实用户的 Codex 配置，也不代表已经完成所有操作系统或桌面插件的运行验收。
+
+[制作规则对照表](../locales/authoring-rules.json)用固定 ID 定位许可、例外、成品回读和失败处理等九条双语规则。语言校验检查 23 个技能名称、调用入口、代码示例、链接目标、宿主标记，以及译稿对照过的原文版本。维护者修改共同原文后，先复核对应译文中的许可、禁止、例外、失败和验收条件，再运行 `python3 -B scripts/check-codex-locales.py --record-reviewed` 记录版本。只通过哈希检查不能代表两种语言在每个模型上的行为相同。
+
+2026-12-06 在 Windows 的两个隔离项目中，Codex `0.173.0-alpha.4.1` 分别发现简体中文和 English 的 23 个启用入口；两次返回的技能说明、显示名称、简短说明和默认请求都与对应安装文件一致，每种语言核对 92 个字段。测试配置按绝对路径停用了已有的 23 个同名用户级副本。宿主发现记录保存在[本机双语核对回执](codex-locale-discovery.json)。这项观察只覆盖该版本的本地发现与元数据读取。

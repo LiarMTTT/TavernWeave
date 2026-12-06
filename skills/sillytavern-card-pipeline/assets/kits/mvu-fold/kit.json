@@ -1,0 +1,36 @@
+{
+  "id": "mvu-fold",
+  "version": "1.0.0",
+  "dependencies": [
+    "mvu-regex"
+  ],
+  "components": [
+    {
+      "id": "98c18f64-e10c-4ee4-ae15-5f53b78e790c",
+      "kind": "regex",
+      "file": "fold-patch.json",
+      "enabled": true,
+      "required": true,
+      "order": 80,
+      "role": "display"
+    },
+    {
+      "id": "b6f30cdc-a4a4-44ce-972f-6f400f7cd665",
+      "kind": "regex",
+      "file": "fold-other.json",
+      "enabled": true,
+      "required": true,
+      "order": 81,
+      "role": "display"
+    },
+    {
+      "id": "ab96630c-fd68-4d75-be0b-ea2823063c18",
+      "kind": "regex",
+      "file": "fold-pending.json",
+      "enabled": true,
+      "required": true,
+      "order": 82,
+      "role": "display"
+    }
+  ]
+}

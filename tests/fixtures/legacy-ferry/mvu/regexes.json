@@ -1,0 +1,104 @@
+[
+  {
+    "id": "92b3b33b-e840-5ad2-94e3-b626b1525f25",
+    "scriptName": "发送时移除旧更新和状态占位",
+    "findRegex": "/<UpdateVariable>[\\s\\S]*?(?:<\\/UpdateVariable>|$)|<StatusPlaceHolderImpl\\s*\\/>/gi",
+    "replaceString": "",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": false,
+    "promptOnly": true,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "6a6f7d4b-f51b-5f62-bc74-b3ce3790c000",
+    "scriptName": "显示领票变动",
+    "findRegex": "/<UpdateVariable>\\s*<JSONPatch>\\s*\\[\\s*\\{\\s*\"op\"\\s*:\\s*\"replace\"\\s*,\\s*\"path\"\\s*:\\s*\"\\/hasTicket\"\\s*,\\s*\"value\"\\s*:\\s*true\\s*\\}\\s*\\]\\s*<\\/JSONPatch>\\s*<\\/UpdateVariable>/gi",
+    "replaceString": "【本轮记录】接过一张蓝边船票。",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "45042d06-0ee5-5bfd-a293-539dfcf46ffd",
+    "scriptName": "显示未变化",
+    "findRegex": "/<UpdateVariable>\\s*<JSONPatch>\\s*\\[\\s*\\]\\s*<\\/JSONPatch>\\s*<\\/UpdateVariable>/gi",
+    "replaceString": "【本轮记录】船票未变。",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "b479c6e0-daaa-508d-8060-25ff970212ef",
+    "scriptName": "显示其余更新",
+    "findRegex": "/<UpdateVariable>[\\s\\S]*?<\\/UpdateVariable>/gi",
+    "replaceString": "【本轮记录】请点「查看船票」核对结果。",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "5100fc1c-4ec9-5797-b191-3aecc6068f23",
+    "scriptName": "生成中显示",
+    "findRegex": "/<UpdateVariable>(?:(?!<\\/UpdateVariable>)[\\s\\S])*$/i",
+    "replaceString": "【正在整理船票记录…】",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "cb1b8e2b-2710-598f-aad4-fc3702514749",
+    "scriptName": "船票入口提示",
+    "findRegex": "/<StatusPlaceHolderImpl\\s*\\/>/gi",
+    "replaceString": "（当前持票情况可点「查看船票」。）",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  }
+]

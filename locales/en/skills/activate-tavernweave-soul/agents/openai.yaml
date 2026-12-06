@@ -1,0 +1,4 @@
+interface:
+  display_name: "TavernWeave Soul"
+  short_description: "Select a teaching or review style for the current task"
+  default_prompt: "Use $activate-tavernweave-soul to resolve the requested Soul command and continue with the same task permissions."

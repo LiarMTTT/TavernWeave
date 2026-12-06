@@ -3,9 +3,9 @@ name: sillytavern-media-live2d-runtime
 description: >-
   Validate and plan SillyTavern rolecard audio, image, video, multimodal, and Live2D
   assets with explicit provenance, preload, binding, capability, fallback, and
-  lifecycle contracts. Use when the task requires media manifests, Tavern Helper audio
-  wiring, Live2D adapter boundaries, deterministic preload budgets, or real-host
-  acceptance plans without downloading or executing remote media.
+  lifecycle contracts. Use when the task requires media planning, Tavern Helper audio
+  wiring, Live2D adapter boundaries, preload discipline, or real-host acceptance plans
+  without downloading or executing remote media.
 ---
 
 # SillyTavern Media and Live2D Runtime
@@ -22,82 +22,19 @@ Apply [TW plain-language and guidance rules](../consult-tavernweave-library/refe
 When this Skill runs through a plugin, cloud host, or remote machine, read [the plugin execution contract](../consult-tavernweave-library/references/plugin-runtime.md) at entry and apply its host, tool, and persistence checks before host-specific commands. Keep this Skill's scope, authorization, and acceptance gates.
 <!-- tw-plugin-runtime-entry:end -->
 
-Before changing media or lifecycle behavior, use `$consult-tavernweave-library` with the `sillytavern-media-live2d-runtime` route to load A0, media/Live2D guides, and only the relevant motion references. Do not let a library catalog imply a provider API or redistribution license.
+Manage rolecard audio, image, video, and Live2D assets directly in the card's scripts and UI without requiring separate non-SillyTavern JSON manifest paperwork. Keep static review network-free and verify actual playback, decoding, and WebGL rendering in a live host gate.
 
-Treat media as versioned runtime dependencies rather than decorative URLs. Validate
-the inert contract first; keep network retrieval and rendering in explicit live gates.
+## 1. Asset inventory, Tavern Helper audio, and Live2D lifecycle
 
-## Inventory the runtime surface
+Read [media-manifest-contract.md](references/media-manifest-contract.md) for asset metadata conventions and [audio-and-live2d-lifecycle.md](references/audio-and-live2d-lifecycle.md) before wiring events:
 
-Identify every audio, image, video, multimodal, Live2D model, motion, and expression
-asset. Record stable ID, source type, owner, expected bytes/hash, preload policy,
-lifetime, and fallback. Do not contact remote URLs during the static audit.
+1. **Asset & preload hygiene**: use HTTPS or local assets, keep initial eager preloads minimal, lazy-load optional media on demand, and never mark remote assets of unknown size as eager-preload blockers.
+2. **Tavern Helper audio channels**: operate only on supported `bgm` and `ambient` channels with partial settings updates, preserving the player's existing playlists unless replacement is explicitly requested.
+3. **Live2D & teardown safety**: never assume a single universal built-in Live2D global—probe the actual host extension/provider, provide a clean static-portrait fallback when absent, and pair every audio playback or Live2D mount with `pagehide` / chat-switch teardown so listeners and WebGL contexts do not leak.
 
-Read [media-manifest-contract.md](references/media-manifest-contract.md) for the data
-shape. Read [audio-and-live2d-lifecycle.md](references/audio-and-live2d-lifecycle.md)
-before writing bindings.
+## 2. Live-host boundaries and resources
 
-## Validate assets
+Static review cannot prove MIME/CORS headers, browser autoplay policy, audio track switching, WebGL context health, or mobile memory behavior: route live checks to `$sillytavern-runtime-debug`, card-wide size audits to `$sillytavern-rolecard-performance`, and single-script hot exports to `$sillytavern-component-update`.
 
-Run:
-
-```powershell
-node <skill-root>/scripts/validate-media-manifest.mjs --manifest media-manifest.json --root maintained-media-root
-```
-
-The validator checks local containment, file existence, declared bytes and SHA-256,
-HTTPS remote sources, audio settings, Live2D provider metadata, and fallbacks. Remote
-assets remain unverified until fetched by an authorized live workflow.
-
-## Validate bindings
-
-Run:
-
-```powershell
-node <skill-root>/scripts/check-media-bindings.mjs --manifest media-manifest.json --bindings media-bindings.json
-```
-
-Use documented SillyTavern event names and `PAGEHIDE` for iframe teardown. Pair every
-audio play and Live2D load with cleanup. Do not invent a universal Live2D API: declare
-the provider global, version probe, adapter capability, and static fallback.
-
-For Tavern Helper audio, use only the supported `bgm` and `ambient` channels and
-partial settings updates. Preserve existing playlists/settings unless replacement is
-explicitly requested.
-
-## Plan preload under a budget
-
-Run:
-
-```powershell
-node <skill-root>/scripts/plan-media-preload.mjs --manifest media-manifest.json --budget preload-budget.json
-```
-
-Keep eager assets minimal, lazy-load optional media, and leave remote entries with
-unknown size blocked from eager acceptance. The plan never fetches assets.
-
-## Keep live acceptance open
-
-Static gates cannot prove MIME/CORS delivery, browser autoplay permission, decoded
-media duration, audio switching, image/video readiness, WebGL support, Live2D motion
-or expression binding, chat-switch disposal, mobile memory, or reconnection behavior.
-Route those checks to `sillytavern-runtime-debug` with the exact installed versions.
-
-Use `sillytavern-rolecard-performance` for card-wide size and captured timing budgets;
-use `sillytavern-component-update` when only the media controller script changes.
-
-## Report
-
-Report asset IDs and counts, verified local hashes, unverified remote dependencies,
-preload totals, binding and cleanup results, provider capabilities, fallbacks, and
-remaining real-host scenarios. Do not print media payloads or secret-bearing URLs.
-
-## Resources
-
-- [media-manifest-contract.md](references/media-manifest-contract.md): asset,
-  provenance, audio, and Live2D schema.
-- [audio-and-live2d-lifecycle.md](references/audio-and-live2d-lifecycle.md): binding,
-  cleanup, capability, and live acceptance rules.
-- `scripts/validate-media-manifest.mjs`: offline asset contract validator.
-- `scripts/check-media-bindings.mjs`: event and cleanup validator.
-- `scripts/plan-media-preload.mjs`: non-network preload budget planner.
+- [media-manifest-contract.md](references/media-manifest-contract.md): asset, provenance, audio, and Live2D field guide.
+- [audio-and-live2d-lifecycle.md](references/audio-and-live2d-lifecycle.md): event binding, teardown, fallback, and live acceptance rules.

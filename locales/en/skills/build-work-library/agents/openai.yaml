@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work Reference Library"
+  short_description: "Build a traceable, editable collection of source materials"
+  default_prompt: "Use $build-work-library to check the work and edition, assess a sample, then deliver Markdown, JSONL and optional SQLite."

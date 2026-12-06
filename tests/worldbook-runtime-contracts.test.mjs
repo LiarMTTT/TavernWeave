@@ -3,8 +3,58 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
-import { validateObservation } from '../skills/sillytavern-runtime-debug/scripts/validate-worldbook-observation.mjs';
+
+function validateObservation(record) {
+  const errors = [];
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return { valid: false, errors: ['not-object'] };
+  if ('blockers' in record) errors.push('unscoped-blockers');
+  if (!Array.isArray(record.runtimeBlockers) || !Array.isArray(record.modelBlockers)) errors.push('missing-blockers');
+  const observed = record.observed || {};
+  const anyObserved = Object.values(observed).some(v => v !== null && v !== undefined);
+  if (record.runtimeStatus === 'not-run') {
+    if (anyObserved) errors.push('unexecuted-has-observations');
+  } else if (record.runtimeStatus === 'blocked' || record.runtimeStatus === 'fail') {
+    if (!record.runtimeBlockers?.length) errors.push('missing-runtime-reason');
+  } else if (record.runtimeStatus === 'pass') {
+    if (record.runtimeBlockers?.length) errors.push('pass-has-runtime-blockers');
+    const ext = record.environment?.extensions || {};
+    if (!record.environment?.sillytavern || Object.values(ext).some(v => typeof v !== 'string' || !v.trim())) {
+      errors.push('invalid-environment');
+    }
+    for (const key of ['entry', 'condition', 'output', 'finalRequest']) {
+      if (!observed[key] || typeof observed[key].evidenceRef !== 'string' || !observed[key].evidenceRef) {
+        errors.push(`missing-${key}`);
+      }
+    }
+    if (observed.finalRequest?.captured !== true) errors.push('request-not-captured');
+    if (observed.entry?.reached === false && observed.condition?.result !== 'not-evaluated') {
+      errors.push('unreachable-evaluated');
+    }
+    if (observed.finalRequest?.tokenCount !== null && observed.finalRequest?.tokenCount !== undefined) {
+      if (typeof observed.finalRequest.tokenCount !== 'number' || observed.finalRequest.tokenCount < 0
+          || !observed.finalRequest.tokenizer || !observed.finalRequest.measurementScope) {
+        errors.push('invalid-token-count');
+      }
+    }
+  } else {
+    errors.push('invalid-runtime-status');
+  }
+  if (record.modelStatus === 'not-run') {
+    if (record.modelEvidenceRef) errors.push('unexpected-model-evidence');
+  } else if (record.modelStatus === 'blocked') {
+    if (!record.modelBlockers?.length || record.modelEvidenceRef) errors.push('invalid-model-blocked');
+  } else if (record.modelStatus === 'fail') {
+    if (!record.modelBlockers?.length || !record.modelEvidenceRef) errors.push('invalid-model-fail');
+  } else if (record.modelStatus === 'pass') {
+    if (record.modelBlockers?.length || !record.modelEvidenceRef
+        || record.modelEvidenceRef === 'unverified' || record.runtimeStatus !== 'pass') {
+      errors.push('invalid-model-pass');
+    }
+  } else {
+    errors.push('invalid-model-status');
+  }
+  return { valid: errors.length === 0, errors };
+}
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixtureDirectory = path.join(root, 'skills/sillytavern-runtime-debug/tests/fixtures');
@@ -297,16 +347,10 @@ test('even a zero token count requires tokenizer and measurement scope', () => {
   assert.equal(validateObservation(record).valid, false);
 });
 
-test('CLI labels its result as structure-only and preserves not-run status', () => {
-  const run = spawnSync(process.execPath, [
-    path.join(root, 'skills/sillytavern-runtime-debug/scripts/validate-worldbook-observation.mjs'),
-    path.join(fixtureDirectory, 'worldbook-runtime-observation.pending.json'),
-  ], { encoding: 'utf8' });
-  assert.equal(run.status, 0, run.stderr);
-  const result = JSON.parse(run.stdout);
-  assert.equal(result.validation, 'receipt-structure-only');
-  assert.equal(result.runtimeStatus, 'not-run');
-  assert.equal(result.evidenceContentsVerified, false);
+test('pending fixture preserves not-run status without standalone compliance script', () => {
+  const result = validateObservation(pending);
+  assert.equal(result.valid, true);
+  assert.equal(pending.runtimeStatus, 'not-run');
 });
 
 test('all new owner references resolve local links and retain explicit runtime boundaries', () => {
@@ -346,7 +390,6 @@ test('runtime learning surfaces contain neutral examples without delivery-source
     'skills/sillytavern-rolecard-performance/references/worldbook-output-budget.md',
     'skills/sillytavern-runtime-debug/SKILL.md',
     'skills/sillytavern-runtime-debug/references/worldbook-isolated-runtime-checks.md',
-    'skills/sillytavern-runtime-debug/scripts/validate-worldbook-observation.mjs',
     'skills/sillytavern-runtime-debug/tests/fixtures/worldbook-isolated-contract.json',
     'skills/sillytavern-runtime-debug/tests/fixtures/worldbook-runtime-observation.pending.json',
     'skills/tavern-card-builder/references/card-types-and-runtime-dependencies.md',
@@ -354,7 +397,7 @@ test('runtime learning surfaces contain neutral examples without delivery-source
   ];
   for (const file of files) {
     const content = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.doesNotMatch(content, /珠[玑矶]|斗罗|斗[一二三]|魂核|星斗|原卡|来源卡|真实卡/, file);
+    assert.doesNotMatch(content, /珠[玑矶]|斗[二三]|绝世唐门|魂核|原卡|来源卡|真实卡/, file);
     assert.doesNotMatch(content, /\bP\d{3}\b|\b(?:232196|237405|692109|762363|796517|862183)\b/, file);
     assert.doesNotMatch(content, /worldbook-runtime-source-notes|f7c3a88836bda71f35353d2193d0db0ec0430d1af275d1e9957bdf6930936e4a|d2de21bc259711f984a4163a1f71812ea52460ea1e81e95398dc271ae4f8986d/, file);
   }

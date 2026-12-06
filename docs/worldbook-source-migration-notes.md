@@ -117,7 +117,7 @@ snapshot and output policy; none mutates the world state. Ordinary keywords may 
 for unrelated independent detail entries.
 
 This is useful for long, state-selected material with cross-entry reuse. It is excessive
-for a short bridge rule. Follow E04's [precedence table](../skills/worldbook-design-and-writing/references/planning-and-loading.md#5-e04-state-choice-and-mention-precedence)
+for a short bridge rule. Follow E04's [precedence table](../skills/worldbook-design-and-writing/references/planning-and-loading.md#5-state-choice-and-mention-precedence)
 before implementing branches; use E05 for target/state contracts and E06 for final
 deduplication/budget. Do not assume one controller per category is mandatory.
 

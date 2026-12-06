@@ -1,0 +1,4 @@
+interface:
+  display_name: "设计和编写世界书"
+  short_description: "从场景需要的信息出发，安排条目正文、触发条件和人物知情范围。"
+  default_prompt: "使用 $worldbook-design-and-writing。帮我看清这场戏要用到哪些事实，写出条目和相应的加载条件。"

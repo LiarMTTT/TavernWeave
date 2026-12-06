@@ -1,0 +1,4 @@
+interface:
+  display_name: "在真实酒馆排查卡片问题"
+  short_description: "在真实酒馆复现开场、变量或界面故障，验证修改后的实际表现。"
+  default_prompt: "使用 $sillytavern-runtime-debug。记录宿主与扩展版本，复现问题并核对控制台、消息楼层和修复后的表现。"

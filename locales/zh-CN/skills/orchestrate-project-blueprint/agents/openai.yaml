@@ -1,0 +1,4 @@
+interface:
+  display_name: "商量玩法与制作蓝图"
+  short_description: "把创作愿望整理成可调整的大纲，与作者一起确定第一版和下一步。"
+  default_prompt: "使用 $orchestrate-project-blueprint。和我商量第一版要做成什么，给我一份可以增删的大纲，并标出还要我决定的地方。"

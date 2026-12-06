@@ -1,0 +1,95 @@
+{
+  "observed": "2026-12-06",
+  "host": "Windows, packaged Codex app-server",
+  "protocol": "initialize, initialized, skills/list(cwds=[project], forceReload=true)",
+  "scope": "Two separate temporary trusted projects. Each had one standalone install under .agents/skills and an isolated Codex configuration. Existing personal copies were disabled by absolute SKILL.md path in that configuration.",
+  "checks": [
+    "Exactly 23 enabled TavernWeave entries, unique ID and repository scope",
+    "Resolved SKILL.md path belongs to the selected installation",
+    "Host description, display name, short description and default prompt equal the installed language metadata for every skill"
+  ],
+  "results": [
+    {
+      "language": "zh-CN",
+      "codex": "codex-cli 0.173.0-alpha.4.1",
+      "method": "skills/list",
+      "visible": 23,
+      "uniqueIds": 23,
+      "allEnabled": true,
+      "discoveryAndInterfaceFieldsMatched": 92,
+      "projectLocalSource": true,
+      "hostErrors": [],
+      "example": {
+        "name": "worldbook-design-and-writing",
+        "description": "独立于整卡创作，规划、拆分、合并、审阅和编写 SillyTavern 世界书。结合场景所需信息，统筹设计原生或模板加载方式、条目正文、条件、例外、知情边界和配套配置。适用于独立的世界书工作、保留原意的条目改写，以及原生、模板或局部混用方案的选择。角色设计、精确 API 核验、状态写入、真实运行环境验证和封包仍由各自原有的负责方处理。",
+        "interface": {
+          "displayName": "设计和编写世界书",
+          "shortDescription": "从场景需要的信息出发，安排条目正文、触发条件和人物知情范围。",
+          "iconSmall": null,
+          "iconLarge": null,
+          "iconSmallUrl": null,
+          "iconLargeUrl": null,
+          "brandColor": null,
+          "defaultPrompt": "使用 $worldbook-design-and-writing。帮我看清这场戏要用到哪些事实，写出条目和相应的加载条件。"
+        }
+      },
+      "installedReferences": {
+        "tavern-card-builder/SKILL.md": {
+          "bytes": 3518,
+          "sha256": "8f19c76179bd299460508b903248a1e5fdd935a6837e3b655a872b36957f341e"
+        },
+        "tavern-card-builder/authoring-detail.md": {
+          "bytes": 15453,
+          "sha256": "269074133d320ba078ac1a849028e56f3e399580d713267c21d802a5dd70a2ad"
+        },
+        "worldbook-design-and-writing/references/first-card-outline.md": {
+          "bytes": 5806,
+          "sha256": "327d6aeb337577bfa76bc84f11666d240e20d97d120d5d606c909d4b78a52689"
+        }
+      }
+    },
+    {
+      "language": "en",
+      "codex": "codex-cli 0.173.0-alpha.4.1",
+      "method": "skills/list",
+      "visible": 23,
+      "uniqueIds": 23,
+      "allEnabled": true,
+      "discoveryAndInterfaceFieldsMatched": 92,
+      "projectLocalSource": true,
+      "hostErrors": [],
+      "example": {
+        "name": "worldbook-design-and-writing",
+        "description": "Plan, split, merge, review, and write SillyTavern worldbooks independently of whole-card creation. Jointly design scene information needs, native or template loading, entry bodies, conditions, exceptions, knowledge boundaries, and paired configuration. Use for standalone worldbook work, semantic-preserving entry rewrites, and native/template/partial-mix choices. Keep character design, exact APIs, state writers, real-runtime validation, and packaging with their existing owners.",
+        "interface": {
+          "displayName": "Worldbook Design and Writing",
+          "shortDescription": "Plan scene-aware worldbooks, loading, and precise entry prose",
+          "iconSmall": null,
+          "iconLarge": null,
+          "iconSmallUrl": null,
+          "iconLargeUrl": null,
+          "brandColor": null,
+          "defaultPrompt": "Use $worldbook-design-and-writing to plan or refine this worldbook's entry bodies and loading together, preserving canon, configuration, and the boundary between static and runtime evidence."
+        }
+      },
+      "installedReferences": {
+        "tavern-card-builder/SKILL.md": {
+          "bytes": 3666,
+          "sha256": "a04cfaee66b3ad601573b5a0c6e83f5ae39d108f9d005f83d3ed15db08a04676"
+        },
+        "tavern-card-builder/authoring-detail.md": {
+          "bytes": 16061,
+          "sha256": "c1b9d231701b8ed0e57987ea19ff3a0b1feb70f094ee45c6a972c205ff488815"
+        },
+        "worldbook-design-and-writing/references/first-card-outline.md": {
+          "bytes": 6117,
+          "sha256": "11794455588b488a7d56218742f221eefb1eaa77c770ab542f6dd216845bd4cb"
+        }
+      }
+    }
+  ],
+  "boundaries": [
+    "Host discovery and metadata only. These checks do not measure model behavior or player readability.",
+    "The two projects are local test installations, not changes to the user's regular configuration."
+  ]
+}

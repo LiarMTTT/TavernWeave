@@ -4,6 +4,18 @@ This is an original navigation aid for SillyTavern ecosystem interoperability. I
 
 The baselines below were retrieved on 2026-07-22. They are pinned so a reader can revisit the same public material; they are not assertions about the latest available versions. Match the installed versions first, and prefer the target runtime whenever it differs from a baseline.
 
+## Card-maker checks for the December 2026 local baseline
+
+| Installed surface | What it changes when making a card |
+|---|---|
+| SillyTavern 1.19.1 | The character can carry a worldbook inside its PNG. On first use, import the embedded book and check which book is linked to the active character. A matching name in the card's JSON alone cannot show that the local book was created. See [the core import and binding implementation](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/world-info.js). |
+| Tavern Helper 4.13.0 | A script may be bound to a worldbook. In a running script iframe, `getScriptWorldbookName()` returns the owning world's name for that binding, or `null` for a card script. Preserve the binding when moving the component. A character's selected worldbook and the script's owner answer different questions. See the [pinned script implementation](https://gitlab.com/novi028/JS-Slash-Runner/-/blob/b52509a0c2109e45681bfd459e2b14509b1f71f7/src/function/script.ts). |
+| ST-Prompt-Template 1.17.10.1 | Use `EjsTemplate.evalTemplate('<%= 6 * 7 %>', {})` to probe expression evaluation. Check the actual selected worldbook entry and the assembled request separately when gameplay depends on a template result. The extension handles worldbook selection, generation and message display at different stages. See the pinned [exported interface](https://github.com/zonde306/ST-Prompt-Template/blob/49bc7edb87fa41f2283d5eec31c91a73ce9338dd/src/modules/exports.ts) and [event handlers](https://github.com/zonde306/ST-Prompt-Template/blob/49bc7edb87fa41f2283d5eec31c91a73ce9338dd/src/modules/handler.ts). |
+
+In an isolated installation at the December versions above, the same owner probe returned the worldbook's actual name in a worldbook script and `null` in a character script. The expression probe returned the text `42`. For a button reading persisted floor data, Tavern Helper's `getVariables` can read the latest message directly. Access to the MVU global from a different script frame requires that frame's initialization helper. See the [helper implementation](https://gitlab.com/novi028/JS-Slash-Runner/-/blob/b52509a0c2109e45681bfd459e2b14509b1f71f7/src/function/global.ts).
+
+**Template initial variables.** ST-Prompt-Template 1.17.10.1 accepts a YAML mapping in a reachable `[InitialVariables]` entry after evaluating its EJS. With an enabled entry and `invert_enabled` on, our probe supplied no initial value. With that option off, the same entry supplied a nested string and the integer `2` from `<%= 1 + 1 %>`. Check the user's active settings before proposing a change. This feature belongs to the template extension. Keep the MVU starter's disabled `[InitVar]` and JSON data in the format its own loader expects. See the [initial-value reader](https://github.com/zonde306/ST-Prompt-Template/blob/49bc7edb87fa41f2283d5eec31c91a73ce9338dd/src/features/initial-variables.ts).
+
 ## Pinned public baselines
 
 | Surface | Navigation snapshot | Upstream boundary |

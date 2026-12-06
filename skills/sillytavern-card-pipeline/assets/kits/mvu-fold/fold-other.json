@@ -1,0 +1,17 @@
+{
+  "id": "b6f30cdc-a4a4-44ce-972f-6f400f7cd665",
+  "scriptName": "折叠其他状态块",
+  "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>[\\s\\S]*?<\\/UpdateVariable\\s*>/gi",
+  "replaceString": "<details style=\"margin:.45em 0 0;padding:.25em .65em;border:1px solid rgba(128,128,128,.28);border-radius:6px;font-size:.84em;line-height:1.45;opacity:.88\"><summary style=\"cursor:pointer;user-select:none\">状态变更</summary><div style=\"margin:.35em 0 .1em;opacity:.8\">请在消息原文中查看完整内容。</div></details>",
+  "trimStrings": [],
+  "placement": [
+    2
+  ],
+  "disabled": false,
+  "markdownOnly": true,
+  "promptOnly": false,
+  "runOnEdit": true,
+  "substituteRegex": 0,
+  "minDepth": null,
+  "maxDepth": null
+}

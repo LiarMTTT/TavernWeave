@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="TavernWeave">
+  <defs>
+    <linearGradient id="twbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a3486"/>
+      <stop offset="1" stop-color="#191129"/>
+    </linearGradient>
+    <linearGradient id="twfg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d7c8ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#twbg)" stroke="#8f74d9" stroke-opacity="0.65" stroke-width="2"/>
+  <g fill="none" stroke="url(#twfg)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 46 H57"/>
+    <path d="M44 46 V83"/>
+    <path d="M64 46 L71 83 L79 59 L87 83 L94 46"/>
+  </g>
+  <g fill="#b9a4f2">
+    <circle cx="51" cy="97" r="3.5"/>
+    <circle cx="64" cy="97" r="3.5"/>
+    <circle cx="77" cy="97" r="3.5"/>
+  </g>
+</svg>

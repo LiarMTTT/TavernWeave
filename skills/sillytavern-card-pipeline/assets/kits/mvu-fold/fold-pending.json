@@ -1,0 +1,17 @@
+{
+  "id": "ab96630c-fd68-4d75-be0b-ea2823063c18",
+  "scriptName": "提示状态生成中",
+  "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*$/i",
+  "replaceString": "<details style=\"margin:.45em 0 0;padding:.25em .65em;border:1px dashed rgba(128,128,128,.32);border-radius:6px;font-size:.84em;line-height:1.45;opacity:.78\"><summary style=\"cursor:pointer;user-select:none\">正在更新状态…</summary><div style=\"margin:.35em 0 .1em;opacity:.8\">等待本轮输出结束。</div></details>",
+  "trimStrings": [],
+  "placement": [
+    2
+  ],
+  "disabled": false,
+  "markdownOnly": true,
+  "promptOnly": false,
+  "runOnEdit": true,
+  "substituteRegex": 0,
+  "minDepth": null,
+  "maxDepth": null
+}

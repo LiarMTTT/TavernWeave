@@ -1,0 +1,4 @@
+interface:
+  display_name: "设计卡内数据表"
+  short_description: "为楼层数据设计稳定记录键、迁移和界面读取，并检查旧存档。"
+  default_prompt: "使用 $sillytavern-database-rolecards。追踪这个字段从消息楼层到界面的全过程，区分正常更新、缺失和迁移失败。"

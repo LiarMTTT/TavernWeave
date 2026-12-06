@@ -1,0 +1,10 @@
+{
+  "E_CANDIDATE": "{path}：需要成品目录、JSON 或 PNG。",
+  "E_DETAIL": "{detail}",
+  "E_FIELD": "{file}：请检查条目或字段 {field}。",
+  "E_NO_PREVIOUS": "尚无上次合格成品。",
+  "E_PREVIOUS": "已保留上次合格成品：{path}",
+  "E_PREVIOUS_INVALID": "上次归档未通过复核：{detail}",
+  "E_OUTLINE": "缺少已安装的大纲工具：{path}",
+  "E_RECOVERY": "上次导出中断，请用 export 执行恢复。"
+}

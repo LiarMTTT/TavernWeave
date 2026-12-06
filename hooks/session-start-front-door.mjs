@@ -9,7 +9,7 @@
  * De-duplication: the managed CLAUDE.md block (installed by
  * scripts/manage-host-front-door.ps1) wins. If any instruction file Claude Code
  * loads for this session already carries the block, the hook stays silent; when
- * that block is a different version it only adds a one-line notice. Set
+ * that block differs from the bundled instructions it only adds a notice. Set
  * TAVERNWEAVE_FRONT_DOOR=off to disable injection entirely.
  */
 import { existsSync, lstatSync, readFileSync } from "node:fs";
@@ -37,7 +37,8 @@ export function extractFrontDoor(text, label = "front door template") {
   }
   const version = VERSION_PATTERN.exec(lines[begin].trim())?.[1];
   if (!version) throw new Error(`TavernWeave Host Front Door version marker is invalid: ${label}`);
-  return { version, body: `${lines.slice(begin + 1, end).join("\n").trim()}\n` };
+  const language = /^<!-- tw-install-language:(en|zh-CN) -->$/u.exec(lines[begin + 1].trim())?.[1];
+  return { version, language, body: `${lines.slice(begin + (language ? 2 : 1), end).join("\n").trim()}\n` };
 }
 
 export function instructionCandidates({ cwd, configDir }) {
@@ -65,7 +66,11 @@ export function findInstalledBlock(candidates) {
     }
     const marker = text.split("\n").find((line) => line.startsWith(FRONT_DOOR_BEGIN));
     if (marker === undefined) continue;
-    return { file, version: VERSION_PATTERN.exec(marker.trim())?.[1] ?? null };
+    try {
+      return { file, ...extractFrontDoor(text, file) };
+    } catch {
+      return { file, version: VERSION_PATTERN.exec(marker.trim())?.[1] ?? null, body: null };
+    }
   }
   return null;
 }
@@ -76,8 +81,22 @@ export function buildContext({ pluginRoot, cwd, configDir, env = {} }) {
   const frontDoor = extractFrontDoor(readFileSync(templatePath, "utf8"), templatePath);
   const installed = findInstalledBlock(instructionCandidates({ cwd, configDir }));
   if (installed) {
-    if (installed.version === frontDoor.version) return null;
-    return `TavernWeave 插件提示：${installed.file} 已有 Host Front Door 受控区块（版本 ${installed.version ?? "无法识别"}），插件自带版本为 ${frontDoor.version}。本会话沿用该文件区块，插件不重复注入。用户问到前门状态时如实说明：可用 manage-host-front-door.ps1 -AgentHost Claude -Action Remove 移除文件区块改由插件注入，或用 -Action Install 更新文件区块；未经用户确认不要改写该文件。\n`;
+    let difference;
+    if (!installed.body) {
+      difference = "受控区块标记不完整或无法解析";
+    } else if (installed.version !== frontDoor.version) {
+      difference = `文件版本为 ${installed.version}，插件版本为 ${frontDoor.version}`;
+    } else {
+      let expected = frontDoor;
+      if (installed.language) {
+        const local = path.join(pluginRoot, "locales", installed.language, "host-adapters", "tavernweave-front-door.md");
+        if (existsSync(local)) expected = extractFrontDoor(readFileSync(local, "utf8"), local);
+        else if (installed.body !== frontDoor.body) difference = `本插件未附 ${installed.language} 模板，无法核对本地化正文`;
+      }
+      if (!difference && installed.body === expected.body) return null;
+      difference ??= `版本均为 ${frontDoor.version}，受控区块正文与模板不同`;
+    }
+    return `TavernWeave 插件提示：${installed.file} 已有 Host Front Door，${difference}。本会话沿用文件区块，插件不重复注入。如需核对，可用 manage-host-front-door.ps1 -AgentHost Claude -Action Preview 预览；更新或移除须由用户授权。\n`;
   }
   return `<!-- TavernWeave Host Front Door ${frontDoor.version}：由 tavernweave-agent-skills 插件的 SessionStart hook 注入；与 CLAUDE.md 受控区块等价，二者只保留一处。 -->\n${frontDoor.body}`;
 }

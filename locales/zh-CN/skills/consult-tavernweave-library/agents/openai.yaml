@@ -1,0 +1,4 @@
+interface:
+  display_name: "查阅 TavernWeave 开发资料"
+  short_description: "根据任务查找需要的开发指南、设计参考、写入前检查或引导设置。"
+  default_prompt: "使用 $consult-tavernweave-library。根据这次任务查找够用的资料，说明哪些有助于实际制作，以及还有哪些需要核实。"

@@ -1,0 +1,16 @@
+{
+  "name": "雾港来信",
+  "description": "",
+  "personality": "",
+  "scenario": "",
+  "first_mes": "修鞋摊已经收了，长凳底下还压着一封信。守夜的阿潮把手电照向信封。“邮船马上走。你认得这个收信人吗？”",
+  "mes_example": "",
+  "creator_notes": "原创短场景。可从拾到的信自由续写。",
+  "system_prompt": "",
+  "post_history_instructions": "",
+  "alternate_greetings": [],
+  "tags": [],
+  "creator": "TavernWeave",
+  "character_version": "1.0",
+  "extensions": {}
+}

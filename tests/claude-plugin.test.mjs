@@ -27,8 +27,9 @@ function sandbox(t) {
   return { base, configDir, project };
 }
 
-function managedBlock(version) {
-  return `<!-- tavernweave-host-front-door:begin version=${version} -->\n## TavernWeave Host Front Door\n<!-- tavernweave-host-front-door:end -->\n`;
+function managedBlock(version, body = template.body, language) {
+  const marker = language ? `<!-- tw-install-language:${language} -->\n` : "";
+  return `<!-- tavernweave-host-front-door:begin version=${version} -->\n${marker}${body.trimEnd()}\n<!-- tavernweave-host-front-door:end -->\n`;
 }
 
 test("manifest, host map, hooks and agent agree on the Claude Code plugin components", () => {
@@ -83,6 +84,44 @@ test("project-level CLAUDE.md files in ancestors are honoured", (t) => {
   fs.writeFileSync(path.join(ancestor, ".claude", "CLAUDE.md"), managedBlock(template.version));
   assert.ok(instructionCandidates({ cwd: project, configDir }).includes(path.join(ancestor, ".claude", "CLAUDE.md")));
   assert.equal(buildContext({ pluginRoot: root, cwd: project, configDir }), null);
+});
+
+test("same-version drift yields a notice without changing or doubling the managed block", (t) => {
+  const { configDir, project } = sandbox(t);
+  const file = path.join(configDir, "CLAUDE.md");
+  const previous = managedBlock(template.version, "Existing instructions");
+  fs.writeFileSync(file, previous);
+  const notice = buildContext({ pluginRoot: root, cwd: project, configDir });
+  assert.match(notice, /正文与模板不同/u);
+  assert.ok(!notice.includes(template.body.trim()));
+  assert.equal(fs.readFileSync(file, "utf8"), previous);
+});
+
+test("localized marked blocks compare the matching template and ignore file envelope/CRLF", (t) => {
+  const { base, configDir, project } = sandbox(t);
+  const file = path.join(configDir, "CLAUDE.md");
+  const localRoot = path.join(base, "plugin");
+  fs.mkdirSync(path.join(localRoot, "host-adapters"), { recursive: true });
+  fs.writeFileSync(path.join(localRoot, "host-adapters", "tavernweave-front-door.md"), managedBlock(template.version));
+  const invoke = () => buildContext({ pluginRoot: localRoot, cwd: project, configDir });
+  const localized = managedBlock(template.version, "Localized instructions", "en");
+  const userFile = `\uFEFF# mine\n${localized}\nUser notes`;
+  fs.writeFileSync(file, userFile.replaceAll("\n", "\r\n"));
+  assert.match(invoke(), /无法核对本地化正文/u);
+  const folder = path.join(localRoot, "locales", "en", "host-adapters");
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, "tavernweave-front-door.md"), managedBlock(template.version, "Localized instructions"));
+  assert.equal(invoke(), null);
+  fs.writeFileSync(file, managedBlock(template.version, "Previous translation", "en"));
+  assert.match(invoke(), /正文与模板不同/u);
+});
+
+test("an incomplete block is retained with a diagnostic instead of a second injection", (t) => {
+  const { configDir, project } = sandbox(t);
+  fs.writeFileSync(path.join(configDir, "CLAUDE.md"), managedBlock(template.version).split("<!-- tavernweave-host-front-door:end -->")[0]);
+  const notice = buildContext({ pluginRoot: root, cwd: project, configDir });
+  assert.match(notice, /不完整/u);
+  assert.ok(!notice.includes(template.body.trim()));
 });
 
 test("an outdated CLAUDE.md block is kept and only a notice is injected", (t) => {

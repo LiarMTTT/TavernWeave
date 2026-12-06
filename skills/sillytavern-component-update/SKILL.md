@@ -23,91 +23,33 @@ Apply [TW plain-language and guidance rules](../consult-tavernweave-library/refe
 When this Skill runs through a plugin, cloud host, or remote machine, read [the plugin execution contract](../consult-tavernweave-library/references/plugin-runtime.md) at entry and apply its host, tool, and persistence checks before host-specific commands. Keep this Skill's scope, authorization, and acceptance gates.
 <!-- tw-plugin-runtime-entry:end -->
 
-Before a write-capable update, use `$consult-tavernweave-library` with the `sillytavern-component-update` route to load A0 and the smallest matching ST guides. Keep the receipt with the selected delivery mode and approved scope; it does not authorize repacking the full card.
+Keep the selected component as the unit of change and export SillyTavern-importable JSON directly from the card project without forcing an unrelated whole-card rebuild or authoring separate intermediate spec files.
 
-Keep the selected component as the unit of change. Produce importable test artifacts
-without forcing an unrelated card rebuild.
+## 1. Confirm the delivery boundary and target component
 
-## Freeze the delivery mode
+Before writing, confirm which delivery mode applies:
+- **`component`**: emit only the standalone SillyTavern-importable JSON (worldbook, character-local regex, Tavern Helper script, or script folder) for quick hot-import testing, without repacking whole-card `.png` / `.json`;
+- **`full-card`**: update the component source in the project and hand off to `$sillytavern-card-pipeline` for verified whole-card export when authorized.
 
-Before writing, record exactly one mode:
+Read [component-update-contract.md](references/component-update-contract.md) for boundary rules and [importable-formats.md](references/importable-formats.md) when selecting a card-native regex or Tavern Helper script dialect. Identify components by stable `id` (preserving unknown extension fields, button metadata, and enabled state), and check version-sensitive fields with `$sillytavern-api-reference` when needed.
 
-- `component`: emit only importable regex, Tavern Helper script, or script-folder
-  JSON plus a validation report;
-- `full-card`: emit the changed component artifacts and an assembly handoff, then use
-  `$sillytavern-card-pipeline` for composition and packaging.
+## 2. Export standalone importable JSON via `tw_card.py`
 
-If the user did not select a mode, stop at a read-only plan. Never infer full-card
-permission from a request to update one regex or helper script.
+In a standard TavernWeave card project, export individual hot-testable JSON files with zero extra configuration:
 
-Read [component-update-contract.md](references/component-update-contract.md) before
-creating a spec or output directory. Read
-[importable-formats.md](references/importable-formats.md) when selecting a regex or
-Tavern Helper script dialect.
-
-## Establish the target
-
-1. Read the project manifest, component registry, and current packaged surface.
-2. Identify the target by stable ID, not display name alone.
-3. Record the source file, current hash, output kind, runtime owner, enabled state,
-   and expected untouched fields.
-4. Preserve unknown fields and prior releases unless an explicit migration contract
-   says otherwise.
-5. Verify version-sensitive field names with `$sillytavern-api-reference` when the
-   installed SillyTavern or Tavern Helper version differs from the pinned evidence.
-
-## Plan and build
-
-Create a UTF-8 JSON spec and inspect the write plan first:
-
-```text
-node <skill-root>/scripts/plan-component-update.mjs --spec update-spec.json --out staging
-node <skill-root>/scripts/build-importable-component.mjs --spec update-spec.json --out staging --write
+```sh
+python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export-item ./my-card --worldbook --out ./staging
+python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export-item ./my-card --regex "<id-or-scriptName>" --out ./staging
+python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export-item ./my-card --script "<id-or-name>" --out ./staging
 ```
 
-The build command is dry-run unless `--write` is present. Accept the script's output
-paths only when they remain inside the declared staging directory. The plan rejects
-every existing target, including the manifest and handoff. Use a new staging
-directory for a revised batch. Writing reserves all targets exclusively, and a
-caught write failure removes only this batch's created files; report any rollback
-failure and do not present a partial batch as delivered.
+When working on a standalone component file outside a `card.json` project, validate directly that the output is valid UTF-8 JSON, uses a unique stable `id`, compiles cleanly as a JavaScript regular expression (for regexes) or embeds non-empty JS without raw `</script>` tags (for helper scripts), and emits no whole-card artifacts in `component` mode.
 
-For `component` mode, reject any plan that emits a card JSON or PNG. For `full-card`
-mode, require `assembly.targetCard`, `assembly.componentId`, and
-`assembly.expectedUntouchedHash`; the builder emits a handoff but does not package the
-card itself.
+Keep live host import, regex placement behavior, and iframe execution open until verified in SillyTavern via `$sillytavern-runtime-debug`.
 
-## Validate the artifact
+## 3. Report and resources
 
-Run:
+State the delivery mode (`component` or `full-card`), updated source files, exported standalone JSON path, untouched scope, and remaining live-import checks.
 
-```text
-node <skill-root>/scripts/validate-importable-component.mjs staging
-```
-
-Require:
-
-- valid UTF-8 JSON and a recognized component kind;
-- stable IDs unique across every folder and child script in the entire batch;
-- compilable regex patterns and non-empty helper-script content;
-- preserved enabled state, ordering, buttons, data, and extension fields;
-- no whole-card output in `component` mode;
-- semantic parity outside the selected component in `full-card` mode.
-
-Static validation proves only the artifact contract. Keep import, execution, regex
-placement, message rendering, and interaction pending until real SillyTavern
-acceptance through `$sillytavern-runtime-debug`.
-
-## Report
-
-State the selected mode, source hash, generated files, validation result, pipeline
-handoff if any, untouched scope, and remaining live-import checks.
-
-## Resources
-
-- `scripts/plan-component-update.mjs`: validate a spec and print the exact write plan.
-- `scripts/build-importable-component.mjs`: emit deterministic component JSON and an
-  optional full-card assembly handoff.
-- `scripts/validate-importable-component.mjs`: validate one artifact or a directory.
-- `references/component-update-contract.md`: mode, spec, and output ownership.
-- `references/importable-formats.md`: supported regex and helper-script shapes.
+- [component-update-contract.md](references/component-update-contract.md): delivery boundary and untouched-scope rules.
+- [importable-formats.md](references/importable-formats.md): SillyTavern character-local regex and Tavern Helper script JSON shapes.

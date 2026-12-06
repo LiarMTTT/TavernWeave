@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "initial",
+      "valid": true,
+      "state": {}
+    }
+  ]
+}

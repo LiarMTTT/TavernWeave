@@ -1,0 +1,58 @@
+[
+  {
+    "type": "script",
+    "enabled": true,
+    "name": "雾港 · 变量运行脚本",
+    "id": "ffcbdd6c-5f74-557e-b7dc-8279db07ab4f",
+    "contentFile": "runtime.js",
+    "info": "",
+    "button": {
+      "enabled": false,
+      "buttons": []
+    },
+    "data": {},
+    "export_with": {
+      "data": false,
+      "button": false
+    }
+  },
+  {
+    "type": "script",
+    "enabled": true,
+    "name": "雾港 · 船票结构",
+    "id": "be3ba9aa-329f-5800-b510-0a12f397cdec",
+    "contentFile": "schema.js",
+    "info": "",
+    "button": {
+      "enabled": false,
+      "buttons": []
+    },
+    "data": {},
+    "export_with": {
+      "data": false,
+      "button": false
+    }
+  },
+  {
+    "type": "script",
+    "enabled": true,
+    "name": "雾港 · 当前船票",
+    "id": "76aaaab6-07be-517d-979d-5e36a15c0e62",
+    "contentFile": "status.js",
+    "info": "",
+    "button": {
+      "enabled": true,
+      "buttons": [
+        {
+          "name": "查看船票",
+          "visible": true
+        }
+      ]
+    },
+    "data": {},
+    "export_with": {
+      "data": false,
+      "button": true
+    }
+  }
+]

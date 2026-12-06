@@ -22,11 +22,16 @@ gameplay requirement.
 - Related greeting IDs and worldbook entries:
 - Out-of-scope systems and protected saved data:
 
-## B. Necessity decision
+## B. Top-level framework first, then necessity check
 
-| Candidate field | Cross-turn state | Consumer and visible effect | Writer/evidence source | Derivable from existing state? | Loss if removed | Decision and authority |
-| --- | --- | --- | --- | --- | --- | --- |
-| Fill from the actual project | | | | | | |
+Agree on top-level domain blocks and top-level keys with the author before splitting leaf fields:
+
+- Approved top-level domain blocks and keys (for example, `世界 / 玩家 / 角色 / 剧情`, or compact slice-of-life blocks):
+- Excluded static lore or transient chat details kept out of `stat_data`:
+
+| Candidate field | Top-level block | Cross-turn state | Consumer and visible effect | Writer/evidence source | Derivable from existing state? | Loss if removed | Decision and authority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fill after top-level blocks settle | | | | | | | |
 
 Record a user's explicit low-benefit retention decision and cost instead of
 deleting it. This table does not authorize removal of existing stored data.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "排查角色卡工坊"
+  short_description: "从只读检查开始，定位工坊的上架、认证、存储与代理问题。"
+  default_prompt: "使用 $rolecard-workshop-ops。先核对工坊相关服务的实际响应，指出故障在哪一环、下一步如何验证。"

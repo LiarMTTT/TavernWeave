@@ -53,11 +53,11 @@ test('thirteen external rationales map to bounded local uses', () => {
 test('wording plan preserves boundary and unknown cases in its authored oracle', () => {
   assert.equal(plan.wording.changedFactor, 'rule-wording');
   for (const variant of plan.wording.variants) assert.ok(comparison.includes(variant.body), variant.id);
-  assert.deepEqual(plan.wording.cases.map(({ visibilitySteps, expectedJudgment }) => [visibilitySteps, expectedJudgment]), [
-    [6, 'ringing'], [10, 'silent'], [14, 'silent'], [null, 'unknown'],
+  assert.deepEqual(plan.wording.cases.map(({ windSpeedMps, expectedJudgment }) => [windSpeedMps, expectedJudgment]), [
+    [6, 'unlocked'], [10, 'locked'], [14, 'locked'], [null, 'unknown'],
   ]);
   assert.equal(plan.wording.brokenReviewerControl.equivalentCandidate, false);
-  assert.equal(plan.wording.brokenReviewerControl.missingInvariant, 'visibility-equals-ten');
+  assert.equal(plan.wording.brokenReviewerControl.missingInvariant, 'wind-speed-equals-ten');
   assert.ok(plan.wording.confounders.includes('token-length-difference'));
   assert.match(comparison, /revise a non-equivalent pair/);
 });
@@ -69,8 +69,8 @@ test('definition plan separates missing information from label and framing chang
   assert.equal(diagnostic.factsComplete, false);
   for (const variant of plan.definition.variants.filter(({ id }) => id !== 'B0')) {
     assert.equal(variant.factsComplete, true);
-    assert.ok(variant.body.includes('首次使用不收费'));
-    assert.ok(variant.body.includes('私人谈话不收费'));
+    assert.ok(variant.body.includes('首次体验不收费'));
+    assert.ok(variant.body.includes('自备耗材不收费'));
   }
   assert.deepEqual(plan.definition.comparisons.map(({ equalInformation }) => equalInformation), [false, true, true]);
   assert.equal(plan.definition.notImplemented, 'model-generated-step-back-procedure');
@@ -108,14 +108,15 @@ test('same-name prose distinguishes identity and definition without claiming nat
   assert.match(writing, /A \*\*label\*\*/);
   assert.match(writing, /a \*\*local definition\*\*/);
   assert.match(writing, /no RDF tooling is required/);
-  assert.match(examples, /A bare native key 白塔\s+can still select both entries/);
+  assert.match(examples, /A bare native key 武魂殿\s+can still select both entries/);
   assert.match(examples, /do not themselves implement that path/);
 });
 
 test('appendix keeps optional use, authorization, setup and outcome boundaries', () => {
   const entry = read('SKILL.md');
   for (const name of ['research-sources.md', 'behavioral-validation.md']) assert.ok(entry.includes(name));
-  assert.match(entry, /not compulsory entry-level tests/);
+  const researchGuidance = entry.split(/\r?\n\s*\r?\n/).find(block => block.includes('behavioral-validation.md'));
+  assert.match(researchGuidance, /\b(?:optional(?:ly)?|not compulsory|without making entry-level trials mandatory)\b/i);
   assert.match(comparison, /no model call, paid evaluation or host import\s+is authorized/);
   assert.match(comparison, /discovery examples separate from later/);
   assert.match(comparison, /randomize or counterbalance/);

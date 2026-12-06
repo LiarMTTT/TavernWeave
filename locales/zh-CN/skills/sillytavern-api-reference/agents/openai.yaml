@@ -1,0 +1,4 @@
+interface:
+  display_name: "核对酒馆接口"
+  short_description: "从对应版本的声明、源码与实测中查清酒馆接口和扩展能力。"
+  default_prompt: "使用 $sillytavern-api-reference。核对这个接口由谁提供、参数和返回值如何使用，以及本项目有哪些运行证据。"

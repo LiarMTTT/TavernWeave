@@ -1,0 +1,4 @@
+interface:
+  display_name: "审查代码与架构"
+  short_description: "按实际覆盖范围审查代码和架构，逐项说明问题、证据和影响。"
+  default_prompt: "使用 $code-quality-workflow。按我选的范围检查代码，指出问题所在、触发条件和已经验证的范围。"

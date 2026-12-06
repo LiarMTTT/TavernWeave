@@ -1,0 +1,4 @@
+interface:
+  display_name: "整理作品资料库"
+  short_description: "从小说、脚本和参考图中提取可编辑、可追溯到原文的创作资料。"
+  default_prompt: "使用 $build-work-library。用原作材料先整理一份代表性样例，列出来源、适用阶段和待核实的问题。"

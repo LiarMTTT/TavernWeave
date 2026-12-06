@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Blueprint"
+  short_description: "Plan a first playable version and show evidenced progress"
+  default_prompt: "Use $orchestrate-project-blueprint to agree on the design and first-version scope, then use the project design, NEXT and evidence to preview any board updates."

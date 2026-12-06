@@ -170,6 +170,88 @@ class InstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Linked path"):
             self.install(apply=True, replace=True)
 
+    def enable_languages(self):
+        self.manifest["codexSkillLanguages"] = ["zh-CN", "en"]
+        self.save_manifest()
+        for name in self.names:
+            ui = Path(name, "agents/openai.yaml")
+            (self.source / "skills" / ui).parent.mkdir()
+            (self.source / "skills" / ui).write_text(f"display_name: {name}", encoding="utf-8")
+            base = self.source / "locales/zh-CN/skills" / name
+            (base / "agents").mkdir(parents=True)
+            (base / "SKILL.md").write_text(f"---\nname: {name}\ndescription: 中文\n---\n测试", encoding="utf-8")
+            (base / "agents/openai.yaml").write_text("display_name: 中文", encoding="utf-8")
+        (self.source / "locales/en/skills").mkdir(parents=True)
+
+    def test_language_selection_switch_upgrade_and_restore(self):
+        self.enable_languages()
+        self.assertEqual(self.install()["language"], "zh-CN")
+        cli = subprocess.run([sys.executable, str(SCRIPT), "--plugin-root", str(self.source),
+                              "--target", str(self.target)], capture_output=True,
+                             env={**os.environ, "PYTHONIOENCODING": "ascii"})
+        self.assertEqual(cli.returncode, 0, cli.stderr)
+        self.assertEqual(json.loads(cli.stdout)["availableLanguages"]["zh-CN"], "简体中文")
+        self.assertFalse(self.target.parent.exists())
+        first = self.install(apply=True)
+        self.assertEqual(first["language"], "zh-CN")
+        self.assertEqual(set(p.name for p in self.target.iterdir()), set(self.names))
+        with self.assertRaisesRegex(ValueError, "--replace"):
+            self.install(apply=True, language="en")
+        self.assertEqual(self.install(verify=True, language="en")["status"], "verification-failed")
+        switch = self.install(apply=True, replace=True, language="en")
+        self.assertEqual(self.install(verify=True)["language"], "en")
+        self.assertIn("Test one", (self.target / "one/SKILL.md").read_text(encoding="utf-8"))
+        self.manifest["version"] = "2.4.0"
+        self.save_manifest()
+        upgrade = self.install(apply=True)
+        self.assertEqual(upgrade["language"], "en")
+        self.assertEqual(self.install(verify=True)["status"], "verified")
+        with self.assertRaisesRegex(ValueError, "changed after"):
+            installer.restore(self.source, self.target, switch["backup"], apply=True)
+        self.assertEqual(installer.restore(self.source, self.target, upgrade["backup"], apply=True)["status"], "rolled-back")
+        self.manifest["version"] = "2.3.0"
+        self.save_manifest()
+        self.assertEqual(self.install(verify=True)["status"], "verified")
+        current = self.target / "one/SKILL.md"
+        original = current.read_bytes()
+        current.write_text("later edit")
+        with self.assertRaisesRegex(ValueError, "changed since"):
+            installer.restore(self.source, self.target, switch["backup"], apply=True)
+        current.write_bytes(original)
+        self.assertEqual(installer.restore(self.source, self.target, switch["backup"])["status"], "rollback-preview")
+        self.assertEqual(installer.restore(self.source, self.target, switch["backup"], apply=True)["status"], "rolled-back")
+        self.assertEqual(self.install(verify=True)["language"], "zh-CN")
+        self.assertEqual(self.install(verify=True)["status"], "verified")
+        self.assertEqual(set(p.name for p in self.target.iterdir()), set(self.names))
+
+    def test_legacy_upgrade_and_failure_to_write_language_record(self):
+        self.install(apply=True)
+        self.enable_languages()
+        self.assertEqual(self.install()["language"], "zh-CN")
+        with mock.patch.object(installer.os, "replace", side_effect=OSError("state write failed")):
+            with self.assertRaisesRegex(OSError, "state write failed"):
+                self.install(language="zh-CN", apply=True, replace=True)
+        self.assertIn("Test one", (self.target / "one/SKILL.md").read_text(encoding="utf-8"))
+        self.assertIsNone(installer.read_language(self.target))
+        self.install(apply=True, replace=True)
+        record = self.target.parent / installer.LANGUAGE_RECORD
+        record.write_text('{"schemaVersion":1, "language":"unknown"}')
+        with self.assertRaisesRegex(ValueError, "Invalid installation language record"):
+            self.install(apply=True)
+
+    def test_locale_cannot_substitute_scripts_or_omit_metadata(self):
+        self.enable_languages()
+        base = self.source / "locales/zh-CN/skills/one"
+        malicious = base / "script.py"
+        malicious.write_text("pass")
+        with self.assertRaisesRegex(ValueError, "cannot replace executable"):
+            self.install(apply=True)
+        malicious.unlink()
+        (base / "agents/openai.yaml").unlink()
+        with self.assertRaisesRegex(ValueError, "Missing Chinese"):
+            self.install(apply=True)
+        self.assertFalse(self.target.exists())
+
     def test_cli_verify_exit_status(self):
         command = [sys.executable, str(SCRIPT), "--plugin-root", str(self.source), "--target", str(self.target), "--verify"]
         self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
@@ -180,6 +262,12 @@ class InstallTests(unittest.TestCase):
 
 
 class RepositoryContracts(unittest.TestCase):
+    def test_reviewed_language_sources_and_command_parity(self):
+        check = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/check-codex-locales.py")],
+                               capture_output=True, encoding="utf-8")
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+
     def test_all_entrypoint_resources_resolve_inside_the_installed_skills_tree(self):
         source, manifest, hashes = installer.source_inventory(ROOT)
         self.assertEqual(len(hashes), manifest["skillCount"])
@@ -215,6 +303,10 @@ class RepositoryContracts(unittest.TestCase):
                     "node", "--test", str(target / "rewrite-natural-prose/tests/policy.test.mjs"),
                 ], cwd=base, capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual(policy.returncode, 0, policy.stdout + policy.stderr)
+                builder = target / "tavern-card-builder"
+                self.assertFalse((builder / "scripts/validate-creative-authority.mjs").exists())
+                self.assertFalse((target / "activate-tavernweave-soul/scripts/resolve-soul-command.mjs").exists())
+                self.assertFalse((target / "sillytavern-component-update/scripts/plan-component-update.mjs").exists())
 
 
 if __name__ == "__main__":

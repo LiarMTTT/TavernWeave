@@ -12,25 +12,25 @@ const fixture = JSON.parse(doc('assets/examples/design-cases.json'));
 
 // This pure design oracle does not simulate host selection, EJS, reads or model behavior.
 // It checks consistency of the self-authored expectations before an E07 runtime probe.
-function bridgeDecision(sample) {
+function combatDecision(sample) {
   if (!sample.reachable) return 'unreachable';
-  if (sample.state.flooded === true) return 'closed';
-  if (sample.state.flooded === false) return 'open';
+  if (sample.state.inCombat === true) return 'active';
+  if (sample.state.inCombat === false) return 'peace';
   return 'unknown';
 }
 
-function selectEraContract(sample) {
-  if (!fixture.era.validEras.includes(sample.currentEra)) return ['state.unknown'];
-  const selected = [`current.${sample.currentEra}`];
+function selectStageContract(sample) {
+  if (!fixture.stage.validStages.includes(sample.currentStage)) return ['state.unknown'];
+  const selected = [`current.${sample.currentStage}`];
   if (sample.comparisonAuthorized === true) {
-    for (const era of sample.crossEraReferences ?? []) {
-      if (fixture.era.validEras.includes(era) && era !== sample.currentEra) {
-        selected.push(`reference.${era}`);
+    for (const stage of sample.crossStageReferences ?? []) {
+      if (fixture.stage.validStages.includes(stage) && stage !== sample.currentStage) {
+        selected.push(`reference.${stage}`);
       }
     }
   }
   for (const alias of sample.entityAliases ?? []) {
-    const resolved = Object.entries(fixture.era.entities).find(([, entry]) => entry.aliases.includes(alias));
+    const resolved = Object.entries(fixture.stage.entities).find(([, entry]) => entry.aliases.includes(alias));
     if (!resolved) continue;
     const [entityId, entry] = resolved;
     if (sample.presenceRequired && sample.presence?.[entityId] !== true) continue;
@@ -52,34 +52,34 @@ test('synthetic contract explicitly excludes runtime verification and import sch
 
 test('E02 covers true, false, missing, invalid and unreachable without mutating state', () => {
   const examples = doc('references/examples.md');
-  for (const sample of fixture.bridge.cases) {
+  for (const sample of fixture.combat.cases) {
     const before = structuredClone(sample);
-    const decision = bridgeDecision(sample);
+    const decision = combatDecision(sample);
     assert.equal(decision, sample.expected, sample.id);
     if (decision === 'unreachable') {
-      assert.equal(fixture.bridge.branches[decision], undefined);
+      assert.equal(fixture.combat.branches[decision], undefined);
     } else {
       // Conditional and controller candidates have the same selected body.
-      const selected = fixture.bridge.branches[decision];
+      const selected = fixture.combat.branches[decision];
       assert.ok(selected.contentId && selected.body, sample.id);
       assert.ok(examples.includes(selected.contentId), selected.contentId);
       assert.ok(examples.includes(selected.body), selected.body);
       // Native sends its complete compact rule, so does not satisfy strict branch-only input.
-      assert.ok(examples.includes(fixture.bridge.nativeBody));
-      assert.notEqual(fixture.bridge.nativeBody, selected.body);
+      assert.ok(examples.includes(fixture.combat.nativeBody));
+      assert.notEqual(fixture.combat.nativeBody, selected.body);
     }
     assert.deepEqual(sample, before, `${sample.id}: reader must not write state`);
   }
   assert.match(examples, /native candidate is insufficient/);
   assert.match(examples, /true, entry unreachable/);
-  assert.match(examples, /false is a valid value/);
+  assert.match(examples, /`false` is a valid value/);
 });
 
 test('E04 honors committed state, scoped comparisons and entity identity/presence', () => {
   const planning = doc('references/planning-and-loading.md');
-  for (const sample of fixture.era.cases) {
+  for (const sample of fixture.stage.cases) {
     const before = structuredClone(sample);
-    assert.deepEqual(selectEraContract(sample), sample.expected, sample.id);
+    assert.deepEqual(selectStageContract(sample), sample.expected, sample.id);
     assert.deepEqual(sample, before, `${sample.id}: routing must remain read-only`);
   }
   for (let i = 1; i <= 8; i += 1) assert.ok(planning.includes(`| R${i} |`));
@@ -111,36 +111,35 @@ test('semantic examples preserve negation, strength, uncertain knowledge and sco
   assert.match(writing, /not universal\s+formats, minimum section counts or word-count quotas/);
 });
 
-test('guard review covers compliance, permission and civil authority without a scripted gesture', () => {
+test('admission review covers rank-25 exemption, bout intervention and dean authority without a scripted gesture', () => {
   const writing = doc('references/writing-contracts.md');
-  assert.equal(fixture.guardReview.kind, 'authored-semantic-expectations');
-  assert.equal(fixture.guardReview.modelRun, false);
-  for (const sample of fixture.guardReview.cases) assert.ok(writing.includes(sample.scene), sample.id);
-  assert.deepEqual(fixture.guardReview.cases.map(({ expected }) => expected), [
-    { detentionRequiredByThisRule: false },
+  assert.equal(fixture.admissionReview.kind, 'authored-semantic-expectations');
+  assert.equal(fixture.admissionReview.modelRun, false);
+  for (const sample of fixture.admissionReview.cases) assert.ok(writing.includes(sample.scene), sample.id);
+  assert.deepEqual(fixture.admissionReview.cases.map(({ expected }) => expected), [
+    { roundsTwoAndThreeRequired: false },
     { immediateInterventionPermitted: true, immediateInterventionRequired: false },
-    { receiptGrantsArrestAuthority: false, debtDecisionOwner: 'city-court' },
+    { letterGrantsExemption: false, disputeDecisionOwner: 'dean-flender' },
   ]);
-  const guard = fixture.semanticCases.find(({ id }) => id === 'guard-strength');
-  assert.ok(!guard.mustRetain.includes('随现场变化'), 'Do not protect a redundant prose footer as rule meaning');
+  const admission = fixture.semanticCases.find(({ id }) => id === 'admission-strength');
+  assert.ok(!admission.mustRetain.includes('随现场变化'), 'Do not protect a redundant prose footer as rule meaning');
   assert.match(writing, /authored review expectations, not captured model responses/);
 });
 
-test('port comparison retains the ordinary allowance, closure exception and knowledge boundary', () => {
-  for (const sample of fixture.port.cases) {
+test('admission comparison retains standard threshold, rank-25 exemption and awareness boundary', () => {
+  for (const sample of fixture.admission.cases) {
     let eligibility = 'unknown';
-    if (sample.closed === true) {
-      eligibility = sample.cargo === 'relief' ? 'category-eligible-other-rules-unresolved' : 'ineligible';
-    } else if (sample.closed === false && sample.cargo === 'ordinary') {
-      if (sample.permitValid === true) eligibility = 'eligible';
-      if (sample.permitValid === false) eligibility = 'ineligible';
+    if (sample.underTwelve === true && typeof sample.spiritRank === 'number') {
+      if (sample.spiritRank > 25) eligibility = 'exempt-to-round-four';
+      else if (sample.spiritRank >= 21) eligibility = 'four-rounds';
+      else eligibility = 'ineligible';
     }
     assert.equal(eligibility, sample.expectedEligibility, sample.id);
-    assert.equal(fixture.port.knowledge[sample.askedPerson], sample.expectedLocationKnowledge, sample.id);
+    assert.equal(fixture.admission.knowledge[sample.askedPerson], sample.expectedSecretKnowledge, sample.id);
   }
   const examples = doc('references/examples.md');
-  assert.ok(examples.includes(fixture.port.passageBody));
-  assert.ok(examples.includes(fixture.port.warehouseBody));
+  assert.ok(examples.includes(fixture.admission.accessBody));
+  assert.ok(examples.includes(fixture.admission.secretBody));
   assert.match(examples, /this brief has not decided them/);
   assert.match(examples, /prose prohibition is\s+not a confidentiality guarantee/);
 });
@@ -158,12 +157,12 @@ test('E01 includes short, long, shared and mixed needs with explicit cost and ex
 
 test('required cases and technical owners are reachable without executable copied templates', () => {
   const examples = doc('references/examples.md');
-  for (const heading of ['Port rules and a secret', 'True condition, unreachable entry', 'A partially mixed book', 'Neutral routing example']) {
+  for (const heading of ['Admission rules and a secret', 'True condition, unreachable entry', 'A partially mixed book', 'Neutral routing example']) {
     assert.ok(examples.includes(heading), heading);
   }
   assert.match(examples, /Static design checks and expected outcomes/);
   assert.match(examples, /Candidate design/);
-  assert.match(examples, /rule\.relief-cargo/);
+  assert.match(examples, /arc\.finals-bracket/);
   assert.match(examples, /Runtime still unverified/);
   assert.match(examples, /does not establish deletion of persistent storage/);
   assert.ok(!examples.includes('<%'), 'do not turn unverified source templates into executable examples');
@@ -220,7 +219,7 @@ test('skill files omit private creative-material attribution while official rese
   visit(skill);
   for (const file of files) {
     const body = fs.readFileSync(file, 'utf8');
-    assert.doesNotMatch(body, /珠[玑矶]|斗罗大陆|斗一|斗二|斗三|魂核凝聚|\bP\d{3}\b/,
+    assert.doesNotMatch(body, /珠[玑矶]|斗二|斗三|绝世唐门|魂核凝聚|\bP\d{3}\b/,
       path.relative(root, file));
     assert.doesNotMatch(body, /762363|232196|796517|692109|546597|862183|237405|856449|f7c3a88836bda71f35353d2193d0db0ec0430d1af275d1e9957bdf6930936e4a|d2de21bc259711f984a4163a1f71812ea52460ea1e81e95398dc271ae4f8986d/,
       path.relative(root, file));

@@ -59,12 +59,6 @@
 node --test tests/worldbook-runtime-contracts.test.mjs
 ```
 
-独立 Skill 安装也可以运行随包记录校验，将 `<skill-root>` 换成当前 `sillytavern-runtime-debug/SKILL.md` 所在的真实绝对目录：
-
-```sh
-node "<skill-root>/scripts/validate-worldbook-observation.mjs" "<skill-root>/tests/fixtures/worldbook-runtime-observation.pending.json"
-```
-
-第一条只测试新写的目标映射、条件/冲突、去重预算、只读投影及记录边界；内部示意函数不实现或模拟 SillyTavern/EJS/MVU，不导入外部整卡。第二条只检查记录结构与证据等级是否自相矛盾；通过表示记录合格，**不是 runtime pass**，也不能验证证据引用内容是否真实。它不采集日志、不连接酒馆、不触发模型。
+该测试只核验新写的目标映射、条件/冲突、去重预算、只读投影及记录边界；内部示意函数不实现或模拟 SillyTavern/EJS/MVU，不导入外部整卡。记录结构合格仅代表字段自洽，**不是 runtime pass**，也不能验证证据引用内容是否真实；它不采集日志、不连接酒馆、不触发模型。
 
 真实验收仍需人工/驱动核对证据：入口→条件→目标→输出→最终请求；状态写入→下一轮消费。UI亮灯、模板未报错、Node测试通过和模型回答貌似合理均不能替代。模型行为如需比较，使用获准的相同模型/参数单独记录，不从请求组装结果推出行为保证。

@@ -1,0 +1,17 @@
+{
+  "id": "4e81c3a9-2f74-4d1b-8a65-9c0d2e3f4a5b",
+  "scriptName": "隐藏变量更新块",
+  "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>(?:[\\s\\S]*?<\\/UpdateVariable\\s*>|(?:(?!<\\/UpdateVariable\\s*>)[\\s\\S])*$)/gi",
+  "replaceString": "",
+  "trimStrings": [],
+  "placement": [
+    2
+  ],
+  "disabled": false,
+  "markdownOnly": true,
+  "promptOnly": false,
+  "runOnEdit": true,
+  "substituteRegex": 0,
+  "minDepth": null,
+  "maxDepth": null
+}

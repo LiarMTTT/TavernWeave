@@ -103,3 +103,18 @@ test('standalone rule routing preserves non-card and explicit specialist boundar
   assert.deepEqual(queryLibrary({ intent: '查规则对应的 API 事件载荷' }).routeIds,
     ['sillytavern-api-reference']);
 });
+test('group chat and checkpoint questions load their focused guides; historic rendering guide stays off default routes', () => {
+    for (const [intent, guide] of [['群聊与多角色机制', 'ST-E1'], ['消息操作与分支检查点', 'ST-E2']]) {
+        const result = queryLibrary({ intent, write: true });
+        assert.deepEqual(result.documents.map(doc => doc.id), ['ST-A0', guide]);
+        assert.deepEqual(result.candidates, []);
+    }
+    for (const skill of ['sillytavern-api-reference', 'sillytavern-render-regex-pipeline']) {
+        assert.ok(!queryLibrary({ skill }).documents.some(doc => doc.id === 'ST-A5'));
+    }
+    const guides = (skill, intent) => queryLibrary({ skill, intent }).documents.map(d => d.id);
+    assert.deepEqual(guides('tavern-card-builder', '纯文字卡'), ['ST-A2', 'ST-A3']);
+    assert.deepEqual(new Set(guides('tavern-card-builder','群聊角色卡的变量卡、开场页和宏')), new Set(['ST-E1','ST-A2','ST-B1','ST-C10','ST-A6']));
+    assert.deepEqual(new Set(guides('sillytavern-api-reference','message branch and event payload')),new Set(['ST-E2','ST-C1']));
+    assert.deepEqual(queryLibrary({intent:'分析我的 Vibe Code 成长历程'}).routeIds,['reflect-on-vibe-code-growth']);
+});
