@@ -2,87 +2,56 @@
 
 ## Delivery modes
 
-`component` owns only importable component artifacts and validation reports.
-It must not emit a character-card JSON, PNG, worldbook package, or release archive.
+`component` owns only standalone SillyTavern-importable component JSON artifacts
+(worldbook, character-local regex, Tavern Helper script, or script folder).
+It must not emit a character-card JSON, PNG, or release archive.
 
-`full-card` owns component preparation and an assembly handoff. The handoff is an
-input to `sillytavern-card-pipeline`; it is not a packed card and does not authorize
-overwriting an existing artifact.
+`full-card` owns component source updates in the card project and a handoff to
+`$sillytavern-card-pipeline` for verified whole-card export. The handoff is not
+a packed card and does not authorize silently overwriting an existing artifact.
 
-## Build spec
+## Direct export with `tw_card.py`
 
-Use UTF-8 JSON:
+In a standard TavernWeave card project (`card.json` + `worldbook/` + `components/`),
+export standalone hot-testable JSON directly without authoring an intermediate
+build-spec file:
 
-```json
-{
-  "schemaVersion": 1,
-  "deliveryMode": "component",
-  "kind": "regex",
-  "items": [
-    {
-      "artifactName": "status-bar",
-      "value": {
-        "id": "stable-id",
-        "scriptName": "Status bar",
-        "findRegex": "/<status>([\\s\\S]*?)<\\/status>/g",
-        "replaceString": "$1",
-        "trimStrings": [],
-        "placement": [2],
-        "disabled": false,
-        "markdownOnly": true,
-        "promptOnly": false,
-        "runOnEdit": true,
-        "substituteRegex": 0,
-        "minDepth": 0,
-        "maxDepth": 10
-      }
-    }
-  ]
-}
+```sh
+python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export-item ./my-card --worldbook --out ./staging
+python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export-item ./my-card --regex "<id-or-scriptName>" --out ./staging
+python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export-item ./my-card --script "<id-or-name>" --out ./staging
 ```
 
-Supported `kind` values are `regex`, `helper-script`, and `helper-folder`.
-`artifactName` must be a portable lowercase filename stem. Each item ID must be
-unique inside the spec. Folder IDs and every child-script ID share that same batch
-namespace, including children in different folders.
+Export guarantees and safety boundaries:
 
-For `full-card`, also require:
+- Writes only the selected component JSON into `--out` using atomic temp-file
+  replacement; never emits whole-card `.png` / `.json` in `component` mode.
+- Refuses symlinked or reparsed target paths and refuses to overwrite an existing
+  output file unless `--force` is explicitly passed. Unrelated files in the
+  staging directory remain untouched.
+- Converts project worldbook entries into standalone SillyTavern World Info JSON
+  (keyed `entries` object) and preserves character-local regex or Tavern Helper
+  script/folder fields intact.
 
-```json
-{
-  "assembly": {
-    "targetCard": "declared staging target",
-    "componentId": "stable registry ID",
-    "expectedUntouchedHash": "sha256 of the pre-change non-target surface"
-  }
-}
-```
+When editing a standalone component file outside a `card.json` project, verify
+directly before delivery that:
 
-Do not put absolute private paths, secrets, or production coordinates in a public
-spec or handoff.
+- The file is valid UTF-8 JSON matching [importable-formats.md](importable-formats.md);
+- Every regex, folder, and child-script `id` is stable and unique across the batch;
+- Regex `findRegex` compiles cleanly as JavaScript regex, and helper script
+  `content` is non-empty JS without raw `</script>` closing tags;
+- No absolute private paths, secrets, or production coordinates appear in public
+  component JSON or handoff notes.
 
-## Outputs
+## Full-card handoff
 
-The builder writes one JSON artifact per item and `component-update-manifest.json`.
-Full-card mode additionally writes `assembly-handoff.json`. Output filenames are
-derived from `artifactName`; collisions and paths outside `--out` are blocking.
+When authorized to run in `full-card` mode, hand off to `$sillytavern-card-pipeline`
+with:
 
-Planning checks all output targets before writing, including the manifest and
-handoff. Existing files, directories, or links at those targets are conflicts even
-when their content happens to match. Use a fresh staging directory for another
-delivery; this builder has no overwrite option. Unrelated files in the staging
-directory are preserved.
-
-The writer creates every target exclusively before filling the files. A target
-created concurrently after planning cannot be overwritten. On a caught reservation
-or write failure, close handles and remove only outputs created by this batch.
-Return a failed result with any cleanup errors or remaining files. This is recovery
-from handled failures, not a crash-atomic filesystem transaction; after a forced
-process termination, inspect the staging directory and use a new directory for the
-retry. Do not treat a partial manifest or the mere existence of a file as delivery.
-
-The manifest records artifact kind, relative path, SHA-256, stable ID, and delivery
-mode. It never contains card bytes.
+- Target card project path and affected component stable ID(s);
+- Exact modified source files and declared untouched scope;
+- Post-rebuild verification that non-target greetings, worldbook entries,
+  other components, and unknown extension fields remained unchanged.
 
 ## Preservation rules
 
@@ -90,6 +59,5 @@ mode. It never contains card bytes.
 - Preserve item order, enabled state, helper buttons, helper data, and export flags.
 - Never generate a new stable ID over an existing component unless explicitly
   replacing that component.
-- Keep source, staging artifact, and packed card as distinct layers.
-- In full-card mode, compare the non-target card surface against
-  `expectedUntouchedHash` after the pipeline rebuild.
+- Keep source, staging artifact, and packed card as distinct layers; do not
+  treat a staging export as proof of live SillyTavern import or runtime behavior.

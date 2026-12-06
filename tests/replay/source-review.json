@@ -52,17 +52,17 @@
     },
     "sillytavern-component-update": {
       "historicalFingerprint": "c1cd48fdf4242ebcde35c7ed0a463e2e5210a355b40a78ff392b3dd871045fe1",
-      "reviewedFingerprint": "1624100b0d59ea4f29eae40f7207bff88ab2d1cc547e408e32d5986fc89498b2",
+      "reviewedFingerprint": "56f0d7a0e185fc711abbc8f633951f4a7083d860970e7d309927cb5cc3f896e4",
       "reviewedLocaleFingerprint": "70f9aba6c839a90c06f30d722cadfc9ea42362bcc478ce63f339a48bc4767813"
     },
     "sillytavern-database-rolecards": {
       "historicalFingerprint": "f410a86ba64a04fe397744891250748cd2a62a236a3b5b14736e631e642edd75",
-      "reviewedFingerprint": "4b410f6e995249589047aec2625909df3193fa300d4e37a34d23fef26e8723b6",
+      "reviewedFingerprint": "f97ffea9237fc67ba441b2821fcc678c4c75eafd91001a5e2a14a2b506101d5c",
       "reviewedLocaleFingerprint": "723746c30dd026376579b61aa06e08c337a5b5eec2913cb2425cfbac0b21661b"
     },
     "sillytavern-media-live2d-runtime": {
       "historicalFingerprint": "63fac127cfceeb65a572aa5bb90b12594c1b3e625d6f7acc973ab88b9c4039bd",
-      "reviewedFingerprint": "b94e627cb5a88d2e454d820a1271fe0ecdd60f2c068254f0582b038dd3af084e",
+      "reviewedFingerprint": "91804eaff8fc737e828bf20fabe6479fe9fb6d699a7c0608bbc36aa2333e2460",
       "reviewedLocaleFingerprint": "a9d550733650da346f31b295e54b22f7de9ef7572efe9acfdebe239d3084e269"
     },
     "sillytavern-runtime-debug": {

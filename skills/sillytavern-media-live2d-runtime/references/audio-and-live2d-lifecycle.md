@@ -1,11 +1,12 @@
 # Audio and Live2D lifecycle
 
-## Binding file
+## Event wiring and teardown pairing
 
-Each binding has a stable `id`, documented `event`, `action`, target `assetId` when
-needed, and a `cleanupBindingId` for resource-acquiring actions.
+Wire audio and Live2D actions directly inside the card's Tavern Helper scripts
+or embedded UI (without authoring a separate `media-bindings.json` paperwork
+file). Every resource-acquiring action must have a paired teardown handler.
 
-Supported actions are:
+Supported lifecycle actions:
 
 - `preload`;
 - `play-audio` and `pause-audio`;
@@ -18,10 +19,11 @@ Supported host events include `APP_READY`, `CHAT_CHANGED`, `MESSAGE_SENT`,
 `CHARACTER_MESSAGE_RENDERED`, `USER_MESSAGE_RENDERED`, `GENERATION_STARTED`, and
 `GENERATION_ENDED`. `PAGEHIDE` represents iframe/script teardown.
 
-`play-audio` must target an audio asset and clean up through `pause-audio` on
-`CHAT_CHANGED` or `PAGEHIDE`. `load-live2d` must target a model and clean up through
-`dispose-live2d` on one of those teardown events. Motions and expressions must target
-their corresponding asset kinds.
+- `play-audio` must target an audio asset and clean up through `pause-audio` on
+  `CHAT_CHANGED` or `PAGEHIDE`.
+- `load-live2d` must target a Live2D model asset and clean up through
+  `dispose-live2d` on one of those teardown events.
+- Motions and expressions must target their corresponding asset kinds.
 
 ## Capability ownership
 

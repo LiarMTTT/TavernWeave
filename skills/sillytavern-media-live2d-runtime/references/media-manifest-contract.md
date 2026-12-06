@@ -1,70 +1,48 @@
-# Media manifest contract
+# Media asset and runtime conventions
 
-## Manifest shape
+Track audio, image, video, multimodal, and Live2D asset metadata directly in
+the card's scripts, UI configuration, or concise design notes—without requiring
+a standalone non-SillyTavern `media-manifest.json` paperwork file.
 
-```json
-{
-  "schemaVersion": 1,
-  "cardId": "stable-card-id",
-  "assets": [
-    {
-      "id": "theme-bgm",
-      "kind": "audio",
-      "source": { "type": "local", "path": "audio/theme.ogg" },
-      "bytes": 123456,
-      "sha256": "64 hex characters",
-      "preload": "lazy",
-      "lifetime": "chat",
-      "fallbackAssetId": null
-    }
-  ]
-}
-```
+## Asset metadata and preload tiers
 
-Asset `kind` is `audio`, `image`, `video`, `multimodal`, `live2d-model`,
-`live2d-motion`, or `live2d-expression`. `preload` is `eager`, `lazy`, or
-`on-demand`; `lifetime` is `card`, `chat`, or `message`.
+For every media asset referenced by a card, record and verify:
 
-A local source uses a safe relative path under the maintained media root. A remote
-source uses HTTPS and may declare immutable SHA-256 and byte size. Static validation
-never downloads it. Unknown fields are preserved.
+- **Stable `id`** and **`kind`**: `audio`, `image`, `video`, `multimodal`,
+  `live2d-model`, `live2d-motion`, or `live2d-expression`. IDs must be unique;
+  any `fallbackAssetId` must point to another existing asset and never to itself.
+- **Provenance and source path**:
+  - Local assets use a safe relative path under the maintained media root;
+  - Remote assets use HTTPS (optionally noting expected byte size or immutable
+    SHA-256). Static review never downloads or executes remote media.
+- **Preload tier (`preload`)**: `eager`, `lazy`, or `on-demand`. Keep `eager`
+  preloads minimal; keep optional tracks, videos, and large art `lazy` or
+  `on-demand`, and never treat a remote asset of unknown byte size as an eager
+  blocking preload.
+- **Lifetime (`lifetime`)**: `card`, `chat`, or `message`—matching the teardown
+  boundary in [audio-and-live2d-lifecycle.md](audio-and-live2d-lifecycle.md).
 
-IDs are stable and unique. A fallback must name another declared asset and cannot
-point to itself. Hash and byte checks apply to local assets when `--root` is supplied.
+Preserve unknown metadata keys when editing existing card scripts or configs.
 
 ## Audio block
 
-```json
-{
-  "audio": {
-    "bgm": ["theme-bgm"],
-    "ambient": [],
-    "settings": {
-      "bgm": { "enabled": true, "mode": "repeat_all", "muted": false, "volume": 40 }
-    }
-  }
-}
-```
+When configuring Tavern Helper audio channels:
 
-Only `bgm` and `ambient` are supported Tavern Helper channels. Modes are
-`repeat_one`, `repeat_all`, `shuffle`, and `play_one_and_stop`; volume is 0–100.
-Runtime code should apply partial settings and avoid replacing playlists unless the
-user explicitly selected replacement.
+- Supported channels are `bgm` and `ambient`.
+- Modes are `repeat_one`, `repeat_all`, `shuffle`, and `play_one_and_stop`;
+  volume is `0`–`100`.
+- Apply partial settings updates (`enabled`, `mode`, `muted`, `volume`) and
+  avoid wiping or replacing the player's existing playlists unless the user
+  explicitly requested replacement.
 
 ## Live2D block
 
-```json
-{
-  "live2d": {
-    "provider": "named adapter or extension",
-    "runtimeGlobal": "ProviderGlobal",
-    "versionProbe": "ProviderGlobal.version",
-    "modelAssetIds": ["avatar-model"],
-    "fallbackAssetId": "avatar-static"
-  }
-}
-```
+When integrating Live2D:
 
-TavernWeave does not claim a universal host Live2D API. The provider, runtime global,
-version probe, adapter behavior, and fallback are mandatory. Exact calls belong in a
-provider-specific component and need installed-runtime evidence.
+- Declare the target `provider` (named adapter or host extension), expected
+  `runtimeGlobal`, `versionProbe`, required `modelAssetIds`, and a static
+  `fallbackAssetId`.
+- TavernWeave does not claim a universal built-in host Live2D API. Probing
+  provider readiness, isolating adapter calls inside a provider-specific
+  component, and falling back cleanly to a static portrait when the extension
+  is absent are mandatory and require installed-runtime evidence.

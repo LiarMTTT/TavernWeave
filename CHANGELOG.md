@@ -11,7 +11,7 @@
   - **Antigravity（AGY）**：`scripts/build-antigravity-plugin.mjs` 与 `scripts/build-plugin-packages.py` 均产出中英双语原生包（`TavernWeave-Antigravity-v3.0.0.zip` 与 `-en-` 版），同步刷新英文版 Library 快照哈希、`build-receipt.json` 及 `agy plugin validate --strict` 校验；`--host antigravity` 省略 `--scope-root`/`--target` 的自动探测严格限定在只读 `check`，所有预览与写入变更均要求显式核实的绝对路径。
   - **Claude Code / ZCode / Codex / PowerShell**：`TavernWeave-Claude-ZCode-v3.0.0.zip` 完整保留 `locales/` 与 `scripts/install-codex-skills.py`；PowerShell 安装/核验/前门脚本增加跳过 Windows Store 占位符的 Python 3.9+ 自动解析、OneDrive 云文件重解析点兼容与 CRLF 安全版本标记处理。
   - **CI 与发布门禁**：`.github/workflows/validate.yml` 增加最小权限 `permissions: contents: read`、4 套发行 ZIP 解包烟测（含双语 AGY 库校验与 Claude-ZCode 载荷检查）、Windows `PYTHONUTF8` 与新增测试集；`validate-release.ps1` 增加 AGY 校验、子进程退出码检查及 `source-review.json` 语料指纹与全案 `pass` 强校验。
-- **待决专项保留项（暂未改动）**：PR #13 对 `sillytavern-component-update`、`sillytavern-database-rolecards`、`sillytavern-media-live2d-runtime` 三个专项 Skill 退役独立脚本后遗留的 `references/` 引用与 `tests/fixtures/` 暂维持现状，待与原 PR 作者确认后续去留后再做专项处理。
+- **专项 Skill 减负收尾**：退役跨 7 个技能的 23 个非酒馆中间 JSON/YAML 合规校验脚本后，同步完成 `sillytavern-component-update`、`sillytavern-database-rolecards`、`sillytavern-media-live2d-runtime` 三个专项 Skill `references/` 参考文档的去旧参数对齐（单件热导统一收敛至 `tw_card.py export-item`，多表建模统一以 `scripts/schema.js` + `[InitVar]` + `state-cases.json` 为单源，媒体与 Live2D 直接按脚本/UI 生命周期契约管理），并清理 14 个不再被引用的孤立旧夹具。
 - **验收边界**：本版发布前校验覆盖本地离线单测、发行包四 ZIP 解包烟测、AGY CLI 校验与书面合同复核；真实 SillyTavern 实例（`MagVarUpdate@571f5d64` 实聊与热导入）、真实 Codex / Claude Code / DSH / Antigravity 新会话宿主加载、非 Windows 平台实机与人工最终验收（`driver-accepted`）均保持独立门禁，未由自动化校验替代。DSH 历史实机验收记录仍对应 2.1.0 包。
 
 ## TavernWeaveX无限月读 2.4.0 · Antigravity 原生适配 - 2026-11-04

@@ -15,33 +15,36 @@ Pinned evidence includes:
 Prefer updater functions or MVU event hooks. Do not directly mutate a stale snapshot
 and assume it persisted.
 
-## Binding format
+## Consumer and writer ownership
 
-Use:
+Document field reads and writes directly alongside the card's schema, helper
+scripts, and UI design (without creating a separate non-SillyTavern
+`bindings.json` paperwork file). Cover four surfaces:
 
-```json
-{
-  "schemaVersion": 1,
-  "modelId": "quest-ledger",
-  "bindings": [
-    {
-      "id": "quest-state-hud",
-      "surface": "status-bar",
-      "table": "quests",
-      "field": "state",
-      "access": "read",
-      "owner": "quest-status-renderer",
-      "refreshEvents": ["MESSAGE_UPDATED", "MESSAGE_SWIPED"]
-    }
-  ]
-}
-```
+- **`status-bar`** and **`control-center`**: UI surfaces reading latest-floor
+  `stat_data` (or triggering explicitly authorized actions through their
+  declared handler) and refreshing on host events such as `MESSAGE_UPDATED`,
+  `MESSAGE_SWIPED`, `MESSAGE_EDITED`, `MESSAGE_DELETED`, or MVU update events;
+- **`script`**: deterministic Tavern Helper scripts with a clear read/write
+  scope and teardown lifecycle;
+- **`prompt`**: `@D2` variable projection and strictly read-only worldbook EJS
+  consumers.
 
-Supported surfaces are `status-bar`, `control-center`, `script`, and `prompt`.
-Access is `read`, `write`, or `read-write`. Each binding needs a stable ID, declared
-table and field, owner, and at least one refresh event.
+Ownership rules across every surface:
 
-For `write` and `read-write`, `writePhase` is `runtime` by default; a field may have multiple entry points only when they share the same owner. Different owners in the same field/phase are rejected. `initialization` and `migration` require a non-empty `writeCondition` describing when they run and stop, such as a new-chat gate or an exact version transition before runtime resumes. A condition does not exempt two runtime writers from the ownership rule. Read-only bindings cannot declare write-phase metadata. These declarations must agree with the [shared variable lifecycle](../../tavern-card-builder/references/variable-systems.md); the checker does not prove real-host mutual exclusion.
+- Record each field's access role (`read`, `write`, or `read-write`), its single
+  owner, and the refresh events that keep consumers synchronized.
+- For `write` and `read-write` paths, the default write phase is `runtime`; a
+  field may have multiple entry points only when they share the same owner.
+  Different owners writing the same field in the same phase are a contract error.
+- `initialization` and `migration` writes require an explicit activation and
+  stop condition (such as a new-chat gate or an exact version transition before
+  runtime resumes). A condition never exempts two runtime writers from the
+  single-owner rule.
+- Read-only consumers (`status-bar`, worldbook EJS, prompt projection) must
+  never mutate stored state. These ownership notes must agree with the
+  [shared variable lifecycle](../../tavern-card-builder/references/variable-systems.md);
+  static review never proves real-host mutual exclusion.
 
 ## Acceptance matrix
 
