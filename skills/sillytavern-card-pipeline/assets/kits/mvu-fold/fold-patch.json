@@ -1,7 +1,7 @@
 {
   "id": "98c18f64-e10c-4ee4-ae15-5f53b78e790c",
   "scriptName": "折叠状态变更明细",
-  "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>\\s*(?:<Analysis(?:\\s[^<>]*)?>(?:(?!<\\/?UpdateVariable(?:\\s|>|\\/))[\\s\\S])*?<\\/Analysis\\s*>\\s*)?<JSON_?Patch(?:\\s[^<>]*)?>\\s*(\\[(?:(?!\\{\\{)[^<>&])*\\])\\s*<\\/JSON_?Patch\\s*>\\s*<\\/UpdateVariable\\s*>/gi",
+  "findRegex": "/<UpdateVariable(?:\\s[^<>]*)?>\\s*(?:<Analysis(?:\\s[^<>]*)?>(?:(?!<\\/?UpdateVariable(?:\\s|>|\\/))[\\s\\S])*?<\\/Analysis\\s*>\\s*)?<JSON_?Patch(?:\\s[^<>]*)?>\\s*(\\[(?:(?!\\{\\{|\\r?\\n[ \\t]*\\r?\\n)[^<>&])*\\])\\s*<\\/JSON_?Patch\\s*>\\s*<\\/UpdateVariable\\s*>/gi",
   "replaceString": "<details style=\"margin:.45em 0 0;padding:.25em .65em;border:1px solid rgba(128,128,128,.28);border-radius:6px;font-size:.84em;line-height:1.45;opacity:.88\"><summary style=\"cursor:pointer;user-select:none\">状态变更</summary><pre style=\"margin:.4em 0 .15em;padding:.45em .6em;border-radius:4px;background:rgba(128,128,128,.1);overflow-x:auto;font-size:.92em\"><code>$1</code></pre></details>",
   "trimStrings": [],
   "placement": [

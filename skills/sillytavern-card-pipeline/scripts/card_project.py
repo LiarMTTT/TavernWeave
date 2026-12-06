@@ -49,6 +49,34 @@ def draft_schema(initial, rows):
     def infer(value):
         return next(k for k, typ in types.items() if type(value) in typ)
 
+    def validate_spec_value(value, spec, context):
+        kind = field(spec, "type", str, context)
+        check(kind in types and type(value) in types[kind], context, issue("state.initial_type"))
+        if kind == "object":
+            props = spec.get("properties", {})
+            for k, prop_spec in props.items():
+                if k in value:
+                    validate_spec_value(value[k], prop_spec, f"{context}/{k}")
+                else:
+                    check(prop_spec.get("required", True) is False, f"{context}/{k}", issue("state.required_missing"))
+        elif kind == "record":
+            val_spec = spec.get("values")
+            if val_spec is not None:
+                for k, v in value.items():
+                    validate_spec_value(v, val_spec, f"{context}/{k}")
+        elif kind == "array":
+            item_spec = spec.get("items")
+            if item_spec is not None:
+                for i, elem_val in enumerate(value):
+                    validate_spec_value(elem_val, item_spec, f"{context}/{i}")
+        elif "enum" in spec:
+            check(value in spec["enum"], context, issue("state.enum"))
+        for method in ("min", "max"):
+            if method in spec:
+                measure = len(value) if kind in ("string", "array") else value
+                check(measure >= spec[method] if method == "min" else measure <= spec[method],
+                      context, issue("state.initial_type"))
+
     def spec_expression(spec, context):
         check(isinstance(spec, dict), context, issue("state.pointer_type"))
         kind = field(spec, "type", str, context)
@@ -77,7 +105,7 @@ def draft_schema(initial, rows):
                       "string": "z.string()", "null": "z.null()"}[kind]
         for method in ("min", "max"):
             if method in spec:
-                check(kind in ("integer", "number", "string", "array") and type(spec[method]) in (int, float),
+                check("enum" not in spec and kind in ("integer", "number", "string", "array") and type(spec[method]) in (int, float),
                       context, issue("state.bounds", method=method))
                 result += "." + method + "(" + json.dumps(spec[method], allow_nan=False) + ")"
         if spec.get("required") is False:
@@ -102,6 +130,9 @@ def draft_schema(initial, rows):
         if kind == "record":
             if "values" in row:
                 val_expr = spec_expression(row["values"], path + "/*")
+                if present:
+                    for k, v in value.items():
+                        validate_spec_value(v, row["values"], path + "/" + k.replace("~", "~0").replace("/", "~1"))
             else:
                 variants = list(dict.fromkeys(expression(v, path + "/" + k.replace("~", "~0").replace("/", "~1"))
                                               for k, v in value.items()))
@@ -114,7 +145,7 @@ def draft_schema(initial, rows):
                 parent, _, leaf = ptr.rpartition("/")
                 key = leaf.replace("~1", "/").replace("~0", "~")
                 if parent == path and key not in names:
-                    check(not spec["required"], ptr, issue("state.required_missing"))
+                    check(not present or not spec["required"], ptr, issue("state.required_missing"))
                     names.append(key)
             members = []
             for key in names:
@@ -125,12 +156,15 @@ def draft_schema(initial, rows):
                                expression(base, child, present and key in value))
             result = "z.object({" + ", ".join(members) + "})"
         elif kind == "array":
-            if "items" in row and not value:
+            if "items" in row:
                 elem = spec_expression(row["items"], path + "/[]")
+                if present:
+                    for i, item in enumerate(value):
+                        validate_spec_value(item, row["items"], path + "/" + str(i))
             else:
                 variants = list(dict.fromkeys(expression(item, path + "/" + str(i)) for i, item in enumerate(value)))
                 if not variants:
-                    elem = spec_expression(row["items"], path + "/[]") if "items" in row else "z.unknown()"
+                    elem = "z.unknown()"
                 elif len(variants) == 1:
                     elem = variants[0]
                 else:
@@ -147,7 +181,7 @@ def draft_schema(initial, rows):
                       "string": "z.string()", "null": "z.null()"}[kind]
         for method in ("min", "max"):
             if method in row:
-                check(kind in ("integer", "number", "string", "array") and type(row[method]) in (int, float),
+                check("enum" not in row and kind in ("integer", "number", "string", "array") and type(row[method]) in (int, float),
                       path, issue("state.bounds", method=method))
                 measure = len(value) if kind in ("string", "array") else value
                 check(not present or (measure >= row[method] if method == "min" else measure <= row[method]),
@@ -268,11 +302,17 @@ def add_greeting(root, *, greeting_id=None, kind="alternate", file=None, content
         project["targetSpec"] = "v3"
     greetings = field(project, "greetings", list, "card.json")
     seen = {row.get("id") for row in greetings if isinstance(row, dict)}
+    seen_files = {portable_name(row["file"]) for row in greetings if isinstance(row, dict) and isinstance(row.get("file"), str)}
+    if kind == "default":
+        check(not any(isinstance(row, dict) and row.get("kind") == "default" for row in greetings),
+              "greeting add", issue("greeting.default"))
     index = len(greetings)
     gid = greeting_id or f"greeting-{index:02d}"
     check(gid not in seen, gid, issue("greeting.identity"))
     rel = file or f"greetings/{index:02d}-{slug(gid)}.md"
+    check(portable_name(rel) not in seen_files, rel, issue("greeting.identity"))
     target = path_in(root, rel)
+    check(not target.exists() or target.is_file(), rel, issue("greeting.identity"))
     change = Changes(root)
     if not target.exists():
         text = (content if content is not None else "请描述这一分支的开场情境。").encode("utf-8")
@@ -308,6 +348,7 @@ def add_component(root, kind, source_file, *, component_id=None, name=None, orde
                 "contentFile": Path(rel).name,
                 "button": {"enabled": False, "buttons": []},
                 "data": {},
+                "export_with": {"data": False, "button": False},
             }
             change.add(wrapper_rel, encoded(wrapper))
         else:
@@ -327,8 +368,8 @@ def add_component(root, kind, source_file, *, component_id=None, name=None, orde
                 "trimStrings": [],
                 "placement": [2],
                 "disabled": not enabled,
-                "markdownOnly": True,
-                "promptOnly": False,
+                "markdownOnly": role != "hide",
+                "promptOnly": role == "hide",
                 "runOnEdit": True,
                 "substituteRegex": 0,
                 "minDepth": None,
@@ -365,25 +406,53 @@ def unlock_project(root, *, card_type="text"):
     residual_bytes = path_in(root, residual_rel).read_bytes()
     change = Changes(root)
     change.dirs.update(("worldbook", "greetings", "scripts", "regex", "ui"))
+    raw_tags = data.get("tags")
+    if isinstance(raw_tags, str):
+        tags = [part.strip() for part in raw_tags.split(",") if part.strip()]
+    elif isinstance(raw_tags, list):
+        tags = [str(item) for item in raw_tags]
+    else:
+        tags = []
     metadata = {"name": data.get("name") or "Card",
                 "creator": str(data.get("creator") or ""),
                 "character_version": str(data.get("character_version") or "1.0"),
                 "creator_notes": str(data.get("creator_notes") or ""),
-                "tags": list(data.get("tags") or [])}
+                "tags": tags}
     for key in TRADITIONAL:
         if data.get(key):
             metadata[key] = str(data[key])
+    for v3_key in ("nickname", "creator_notes_multilingual", "source", "creation_date", "modification_date", "assets"):
+        if v3_key in data and data[v3_key] is not None:
+            metadata[v3_key] = copy.deepcopy(data[v3_key])
     ext = dict(data.get("extensions") or {})
     raw_helper = ext.pop("tavern_helper", None)
     raw_regex = ext.pop("regex_scripts", None)
     ext.pop("world", None)
     if ext:
         metadata["extensions"] = ext
+    helper_vars = {}
+    if isinstance(raw_helper, dict) and isinstance(raw_helper.get("variables"), dict):
+        helper_vars = copy.deepcopy(raw_helper["variables"])
+    elif isinstance(raw_helper, list):
+        for pair in raw_helper:
+            if isinstance(pair, list) and len(pair) == 2 and pair[0] == "variables" and isinstance(pair[1], dict):
+                helper_vars = copy.deepcopy(pair[1])
+                break
+    # Collect pinned kit component IDs when unlocking directly to MVU so re-unpacked TW cards do not collide.
+    kit_component_ids = set()
+    if card_type == "mvu":
+        from card_kits import KIT_SOURCES, describe as describe_kit, tree as kit_tree
+        for kit_name in MVU_BASE:
+            for spec in describe_kit(kit_tree(KIT_SOURCES[kit_name]), kit_name).get("components", []):
+                if isinstance(spec, dict) and isinstance(spec.get("id"), str):
+                    kit_component_ids.add(spec["id"])
     components = []
     for idx, rx in enumerate(raw_regex or []):
         if not isinstance(rx, dict):
             continue
         cid = str(rx.get("id") or f"regex-{idx:03d}")
+        if cid in kit_component_ids:
+            continue
         rx_copy = copy.deepcopy(rx)
         rx_copy["id"] = cid
         enabled = not bool(rx_copy.get("disabled", False))
@@ -397,6 +466,8 @@ def unlock_project(root, *, card_type="text"):
         if not isinstance(sc, dict) or sc.get("type") not in ("script", "folder"):
             continue
         cid = str(sc.get("id") or f"script-{idx:03d}")
+        if cid in kit_component_ids:
+            continue
         sc_copy = copy.deepcopy(sc)
         sc_copy["id"] = cid
         enabled = bool(sc_copy.get("enabled", True))
@@ -426,14 +497,47 @@ def unlock_project(root, *, card_type="text"):
             change.add(first_row["file"], "请描述你此刻想做的事。".encode("utf-8"), existing=first_path.read_bytes())
     wb_rel = current.get("worldbook", "worldbook/manifest.json")
     wb_path = path_in(root, wb_rel)
+    from card_worldbook import SUITE as WB_SUITE
+    suite_titles = {meta[0] for meta in WB_SUITE.values()}
+    def normalize_unpacked_entries(entries_list):
+        cleaned = []
+        used_ids = set()
+        for idx, row in enumerate(entries_list):
+            if not isinstance(row, dict):
+                continue
+            entry = dict(row.get("entry") or {})
+            ident = entry.get("id")
+            if type(ident) is not int or ident < 0 or ident in used_ids:
+                ident = max(used_ids, default=-1) + 1
+            entry["id"] = ident
+            used_ids.add(ident)
+            entry["comment"] = str(entry.get("comment") or f"entry-{ident}")
+            entry["constant"] = bool(entry.get("constant", False))
+            entry["enabled"] = bool(entry.get("enabled", True))
+            if type(entry.get("insertion_order")) is not int:
+                entry["insertion_order"] = 100 + idx
+            entry["keys"] = [str(k) for k in (entry.get("keys") or []) if str(k)]
+            if isinstance(entry.get("extensions"), dict):
+                entry["extensions"] = {k: v for k, v in entry["extensions"].items() if v is not None}
+            row_copy = dict(row, entry=entry)
+            comment = entry["comment"]
+            if comment in suite_titles or "[initvar]" in comment.lower():
+                if card_type == "mvu":
+                    # Replaced cleanly by major_scaffolds; preserve original file on disk but drop duplicate manifest row.
+                    continue
+                entry["comment"] = f"[legacy] {comment}"
+            cleaned.append(row_copy)
+        return cleaned
+
     if wb_path.is_file():
         old_wb = wb_path.read_bytes()
         manifest = decode(old_wb, wb_rel)
-        if not manifest.get("entries"):
+        manifest["entries"] = normalize_unpacked_entries(manifest.get("entries") or [])
+        if not manifest["entries"] and card_type == "text":
             row = make_entry([], "开场背景", ["世界"], key="world.setting")
             change.add("worldbook/" + row["file"], "开场背景。".encode("utf-8"))
             manifest["entries"] = [row]
-            change.add(wb_rel, encoded(manifest), existing=old_wb)
+        change.add(wb_rel, encoded(manifest), existing=old_wb)
     else:
         row = make_entry([], "开场背景", ["世界"], key="world.setting")
         change.add("worldbook/" + row["file"], "开场背景。".encode("utf-8"))
@@ -452,7 +556,7 @@ def unlock_project(root, *, card_type="text"):
         "worldbook": wb_rel,
         "kits": [],
         "components": components,
-        "capabilities": {},
+        "capabilities": ({"tavernHelperVariables": helper_vars} if helper_vars else {}),
     }
     if card_type == "mvu":
         wb_existing = change.files.get(wb_rel) or wb_path.read_bytes()
@@ -463,19 +567,82 @@ def unlock_project(root, *, card_type="text"):
             change.files[wb_rel] = encoded(book_obj)
         else:
             change.add(wb_rel, encoded(book_obj), existing=wb_existing)
+    # Archive residual.json instead of irreversibly deleting it, and verify compilation before finishing.
+    archive_rel = residual_rel.replace(".json", ".archive.json") if residual_rel.endswith(".json") else residual_rel + ".archive"
+    if not path_in(root, archive_rel).exists():
+        change.add(archive_rel, residual_bytes)
     change.remove(residual_rel, residual_bytes)
     change.add("card.json", encoded(upgraded), existing=old_card)
     change.commit()
+    try:
+        assemble_project(root)
+    except Exception:
+        # Roll back card.json and restore residual.json if post-unlock compilation fails.
+        path_in(root, residual_rel).write_bytes(residual_bytes)
+        path_in(root, "card.json").write_bytes(old_card)
+        raise
     return upgraded
 
 
-def export_item(root, *, worldbook=False, regex_target=None, script_target=None, out=None):
+def _find_scripts_recursive(items, target):
+    found = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        if item.get("id") == target or item.get("name") == target:
+            found.append(item)
+        if item.get("type") == "folder":
+            found.extend(_find_scripts_recursive(item.get("scripts"), target))
+    return found
+
+
+def _to_standalone_worldbook(book):
+    """Convert embedded CCv2/V3 character_book array to SillyTavern standalone World Info keyed format."""
+    pos_map = {"before_char": 0, "after_char": 1, "before_an": 2, "after_an": 3, "at_depth": 4}
+    entries = {}
+    for idx, entry in enumerate(book.get("entries") or []):
+        ext = entry.get("extensions") or {}
+        raw_pos = ext.get("position")
+        if type(raw_pos) is not int:
+            raw_pos = pos_map.get(entry.get("position"), 1)
+        uid = entry.get("id", idx)
+        entries[str(uid)] = {
+            "uid": uid,
+            "key": list(entry.get("keys") or []),
+            "keysecondary": list(entry.get("secondary_keys") or []),
+            "comment": entry.get("comment") or "",
+            "content": entry.get("content") or "",
+            "constant": bool(entry.get("constant", False)),
+            "vectorized": bool(ext.get("vectorized", False)),
+            "selective": bool(entry.get("selective", True)),
+            "selectiveLogic": ext.get("selectiveLogic", 0),
+            "addMemo": True,
+            "order": entry.get("insertion_order", 100),
+            "position": raw_pos,
+            "disable": not bool(entry.get("enabled", True)),
+            "excludeRecursion": bool(ext.get("exclude_recursion", True)),
+            "preventRecursion": bool(ext.get("prevent_recursion", True)),
+            "delayUntilRecursion": bool(ext.get("delay_until_recursion", False)),
+            "probability": ext.get("probability", 100),
+            "useProbability": bool(ext.get("useProbability", True)),
+            "depth": ext.get("depth", 4),
+            "role": ext.get("role", 0),
+            "scanDepth": ext.get("scan_depth"),
+            "caseSensitive": ext.get("case_sensitive"),
+            "matchWholeWords": ext.get("match_whole_words"),
+            "useRegex": bool(entry.get("use_regex", False)),
+            "group": ext.get("group", ""),
+        }
+    return {"name": book.get("name") or "worldbook", "entries": entries}
+
+
+def export_item(root, *, worldbook=False, regex_target=None, script_target=None, out=None, force=False):
     root = Path(root).absolute()
     card = assemble_project(root)
     data = card["data"]
     ext = data.get("extensions") or {}
     if worldbook:
-        payload = data["character_book"]
+        payload = _to_standalone_worldbook(data["character_book"])
         default_name = f"{slug(payload.get('name') or 'worldbook')}.json"
     elif regex_target is not None:
         items = ext.get("regex_scripts") or []
@@ -485,15 +652,26 @@ def export_item(root, *, worldbook=False, regex_target=None, script_target=None,
         default_name = f"regex-{slug(payload.get('scriptName') or payload['id'])}.json"
     else:
         items = (ext.get("tavern_helper") or {}).get("scripts") or []
-        matches = [s for s in items if s.get("id") == script_target or s.get("name") == script_target]
+        matches = _find_scripts_recursive(items, str(script_target))
         check(len(matches) == 1, str(script_target), issue("export.item_missing", target=str(script_target)))
         payload = matches[0]
         default_name = f"script-{slug(payload.get('name') or payload['id'])}.json"
-    dest = Path(out).absolute() if out else (root / "dist" / "items" / default_name)
-    if dest.exists() and dest.is_dir():
-        dest = dest / default_name
+    if out is None:
+        dest = path_in(root, f"dist/items/{default_name}")
+    else:
+        dest = Path(out).absolute()
+        check(not reparse(dest), dest, issue("path.link"))
+        if dest.exists() and dest.is_dir():
+            dest = dest / default_name
+            check(not reparse(dest), dest, issue("path.link"))
+        for ancestor in dest.parents:
+            check(not reparse(ancestor), ancestor, issue("path.link"))
+            if ancestor == ancestor.parent:
+                break
+    check(force or not dest.exists(), dest, issue("path.exists"))
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(encoded(payload))
+    from card_publish import atomic_bytes
+    atomic_bytes(dest, encoded(payload))
     return {"item": str(dest)}
 
 
@@ -503,7 +681,7 @@ def schema_source(root, caps):
     source = body(path_in(root, file))
     factory = re.compile(r"(?m)^([ \t]*)export[ \t]+(?=function[ \t]+createSchema\s*\()")
     result, count = factory.subn(r"\1", source)
-    check(count == 1 and not re.search(r"(?m)^[ \t]*export\b", result), file, issue("schema.factory"))
+    check(count == 1 and not re.search(r"(?m)^[ \t]*(?:export|import)\b", result), file, issue("schema.factory"))
     file = field(spec, "stateCasesFile", str, "capabilities.mvu")
     test = obj(path_in(root, file))
     check(test.get("schemaVersion") == 1, file, issue("state.version"))
@@ -547,8 +725,9 @@ def compile_components(root, project):
     for spec, kit in component_catalog(root, project):
         file = field(spec, "file", str, "components")
         path = path_in(root, file)
-        check(file not in files, file, issue("component.file_duplicate"))
-        files.add(file)
+        norm_file = portable_name(file)
+        check(norm_file not in files, file, issue("component.file_duplicate"))
+        files.add(norm_file)
         if not path.is_file() and not spec["required"]:
             continue
         item = obj(path)
@@ -613,7 +792,7 @@ def compile_components(root, project):
         if directory.is_dir():
             for path in directory.rglob("*.json"):
                 rel = path.relative_to(root).as_posix()
-                if rel in files:
+                if portable_name(rel) in files:
                     continue
                 unknown = obj(path_in(root, rel))
                 if isinstance(unknown, dict):
@@ -671,8 +850,9 @@ def assemble_project(root):
     data["character_book"] = book
     ext["world"] = book["name"]
     scripts, regexes = compile_components(root, project)
-    if scripts:
-        ext["tavern_helper"] = {"scripts": scripts, "variables": {}}
+    helper_vars = project["capabilities"].get("tavernHelperVariables")
+    if scripts or helper_vars:
+        ext["tavern_helper"] = {"scripts": scripts, "variables": copy.deepcopy(helper_vars) if isinstance(helper_vars, dict) else {}}
     if regexes:
         ext["regex_scripts"] = regexes
     return {"spec": "chara_card_" + version, "spec_version": version[1:] + ".0", "data": data}

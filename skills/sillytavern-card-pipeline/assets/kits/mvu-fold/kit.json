@@ -4,6 +4,9 @@
   "dependencies": [
     "mvu-regex"
   ],
+  "conflicts": [
+    "mvu-hide"
+  ],
   "components": [
     {
       "id": "98c18f64-e10c-4ee4-ae15-5f53b78e790c",

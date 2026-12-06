@@ -1,5 +1,6 @@
 """Publish verified pairs and preserve the last completed archive across interruptions."""
 import contextlib
+import copy
 import os
 import re
 import tempfile
@@ -27,7 +28,18 @@ def snapshot(root):
         elif card.get("mode") == "new":
             from card_project import assemble_project
             result = assemble_project(root)
-            payloads = {"ccv3" if result.get("spec") == "chara_card_v3" else "chara": result}
+            if result.get("spec") == "chara_card_v3":
+                v2_compat = copy.deepcopy(result)
+                v2_compat["spec"] = "chara_card_v2"
+                v2_compat["spec_version"] = "2.0"
+                v2_data = v2_compat["data"]
+                v2_data.pop("group_only_greetings", None)
+                for wb_entry in (v2_data.get("character_book") or {}).get("entries") or []:
+                    if isinstance(wb_entry, dict):
+                        wb_entry.pop("use_regex", None)
+                payloads = {"chara": v2_compat, "ccv3": result}
+            else:
+                payloads = {"chara": result}
             mode_kind = ("new", card.get("cardType"))
         else:
             raise ValueError("card.json/mode: 期望 new 或 preserve")
@@ -258,8 +270,19 @@ def export(root):
         previous = read_json(pointer) if pointer.exists() else None
         aliases = pair_at(dist, stem)
         if not previous or os.path.normcase(previous["stem"]) != os.path.normcase(stem):
-            if any(f.exists() and read_bytes(f) != read_bytes(archived(dist, state)[k]) for k, f in aliases.items()):
-                raise ValueError(f"直达成品与已有文件重名：{stem}")
+            known_archive_hashes = set()
+            if archive.is_dir():
+                for entry_dir in archive.iterdir():
+                    if entry_dir.is_dir():
+                        for ext_name in ("json", "png"):
+                            archived_file = entry_dir / f"card.{ext_name}"
+                            if archived_file.is_file():
+                                known_archive_hashes.add((ext_name, sha(read_bytes(archived_file))))
+            for k, f in aliases.items():
+                if f.exists():
+                    existing_bytes = read_bytes(f)
+                    if existing_bytes != read_bytes(archived(dist, state)[k]) and (k, sha(existing_bytes)) not in known_archive_hashes:
+                        raise ValueError(f"直达成品与已有文件重名：{stem}")
         journal = member(dist, PENDING)
         atomic_bytes(journal, encode({"previous": previous, "next": state}))
         try:

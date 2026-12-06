@@ -39,7 +39,7 @@ def _has_state_projection(text):
     active = COMMENT_PATTERN.sub("", text).strip()
     if not active:
         return False
-    if "{{format_message_variable::stat_data}}" in active:
+    if re.search(r"\{\{(?:format|get)_message_variable::stat_data(?:\.[^}\s]+)?\}\}", active):
         return True
     return "<%" in active and any(token in active for token in ("stat_data", "getvar", "getVariables"))
 
@@ -143,7 +143,7 @@ def compile_book(root, project):
         check(role in (*SUITE, "ordinary", "plot"), title, issue("entry.role"))
         ext = entry.get("extensions", {})
         check(isinstance(ext, dict), title, issue("entry.extensions"))
-        merged_ext = {**defaults, **ext}
+        merged_ext = {**defaults, **{k: v for k, v in ext.items() if v is not None}}
         check(type(merged_ext.get("scan_depth")) is int and merged_ext["scan_depth"] >= 0, title, issue("entry.extensions"))
         entry["extensions"] = merged_ext
         entry.setdefault("position", "after_char")
@@ -153,7 +153,7 @@ def compile_book(root, project):
             entry.setdefault("use_regex", False)
             check(type(entry["use_regex"]) is bool, title, issue("field.type", key="use_regex", kind="bool"))
         keys = field(entry, "keys", list, title)
-        check(all(isinstance(k, str) and k for k in keys) and (constant or keys), title, issue("entry.keys_missing"))
+        check(all(isinstance(k, str) and k for k in keys) and (constant or not entry["enabled"] or keys), title, issue("entry.keys_missing"))
         markers = comment.lower()
         check(not ("[mvu_update]" in markers and "[mvu_plot]" in markers), title, issue("entry.prefix_conflict"))
         if role in SUITE:

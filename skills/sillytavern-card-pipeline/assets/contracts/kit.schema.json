@@ -27,6 +27,18 @@
       },
       "uniqueItems": true
     },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "mvu-runtime",
+          "mvu-regex",
+          "mvu-fold",
+          "mvu-hide"
+        ]
+      },
+      "uniqueItems": true
+    },
     "components": {
       "type": "array",
       "items": {

@@ -72,6 +72,7 @@ def parser():
     target_group.add_argument("--regex")
     target_group.add_argument("--script")
     item_exp.add_argument("--out", type=Path)
+    item_exp.add_argument("--force", action="store_true")
     commands.add_parser("export").add_argument("project", type=Path)
     check = commands.add_parser("check")
     check.add_argument("project", type=Path)
@@ -96,7 +97,8 @@ def execute(args):
         if args.command == "init":
             outline = None
             if args.from_outline:
-                outline = json.loads(args.from_outline.read_text(encoding="utf-8-sig"))
+                from card_files import decode
+                outline = decode(args.from_outline.read_bytes(), args.from_outline)
             kind = args.type or (outline or {}).get("cardType", "text")
             kits = [kit for values in args.kits for kit in values]
             card_project.init_project(root, kind, name=args.name, outline=outline, kits=kits)
@@ -120,20 +122,26 @@ def execute(args):
                                        enabled=not args.disabled)
         elif args.command == "export-item":
             return card_project.export_item(root, worldbook=args.worldbook,
-                                            regex_target=args.regex, script_target=args.script, out=args.out)
+                                            regex_target=args.regex, script_target=args.script,
+                                            out=args.out, force=args.force)
     return {"project": str(root)}
 
 
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
     language = None
-    # Accept the language option before or after each subcommand, including the old outline alias.
-    if "--language" in arguments:
-        offset = arguments.index("--language")
-        if offset + 1 >= len(arguments):
-            parser().error("--language requires en or zh-CN")
-        language = arguments[offset + 1]
-        del arguments[offset:offset+2]
+    # Accept --language <code|=> before or after each subcommand, including the old outline alias.
+    for idx, token in enumerate(list(arguments)):
+        if token == "--language":
+            if idx + 1 >= len(arguments):
+                parser().error("--language requires en or zh-CN")
+            language = arguments[idx + 1]
+            del arguments[idx:idx + 2]
+            break
+        if token.startswith("--language="):
+            language = token.split("=", 1)[1]
+            del arguments[idx]
+            break
     args = None
     try:
         card_messages.select(language)

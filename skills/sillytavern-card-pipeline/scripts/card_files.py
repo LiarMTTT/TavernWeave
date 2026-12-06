@@ -77,8 +77,9 @@ ILLEGAL = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
 def part_ok(part):
+    stem = part.split(".", 1)[0].rstrip(" ") if isinstance(part, str) else ""
     return (isinstance(part, str) and part not in ("", ".", "..") and not ILLEGAL.search(part)
-            and not DEVICES.match(part.rstrip(" .")) and not part.endswith((" ", ".")))
+            and not DEVICES.match(stem) and not DEVICES.match(part.rstrip(" .")) and not part.endswith((" ", ".")))
 
 
 def slug(value):
@@ -164,7 +165,7 @@ class Changes:
         try:
             fd = os.open(lock, os.O_EXCL | os.O_CREAT | os.O_WRONLY, 0o600)
         except FileExistsError as exc:
-            raise ProjectError(f"{root} · {issue('edit.busy')}") from exc
+            raise ProjectError(f"{lock} · {issue('edit.busy')}") from exc
         os.close(fd)
         changed = []
         created_dirs = []

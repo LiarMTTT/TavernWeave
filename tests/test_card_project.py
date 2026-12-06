@@ -296,6 +296,94 @@ class Projects(unittest.TestCase):
         with self.assertRaisesRegex(ProjectError, "HTML"):
             self.compiled()
 
+    def test_stage3_regressions_kits_unlock_schema_v3_export_and_rename(self):
+        # 1. mvu-fold and mvu-hide are mutually exclusive
+        project.init_project(self.root, "mvu", name="Alpha", kits=["mvu-fold"])
+        with self.assertRaisesRegex(ProjectError, "mvu-fold"):
+            project.add_kits(self.root, ["mvu-hide"])
+
+        # 2. stat_data.<field> projection accepted & top-level import in schema.js rejected
+        book = self.book()
+        proj_md = self.root / "worldbook" / book["entries"][1]["file"]
+        proj_md.write_text("HP: {{format_message_variable::stat_data.hp}}\n", encoding="utf-8")
+        self.compiled()
+        schema_path = self.root / "scripts/schema.js"
+        orig_schema = schema_path.read_text(encoding="utf-8")
+        schema_path.write_text('import x from "y";\n' + orig_schema, encoding="utf-8")
+        with self.assertRaises(ProjectError):
+            self.compiled()
+        schema_path.write_text(orig_schema, encoding="utf-8")
+
+        # 3. V3 PNG exports BOTH chara and ccv3 payloads; rename A -> B -> A succeeds
+        card = self.read("card.json")
+        card["targetSpec"] = "v3"
+        (self.root / "card.json").write_bytes(encoded(card))
+        first_v3 = publish.export(self.root)
+        payloads, _ = codec.open_png((first_v3 / "card.png").read_bytes())
+        self.assertEqual(set(payloads.keys()), {"chara", "ccv3"})
+        self.assertEqual(payloads["chara"]["spec"], "chara_card_v2")
+        self.assertEqual(payloads["ccv3"]["spec"], "chara_card_v3")
+        card["metadata"]["name"] = "Beta"
+        (self.root / "card.json").write_bytes(encoded(card))
+        publish.export(self.root)
+        card["metadata"]["name"] = "Alpha"
+        card["metadata"]["creator_notes"] = "renamed back"
+        (self.root / "card.json").write_bytes(encoded(card))
+        self.assertTrue((publish.export(self.root) / "card.png").is_file())
+
+        # 4. export-item refuses overwrite without force=True & exports native standalone World Info format
+        wb_out = project.export_item(self.root, worldbook=True)
+        wb_payload = json.loads(Path(wb_out["item"]).read_bytes())
+        self.assertIsInstance(wb_payload["entries"], dict)
+        with self.assertRaises(ProjectError):
+            project.export_item(self.root, worldbook=True)
+        project.export_item(self.root, worldbook=True, force=True)
+
+        # 5. draft_schema fixes: enum+min rejected, non-empty array items validated, record initial validated, optional object children OK
+        with self.assertRaises(ProjectError):
+            project.draft_schema({"mood": "happy"}, [{"path": "/mood", "type": "string", "required": True, "enum": ["happy"], "min": 1}])
+        with self.assertRaises(ProjectError):
+            project.draft_schema({"tags": ["bad"]}, [{"path": "/tags", "type": "array", "required": True, "items": {"type": "string", "enum": ["fire"]}}])
+        with self.assertRaises(ProjectError):
+            project.draft_schema({"chars": {"a": {"hp": "oops"}}}, [
+                {"path": "/chars", "type": "record", "required": True, "values": {"type": "object", "properties": {"hp": {"type": "integer"}}}},
+            ])
+        opt_js = project.draft_schema({}, [
+            {"path": "/party", "type": "object", "required": False},
+            {"path": "/party/leader", "type": "string", "required": True},
+        ]).decode("utf-8")
+        self.assertIn('["party"]: z.object({["leader"]: z.string()}).optional()', opt_js)
+
+        # 6. unlock handles real ST scan_depth: null, disabled empty-keys entry, V1 string tags, tavern_helper.variables, and re-unpacked MVU card
+        reunpacked = Path(self.scratch.name) / "reunpacked"
+        codec.unpack(first_v3 / "card.png", reunpacked)
+        # Inject real-ST quirks into residual & worldbook before unlock
+        project.unlock_project(reunpacked, card_type="mvu")
+        self.assertTrue((reunpacked / "residual.archive.json").is_file())
+        self.assertTrue((publish.export(reunpacked) / "card.png").is_file())
+
+        st_png = Path(self.scratch.name) / "real-st.png"
+        raw_cover = (PIPELINE / "assets/starter/cover.png").read_bytes()
+        st_png.write_bytes(codec.pack_png(raw_cover, {"chara": {
+            "spec": "chara_card_v2", "spec_version": "2.0",
+            "data": {
+                "name": "RealST", "first_mes": "Hello", "tags": "tag1, tag2",
+                "extensions": {"tavern_helper": {"scripts": [], "variables": {"seed": 7}}},
+                "character_book": {"name": "RealBook", "entries": [
+                    {"id": 0, "comment": "Sep", "content": "---", "keys": [], "constant": False, "enabled": False,
+                     "insertion_order": 10, "extensions": {"scan_depth": None}},
+                ]},
+            },
+        }}))
+        real_unpacked = Path(self.scratch.name) / "real-unpacked"
+        codec.unpack(st_png, real_unpacked)
+        unlocked = project.unlock_project(real_unpacked, card_type="text")
+        self.assertEqual(unlocked["metadata"]["tags"], ["tag1", "tag2"])
+        self.assertEqual(unlocked["capabilities"]["tavernHelperVariables"], {"seed": 7})
+        compiled_real = project.assemble_project(real_unpacked)["data"]
+        self.assertEqual(compiled_real["extensions"]["tavern_helper"]["variables"], {"seed": 7})
+        self.assertEqual(compiled_real["character_book"]["entries"][0]["extensions"]["scan_depth"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

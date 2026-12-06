@@ -126,6 +126,18 @@
       {
         "before": "| `mag_variable_updated` | 运行时源码（bundle.js v对象） | 单个变量变化时 | high |",
         "after": "| `mag_variable_updated` | bundle.js v 对象摘要（未在导出声明面） | 单个变量变化时 | medium·单源 |"
+      },
+      {
+        "before": "**核心结论**：MVU支持6种op，但LLM输出层只应使用4种。",
+        "after": "**核心结论**：MVU 运行时支持 6 种 op（`replace / add / remove / move / delta / insert`）；LLM 输出层实际采用哪一组取决于卡片所绑定的适配器与世界书规则——历史 `卡A2.5.0` 采用 `add / replace / remove / move`，而 TavernWeave 当前固化套件（`MagVarUpdate@571f5d64` + `tavern_resource@a796a5da` + `mvu-worldbook/03-update-format.md`）采用 `replace / delta / insert / remove` 并禁用 `move`（避免锁定适配器上的数组覆盖）。"
+      },
+      {
+        "before": "10. **LLM输出不使用 delta/insert**：这两个 op 仅限脚本代码调用；LLM输出的 JSONPatch 只用 `add / replace / remove / move` 四种。",
+        "after": "10. **LLM 输出的 op 集合以卡片绑定的实际适配器与世界书规则为准**：历史快照中的 `卡A2.5.0` 约定只用 `add / replace / remove / move`；TavernWeave 当前固化 MVU 套件（`03-update-format.md`）则约定 `replace / delta / insert / remove` 并禁用 `move`。接手旧卡时保持原卡方言，新卡以当前 `tavern-card-builder` / `mvu-worldbook` 规范及真机目标版本为准。"
+      },
+      {
+        "before": "**状态**：已有倾向性结论，但未真机验证  \n**描述**：MVU bundle.js 使用 `delta` op（数值增量）但 RFC6902 标准中无此 op。本地 mvu_update_full.txt 规则（卡A2.5.0）明确只允许 `add、replace、remove、move`，**未包含 delta**。  \n**倾向结论**：LLM输出格式仅用4种op（add/replace/remove/move），`delta` 是内部API或早期版本遗留，不暴露给LLM。",
+        "after": "**状态**：TW 新卡规则已收敛，具体外部/旧卡目标版本仍以实测为准  \n**描述**：MVU `bundle.js` 运行时支持 `delta`/`insert`。历史本地 `mvu_update_full.txt`（卡A2.5.0）在规则层只开放 `add / replace / remove / move`；TavernWeave 当前固化套件（`MagVarUpdate@571f5d64` + `03-update-format.md`）在规则层开放 `replace / delta / insert / remove` 并禁用 `move`。  \n**处理原则**：新建 TW MVU 卡以当前 `tavern-card-builder/references/variable-systems.md` 与 `03-update-format.md` 为准；维护旧卡时沿用该卡已有方言并按目标版本核实。"
       }
     ],
     "B2_STScript与QuickReplies.md": [

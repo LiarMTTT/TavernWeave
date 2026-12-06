@@ -155,8 +155,8 @@
       "source": "STDB/B1_变量更新规则.md",
       "license": "TavernWeave-PolyForm-NC-1.0.0",
       "sourceHash": "08dc230c36ce9f35b59f4b7c511af9459d7b6c287433eac656811a0aaffadb8e",
-      "targetHash": "b25f0dcec0be1d56391274b01386007d0fa0a6e1965e0278596633e76080305c",
-      "bytes": 46021,
+      "targetHash": "a4f03f31aea47afa93d08353d3b8d9b92975fe480e94a2bfb8aba7c1c55aba88",
+      "bytes": 46921,
       "redactions": 10,
       "pathRedactions": 10,
       "credentialRedactions": 0
@@ -1860,7 +1860,7 @@
     },
     {
       "path": "assets/picker/manifest-data.js",
-      "hash": "abdda4d855dd7e68480bff3bd36088cd73996e0ca58e654c92a2b3c52dfb2728",
+      "hash": "cba18b2f05e96285c2d1e51bd410b66d350409f5c359fffe080a91008c900717",
       "bytes": 54815
     },
     {

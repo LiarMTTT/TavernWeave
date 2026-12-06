@@ -37,6 +37,9 @@ def describe(files, name):
     deps = meta.get("dependencies", [])
     check(isinstance(deps, list) and all(isinstance(dep, str) for dep in deps), source,
           issue("kit.dependencies"))
+    conflicts = meta.get("conflicts", [])
+    check(isinstance(conflicts, list) and all(isinstance(c, str) for c in conflicts), source,
+          issue("kit.dependencies"))
     return meta
 
 
@@ -84,6 +87,14 @@ def plan_kits(change, project, requested, *, update=False, force=False):
         check(name in KIT_SOURCES, name, issue("kit.provider"))
         files = tree(KIT_SOURCES[name])
         meta = describe(files, name)
+        declared_conflicts = set(meta.get("conflicts", []))
+        for existing_name, existing_row in locked.items():
+            if existing_name == name:
+                continue
+            existing_files = snapshot(change.root, existing_row, allow_missing=True)
+            existing_conflicts = set(describe(existing_files, existing_name).get("conflicts", [])) if "kit.json" in existing_files else set()
+            if existing_name in declared_conflicts or name in existing_conflicts:
+                raise ProjectError(f"{name} · {issue('kit.incompatible', other=existing_name)}")
         prefix = "kits/" + name + "/"
         old = snapshot(change.root, previous, allow_missing=True) if previous else {}
         old_hashes = previous["files"] if previous else {}
@@ -146,6 +157,7 @@ def component_catalog(root, project):
     ids = set()
     versions = {}
     dependencies = []
+    conflicts = []
     for record in field(project, "kits", list, "card.json"):
         name = field(record, "id", str, "card.json.kits")
         check(name not in versions, name, issue("kit.duplicate_id"))
@@ -154,11 +166,15 @@ def component_catalog(root, project):
         check(meta["version"] == record.get("version"), name, issue("kit.version_drift"))
         versions[name] = meta["version"]
         dependencies.extend(meta.get("dependencies", []))
+        for other in meta.get("conflicts", []):
+            conflicts.append((name, other))
         for spec in meta["components"]:
             file = field(spec, "file", str, f"kits/{name}/kit.json")
             check(file in files, file, issue("kit.file_unlisted"))
             raw_items.append((dict(spec, file="kits/" + name + "/" + file), name))
     check(set(dependencies) <= set(versions), "card.json.kits", issue("kit.dependency_missing"))
+    for name, other in conflicts:
+        check(other not in versions, name, issue("kit.incompatible", other=other))
     for row in field(project, "components", list, "card.json"):
         raw_items.append((dict(row), None))
     overrides = project.get("componentOverrides", {})

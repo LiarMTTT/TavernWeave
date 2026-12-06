@@ -131,13 +131,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     path = Path(__file__).resolve()
     try:
-        receipt = path.parents[3] / ".tavernweave-language.json"
-        language = args.language or (json.loads(receipt.read_bytes())["language"] if receipt.is_file() else "zh-CN")
+        receipt = next((p / ".tavernweave-language.json" for p in path.parents[:6]
+                        if (p / ".tavernweave-language.json").is_file()), None)
+        language = args.language or (json.loads(receipt.read_bytes())["language"] if receipt else "zh-CN")
         words = json.loads(path.with_name("outline-labels.json").read_bytes())[language]
         plan, labels = build(args, words)
     except (ValueError, KeyError, OSError) as exc:
         parser.error(str(exc))
-    sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if args.format == "json":
         print(json.dumps(plan, ensure_ascii=False, indent=2))
     else:

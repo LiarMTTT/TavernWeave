@@ -16,6 +16,7 @@
   let ownerCard;
   let closed = false;
   let registered = false;
+  let mvuEventsBound = false;
   let stateSchema;
   let toast;
 
@@ -27,8 +28,9 @@
 
   function context() {
     const ctx = host.SillyTavern.getContext();
-    const card = ctx.characters?.[ctx.characterId]?.avatar;
-    return { card, chat: ctx.chatId };
+    const isGroup = Boolean(ctx.groupId && ctx.characterId === undefined);
+    const card = ctx.characters?.[ctx.characterId]?.avatar ?? (isGroup ? `group:${ctx.groupId}` : undefined);
+    return { card, chat: ctx.chatId, isGroup };
   }
 
   function belongs(session) {
@@ -63,6 +65,32 @@
 
   // Both pinned entry modules use absolute dependency imports. Fetch before executing
   // and rewrite hardcoded primary-mirror imports when falling back to a secondary mirror.
+  async function fetchMirrorBlob(path, mirror, budget, session) {
+    const attempt = new AbortController();
+    const abort = () => attempt.abort();
+    const signal = session.controller.signal;
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      const download = async () => {
+        const response = await fetch('https://' + mirror + path, {
+          signal: attempt.signal, credentials: 'omit', redirect: 'error', mode: 'cors',
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const buffer = await response.arrayBuffer();
+        if (mirror !== 'testingcf.jsdelivr.net' && typeof TextDecoder === 'function' && typeof TextEncoder === 'function') {
+          const rewritten = new TextDecoder('utf-8').decode(buffer)
+            .replaceAll('https://testingcf.jsdelivr.net/', 'https://' + mirror + '/');
+          return new Blob([new TextEncoder().encode(rewritten)], { type: 'text/javascript' });
+        }
+        return new Blob([buffer], { type: 'text/javascript' });
+      };
+      return await bounded(download(), signal, mirror + ' 下载超时', budget);
+    } finally {
+      signal.removeEventListener('abort', abort);
+      attempt.abort();
+    }
+  }
+
   async function sourceBlob(path, session) {
     let cause;
     for (const [index, mirror] of mirrors.entries()) {
@@ -70,31 +98,11 @@
       const timeLeft = remaining(session);
       if (timeLeft <= 0) break;
       const budget = timeLeft / (mirrors.length - index);
-      const attempt = new AbortController();
-      const abort = () => attempt.abort();
-      const signal = session.controller.signal;
-      signal.addEventListener('abort', abort, { once: true });
       try {
-        const download = async () => {
-          const response = await fetch('https://' + mirror + path, {
-            signal: attempt.signal, credentials: 'omit', redirect: 'error', mode: 'cors',
-          });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const buffer = await response.arrayBuffer();
-          if (mirror !== 'testingcf.jsdelivr.net' && typeof TextDecoder === 'function' && typeof TextEncoder === 'function') {
-            const rewritten = new TextDecoder('utf-8').decode(buffer)
-              .replaceAll('https://testingcf.jsdelivr.net/', 'https://' + mirror + '/');
-            return new Blob([new TextEncoder().encode(rewritten)], { type: 'text/javascript' });
-          }
-          return new Blob([buffer], { type: 'text/javascript' });
-        };
-        return await bounded(download(), signal, mirror + ' 下载超时', budget);
+        return await fetchMirrorBlob(path, mirror, budget, session);
       } catch (error) {
         if (!belongs(session)) throw cancelled();
         cause = error;
-      } finally {
-        signal.removeEventListener('abort', abort);
-        attempt.abort();
       }
     }
     throw new Error('两个镜像均无法下载模块。' + String(cause?.message ?? ''));
@@ -140,16 +148,43 @@
   }
 
   async function provide(session, flight) {
-    const blob = await sourceBlob(runtimePath, session);
-    if (!belongs(session)) throw cancelled();
-    if (host.Mvu !== undefined) {
-      if (!compatible(host.Mvu)) throw new Error('宿主已有不兼容的 Mvu，无法复用。');
-      return;
+    let cause;
+    for (const [index, mirror] of mirrors.entries()) {
+      if (!belongs(session)) throw cancelled();
+      if (host.Mvu !== undefined) {
+        if (!compatible(host.Mvu)) throw new Error('宿主已有不兼容的 Mvu，无法复用。');
+        return;
+      }
+      const timeLeft = remaining(session);
+      if (timeLeft <= 0) break;
+      const budget = timeLeft / (mirrors.length - index);
+      let blob;
+      try {
+        blob = await fetchMirrorBlob(runtimePath, mirror, budget, session);
+      } catch (error) {
+        if (!belongs(session)) throw cancelled();
+        cause = error;
+        continue;
+      }
+      if (!belongs(session)) throw cancelled();
+      if (host.Mvu !== undefined) {
+        if (!compatible(host.Mvu)) throw new Error('宿主已有不兼容的 Mvu，无法复用。');
+        return;
+      }
+      flight.started = true;
+      try {
+        await evaluateBlob(blob);
+        await waitGlobalInitialized('Mvu');
+        if (!compatible(host.Mvu)) throw new Error('MVU 已启动但接口不匹配。');
+        return;
+      } catch (error) {
+        if (host.Mvu !== undefined) throw error;
+        // Evaluation failed before host.Mvu initialized (e.g., transitive sub-import failure); allow mirror fallback.
+        flight.started = false;
+        cause = error;
+      }
     }
-    flight.started = true;
-    await evaluateBlob(blob);
-    await waitGlobalInitialized('Mvu');
-    if (!compatible(host.Mvu)) throw new Error('MVU 已启动但接口不匹配。');
+    throw new Error('两个镜像均无法下载模块。' + String(cause?.message ?? ''));
   }
 
   async function obtain(session) {
@@ -164,7 +199,8 @@
         flight.promise = provide(session, flight).then(
           () => { if (shared.flight === flight) shared.flight = null; },
           error => {
-            if (!flight.started && shared.flight === flight) shared.flight = null;
+            // Always clear settled rejected flights so Retry can start a fresh attempt.
+            if (shared.flight === flight) shared.flight = null;
             if (flight.started) throw new Error('模块执行结果未确认，请重新载入此卡再试。' + String(error.message));
             throw error;
           },
@@ -178,6 +214,14 @@
     await bounded(waitGlobalInitialized('Mvu'), session.controller.signal, '等待当前窗口绑定 Mvu 超时。', remaining(session));
     if (!belongs(session)) throw cancelled();
     if (!compatible(window.Mvu)) throw new Error('当前窗口未取得兼容的 Mvu。');
+    if (!mvuEventsBound) {
+      mvuEventsBound = true;
+      const recheck = () => { if (active?.ready && belongs(active) && toast) inspectInitial(active); };
+      if (typeof window.Mvu.events?.VARIABLE_INITIALIZED === 'string') {
+        events.push(eventOn(window.Mvu.events.VARIABLE_INITIALIZED, recheck));
+      }
+      events.push(eventOn(window.Mvu.events.VARIABLE_UPDATE_ENDED, recheck));
+    }
   }
 
   function clearToast() {
@@ -239,13 +283,13 @@
 
   function enter() {
     if (closed) return;
-    const { card, chat } = context();
-    if (!ownerCard && card) ownerCard = card;
+    const { card, chat, isGroup } = context();
+    if (!ownerCard && card && !isGroup) ownerCard = card;
     if (active && active.card === card && active.chat === chat) return;
     active?.controller.abort();
     clearToast();
     active = undefined;
-    if (!card || card !== ownerCard || !chat) return;
+    if (!card || (!isGroup && ownerCard && card !== ownerCard) || !chat) return;
     active = { card, chat, controller: new AbortController(), ready: false, busy: false };
     run(active);
   }

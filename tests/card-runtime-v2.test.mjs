@@ -77,6 +77,8 @@ test('mvu-regex, mvu-fold, and mvu-hide handle depth-0 Continue/group-chat promp
     ['display', 0, patch + '旁白' + '<UpdateVariable>[', safe + '旁白' + pending],
     ['display', 1, '<UpdateVariable><JSONPatch>[{"value":"{{macro}}"}]</JSONPatch></UpdateVariable>', other],
     ['display', 1, '<UpdateVariable><JSONPatch>[{"value":"<b>text</b>"}]</JSONPatch></UpdateVariable>', other],
+    // Blank line inside JSONPatch must fall back to fold-other to prevent Markdown <details> breakout.
+    ['display', 1, '<UpdateVariable><JSONPatch>[{"op":"replace","path":"/a","value":"x"}\n\n]</JSONPatch></UpdateVariable>', other],
     ['prompt', 1, '提到 UpdateVariable 这个名字', '提到 UpdateVariable 这个名字'],
   ];
   const foldResult = runCases(foldRules, {
@@ -125,10 +127,10 @@ function signalBus() {
 function mockFrame(options = {}) {
   const bus = signalBus();
   const frame = new EventTarget();
-  const ctx = { chatId: 'a', characters: [{ avatar: 'one.png' }], characterId: 0 };
+  const ctx = options.ctx ?? { chatId: 'a', characters: [{ avatar: 'one.png' }], characterId: 0 };
   const external = options.legacyMvu
     ? { getMvuData() {}, parseMessage() {}, events: { VARIABLE_UPDATE_ENDED: 'end' } }
-    : { getMvuData() {}, parseMessage() {}, events: { VARIABLE_UPDATE_ENDED: 'end', COMMAND_PARSED: 'cmd' } };
+    : { getMvuData() {}, parseMessage() {}, events: { VARIABLE_INITIALIZED: 'init', VARIABLE_UPDATE_ENDED: 'end', COMMAND_PARSED: 'cmd' } };
   const parent = { SillyTavern: { getContext: () => ctx } };
   if (options.external) parent.Mvu = external;
   const registered = [];
@@ -144,6 +146,7 @@ function mockFrame(options = {}) {
   globalThis[key] = {
     async loaded() {
       imports.push('runtime');
+      if (options.failEvaluate?.(imports.length)) throw new Error('sub-import 503');
       if (options.executionGate) await options.executionGate;
       parent.Mvu = external;
     },
@@ -161,14 +164,21 @@ function mockFrame(options = {}) {
   const z = { unknown: () => ({ pipe: schema => ({ safeParse: value => schema.safeParse(value) }) }) };
   const sandbox = {
     window: frame, fetch, z, console, DOMException, AbortController, TextDecoder, TextEncoder,
-    getScriptId: () => 'script-1', getVariables: () => options.hasState ? { stat_data: {} } : {},
+    getScriptId: () => 'script-1',
+    getVariables: () => (options.getState ? options.getState() : (options.hasState ? { stat_data: {} } : {})),
     eventOn: bus.on, tavern_events: { CHAT_CHANGED: 'chat', CHARACTER_MESSAGE_RENDERED: 'render' },
-    toastr: { clear() {}, warning(message, title, settings) { const t = { message, title, ...settings }; notices.push(t); return t; } },
+    toastr: {
+      clear(item) { if (options.cleared) options.cleared.push(item); },
+      warning(message, title, settings) { const t = { message, title, ...settings }; notices.push(t); return t; },
+    },
     waitGlobalInitialized: async () => { if (!parent.Mvu) throw Error('not ready'); frame.Mvu = parent.Mvu; },
     setTimeout: options.setTimeout ?? setTimeout, clearTimeout: options.clearTimeout ?? clearTimeout,
     performance: options.performance ?? performance,
     Blob: class { constructor(parts) { this.content = Buffer.concat(parts.map(p => Buffer.from(p))); blobs.push(this.content.toString('utf8')); } },
-    URL: { createObjectURL: b => 'data:text/javascript;base64,' + b.content.toString('base64'), revokeObjectURL() {} },
+    URL: {
+      createObjectURL: b => 'data:text/javascript;base64,' + b.content.toString('base64') + '#' + randomUUID(),
+      revokeObjectURL() {},
+    },
   };
   const schema = 'const createSchema = (() => {\nconst host = "isolated";\nfunction createSchema() {return {safeParse: v => ({success:v.lower <= v.upper})}}\nreturn createSchema;\n})();';
   const start = () => runInNewContext(runtime.replace('/* TW:SCHEMA */', schema), sandbox, {
@@ -401,4 +411,39 @@ test('clicking retry after execution timed out awaits the original module exactl
     assert.equal(f.requests.filter(url => url.includes('bundle.js')).length, 1);
     assert.equal(f.imports.length, 1);
   } finally { complete(); f.close(); }
+});
+
+test('evaluation failure falls back to secondary mirror and clears shared.flight for Retry', async () => {
+  let attempts = 0;
+  const f = mockFrame({
+    failEvaluate: () => { attempts += 1; return attempts <= 2; },
+  });
+  try {
+    f.start();
+    await until(() => f.notices.some(n => n.message.includes('点击重试')));
+    assert.equal(attempts, 2, 'should have tried both mirrors before failing');
+    f.notices.at(-1).onclick();
+    await until(() => f.notices.some(n => n.message.includes('首楼')));
+    assert.equal(attempts, 3, 'Retry must start a fresh load instead of rethrowing poisoned flight');
+  } finally { f.close(); }
+});
+
+test('group chat activates runtime without characterId and VARIABLE_INITIALIZED clears initial warning', async () => {
+  let stateReady = false;
+  const cleared = [];
+  const f = mockFrame({
+    external: true,
+    hostRegister: true,
+    ctx: { chatId: 'grp-chat-1', groupId: 'group-42', characters: [], characterId: undefined },
+    getState: () => (stateReady ? { stat_data: { lower: 1, upper: 5 } } : {}),
+    cleared,
+  });
+  try {
+    f.start();
+    await until(() => f.notices.some(n => n.message.includes('首楼')));
+    assert.equal(f.registered.length, 1, 'schema must register in group chats');
+    stateReady = true;
+    f.bus.emit('init');
+    assert.ok(cleared.length > 0, 'VARIABLE_INITIALIZED must clear transient cold-start warning');
+  } finally { f.close(); }
 });

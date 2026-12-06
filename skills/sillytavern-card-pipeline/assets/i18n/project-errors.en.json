@@ -32,6 +32,7 @@
   "kit.version_drift": "Snapshot version does not match the registered version",
   "kit.file_unlisted": "Kit component is not in the pinned file list",
   "kit.dependency_missing": "Kit dependency is missing",
+  "kit.incompatible": "Kit conflicts with installed kit {other}; remove it before switching",
   "component.duplicate_id": "Empty or duplicate component ID: {id}",
   "component.kind": "kind must be script, folder or regex",
   "component.override_unknown": "componentOverrides references unknown component IDs: {ids}",
