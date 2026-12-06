@@ -53,6 +53,7 @@ Evaluate activity scope, cast recall, core focus, and persistent state separatel
     3. **Custom panel/regex**: build custom status bars or patch views via `$sillytavern-embedded-ui` and register with `tw_card.py regex add` / `script add` (custom regexes run before `display-placeholder` by default, and ordering can be tuned freely via `order` or `componentOverrides`).
   - **Adding state mid-flight**: upgrade an existing `text` project in place via `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" add-kit <project-dir> mvu-runtime mvu-regex` (plus `mvu-fold` or `mvu-hide` as chosen) without touching existing `.md` prose.
 - **Export and hot testing**: run `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export <project-dir>` for verified JSON + PNG output, or `export-item` to hot-test a standalone worldbook, regex, or script JSON. Report live SillyTavern testing separately.
+- **Authority and authorization boundaries**: bundled ST guides in the Library are dated technical snapshots—current Skill references take precedence on adopted authoring conventions, and live SillyTavern testing remains a separate gate. Completing an outline or draft never authorizes packaging, overwriting an existing card, publishing, or installing remote extensions without explicit user permission.
 
 ## Core reference index
 

@@ -21,7 +21,7 @@
 - 输入：`开启Soul模式`
 - 观测（会话 `tw-acceptance-1792312025185`）：
   - agent 调用 `skill` 工具，参数为 `{"name": "activate-tavernweave-soul"}`，并读取 persona-kernel、mode-contract、atong-mode 等随包 references；
-  - 执行 `scripts/resolve-soul-command.mjs "开启 Soul 模式"`，返回 **Soul Mode 已开启（任务级 / Portable，阿瞳）**，并按插件执行合同汇报人格内核、创作者档案与引导挡位未设置；
+  - 执行当时随 2.1.0 包提供的 `scripts/resolve-soul-command.mjs "开启 Soul 模式"`（该独立脚本已于 3.0.0 退役，改由 Soul Skill 契约直接处理），返回 **Soul Mode 已开启（任务级 / Portable，阿瞳）**，并按插件执行合同汇报人格内核、创作者档案与引导挡位未设置；
   - 该轮同时尝试 `pwsh` 时遇到本机 DSH 沙箱 ACL 初始化失败（`SetNamedSecurityInfoW failed (Win32 5)`），agent 如实报告"命令解析脚本没跑通"，没有伪造成功回执。这是测试 profile 的终端沙箱问题，与插件/Skill 加载无关。
 - 结论：Skill 目录、`skill` 工具、Soul Skill 的资源相对路径与 Front Door 路由在真实模型轮次中均生效；不包含终端沙箱可用性证明。
 

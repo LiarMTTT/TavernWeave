@@ -239,7 +239,7 @@
     { id: 'ensemble', name: '三席联席', on: 'Soul 三席就位', swap: '三席接手' },
   ];
   const SOUL_OFF = 'Soul 归位';
-  // 与 resolve-soul-command.mjs 相同的规范化与短语表，只用来从会话消息推断当前模式
+  // 与 activate-tavernweave-soul/SKILL.md 一致的规范化与短语表，只用来从会话消息推断当前模式
   const SOUL_PHRASES = new Map(Object.entries({
     '阿瞳助我': 'atong', 'mttt.sir,拷打我': 'mttt', '开启soul模式': 'atong', '/soul on': 'atong',
     '/soul on atong': 'atong', '/soul on mttt-sir': 'mttt', '灵魂杀手': 'killer', '开启灵魂杀手模式': 'killer',

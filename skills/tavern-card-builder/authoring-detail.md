@@ -7,12 +7,12 @@ Consult this guide once the card's scope is settled, or jump directly to the rel
 - **Required foundation**: every playable card (`text`, `mvu_zod`, or `hybrid`) provides at least one usable greeting (prose, opening UI, or both) and a bound worldbook with substantive entries.
 - **Classic six fields**: in new projects, keep `description`, `personality`, `scenario`, `mes_example`, `system_prompt`, and `post_history_instructions` empty unless the author requests otherwise; store character, world, and rule material in `worldbook/<group>/*.md` paired with `worldbook/manifest.json`. When editing an inherited card, leave active classic fields intact unless migration is authorized.
 - **Native activation baseline**: single core character -> blue/constant profile; multiple core characters -> 1 blue/constant cast overview + green/keyword profiles per character (`scan_depth = 2`, recursion disabled in both directions).
-- **Vendored kits**: mandatory kits (`mvu-runtime`, `mvu-regex`) and optional fold styling (`mvu-fold`) are copied into project `kits/` with SHA-256 locks so exports stay self-contained across machines.
+- **Vendored kits**: mandatory kits (`mvu-runtime`, `mvu-regex`) and optional display kits (`mvu-fold` or `mvu-hide`) are copied into project `kits/` with SHA-256 locks so exports stay self-contained across machines.
 
 ## 2. Authoring sequence
 
 1. **Draft worldbook entries first**: write shared baseline rules, cast profiles, and key venues before locking variable paths so field names reflect actual play needs.
-2. **Add the variable contract (`mvu` only)**: agree on top-level domain blocks and keys first, then split subfields and configure disabled `[InitVar]` (single source of initial values), `变量列表` (`@D2`), `[mvu_update]变量更新规则` (`@D1`), `[mvu_update]变量输出格式` (`@D0`), and `scripts/schema.js` (`export function createSchema(z)` without duplicate `.default(...)` initial data); confirm whether to install `mvu-fold` or craft custom patch styling.
+2. **Add the variable contract (`mvu` only)**: agree on top-level domain blocks and keys first, then split subfields and configure disabled `[InitVar]` (single source of initial values), `变量列表` (`@D2`), `[mvu_update]变量更新规则` (`@D1`), `[mvu_update]变量输出格式` (`@D0`), and `scripts/schema.js` (`export function createSchema(z)` without duplicate `.default(...)` initial data); confirm whether to install `mvu-fold`, `mvu-hide`, or craft custom patch styling.
 3. **Write greetings and custom UI**: ground `greetings/*.md` in a full situational introduction with a natural entry point for the player (adding explicit `{{user}}` portrayal restrictions only if requested); design any custom status bar or panel per card via `$sillytavern-embedded-ui`.
 4. **Export and verify**: run `tw_card.py export` for offline JSON/PNG parity and Zod/regex checks; test clean-host SillyTavern import and multi-turn behavior separately.
 

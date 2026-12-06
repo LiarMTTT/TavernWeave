@@ -1,6 +1,6 @@
 # 双任务升级与 2.0.0 发行说明
 
-> 当前正式版为 2.4.0，含 23 个 Skill，发行资产见 [v2.4.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v2.4.0)。上一版 1.9.1 含 22 个 Skill。下文保留 v1／v2／v3／v4 候选补丁的原始来源、应用方法及其当时的验证边界；历史命令只用于核对原补丁，不能当作当前 2.4.0 的安装或发布步骤。
+> 当前正式版为 3.0.0，含 23 个 Skill，发行资产见 [v3.0.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.0.0)。上一版 2.4.0 同为 23 个 Skill，历史 1.9.1 含 22 个 Skill。下文保留 v1／v2／v3／v4 候选补丁的原始来源、应用方法及其当时的验证边界；历史命令只用于核对原补丁，不能当作当前 3.0.0 的安装或发布步骤。
 
 2026-10-15。适用固定基线：[`LiarMTTT/TavernWeave@9a8274f9b0a714256195845cab4e4f6ad73e2997`](https://github.com/LiarMTTT/TavernWeave/tree/9a8274f9b0a714256195845cab4e4f6ad73e2997)。
 
@@ -118,7 +118,8 @@ HEAD 不同、有本地修改、文件缺失或任一检查报冲突时停止，
 node --test tests/greeting-frontend-contract.test.mjs tests/dual-task-integration.test.mjs tests/general-methods-integration.test.mjs tests/worldbook-design-writing.test.mjs tests/worldbook-runtime-contracts.test.mjs tests/worldbook-research-design.test.mjs
 node skills/consult-tavernweave-library/scripts/validate-library.mjs
 node scripts/sync-guidance.mjs --check
-node skills/sillytavern-runtime-debug/scripts/validate-worldbook-observation.mjs skills/sillytavern-runtime-debug/tests/fixtures/worldbook-runtime-observation.pending.json
+# 以下历史命令原用于 2.0.0–2.4.0 离线检查；3.0.0 已退役独立校验脚本 validate-worldbook-observation.mjs，保留夹具供查阅：
+# node skills/sillytavern-runtime-debug/scripts/validate-worldbook-observation.mjs skills/sillytavern-runtime-debug/tests/fixtures/worldbook-runtime-observation.pending.json
 python -B tests/test_plugin_packages.py
 ```
 

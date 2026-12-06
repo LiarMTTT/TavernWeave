@@ -30,7 +30,7 @@ class DistributionTests(unittest.TestCase):
         self.assertNotEqual(locales.markdown_contract("[InitVar]"), locales.markdown_contract("初始值"))
 
     def test_anchors_use_language_selected_at_installation(self):
-        with tempfile.TemporaryDirectory() as scratch, mock.patch.object(locales, "ROOT", Path(scratch)):
+        with tempfile.TemporaryDirectory() as scratch, mock.patch.object(locales, "ROOT", Path(scratch).resolve()):
             rel = Path("skills/example/SKILL.md")
             overlay = Path(scratch) / "locales/zh-CN"
             page = overlay / rel.parent / "references/page.md"

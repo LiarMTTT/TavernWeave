@@ -49,7 +49,7 @@
 1. 确认范围、主卡型、活动范围规模与写盘授权。
 2. 初始化工程（`tw_card.py init`）或拆出工作副本（`tw_card.py unpack`）。
 3. 编写世界书条目（[世界书设计与写作](../../worldbook-design-and-writing/SKILL.md)）与角色档案（[角色档案设计](character-design.md)），同步维护 `worldbook/manifest.json`。
-4. 对 `mvu` 卡（含半途运行 `tw_card.py add-kit` 升级的工程），先对齐顶层状态模块与顶层字段，确认后再拆分子项并编写 `[InitVar]`、`scripts/schema.js`、更新/保持规则、`变量列表` 与 `state-cases.json`（[变量系统](variable-systems.md)）；询问作者是否使用默认折叠美化套件 `mvu-fold` 或辅助自制样式；确需按状态切换人设表现时再补[角色阶段](character-stages.md)。
+4. 对 `mvu` 卡（含半途运行 `tw_card.py add-kit` 升级的工程），先对齐顶层状态模块与顶层字段，确认后再拆分子项并编写 `[InitVar]`、`scripts/schema.js`、更新/保持规则、`变量列表` 与 `state-cases.json`（[变量系统](variable-systems.md)）；询问作者选用默认折叠 `mvu-fold`、静默隐藏 `mvu-hide` 还是辅助自制样式；确需按状态切换人设表现时再补[角色阶段](character-stages.md)。
 5. 编写 `greetings/*.md`（[开场策略](opening-strategies.md)），需要状态栏或内嵌界面时交由 `$sillytavern-embedded-ui` 按卡片风格定制。
 6. 中文正文对照[自然中文审阅](../../rewrite-natural-prose/references/natural-chinese-review.md)精简，运行 `tw_card.py export` 完成双端回读核验；实聊出现偏差时按[演绎审查与纠偏](character-review-and-correction.md)定位修复。
 

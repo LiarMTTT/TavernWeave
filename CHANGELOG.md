@@ -1,5 +1,19 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.0.0 · 双语制卡工作流、卡片工程管线与全宿主加固 - 2026-12-06
+
+> 23 个 Skill 的名称和数量均未变。本版合并中英双语（`zh-CN` / `en`）制卡工作流、全新的 `tw_card.py` 卡片工程与离线 MVU 套件管线、Antigravity 双语原生发行包及跨宿主加固改动，版本号由 2.4.0 升至 3.0.0。发行资产在正式发布后见 [v3.0.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.0.0)。
+
+- **中英双语制卡与多语言分发体系**：新增 `locales/zh-CN/` 与 `locales/en/` 语言包及 `locales/reviewed-sources.json` 审核修订台账，默认对全新独立安装提供简体中文（`zh-CN`），保留英文（`en`）切换与旧版无记录英文目录升级保语策略；`scripts/sync-guidance.mjs` 同步覆盖根前门与中英双语前门；语言覆盖层强制限定纯文档/元数据白名单（禁止覆盖可执行代码）。
+- **`tw_card.py` 卡片工程管线与离线固化 MVU 套件**：在 `sillytavern-card-pipeline` 中提供完整的 `init` / `inspect` / `unpack` / `unlock` / `add-kit` / `greeting` / `worldbook` / `regex` / `script` / `export` / `export-item` 工程链路，内置 `mvu-runtime`、`mvu-regex`、`mvu-fold`、`mvu-hide` 与 `mvu-worldbook` 套件，支持 V2/V3 卡片导出（V3 PNG 同时保留 `chara` 兼容视图与 `ccv3`）、互斥展示套件检查（`mvu-fold` / `mvu-hide`）、防 CommonMark 跳出折叠正则、单件安全原子导出（默认拒绝静默覆盖，需显式 `--force`）以及 `mvu-runtime` 重试清理、群聊上下文与冷启动警告自动清除。
+- **世界书与角色卡教学流程升级**：精简并重构 `tavern-card-builder` 与 `worldbook-design-and-writing` 工作流，新增 `outline.py` 大纲生成工具与三档规模教学拆解示例（街角花店、《春物》、《斗罗大陆 1》）；通过 `guide-corrections.json` 明确区分旧 `ST-B1` 文档快照与当前锁定 `MagVarUpdate@571f5d64` 四操作集（`replace` / `delta` / `insert` / `remove`，禁用 `move`）；为 `ST-A5` 补充显式按需路由入口而不污染默认路由。
+- **全宿主插件包与持久化加固**：
+  - **Antigravity（AGY）**：`scripts/build-antigravity-plugin.mjs` 与 `scripts/build-plugin-packages.py` 均产出中英双语原生包（`TavernWeave-Antigravity-v3.0.0.zip` 与 `-en-` 版），同步刷新英文版 Library 快照哈希、`build-receipt.json` 及 `agy plugin validate --strict` 校验；`--host antigravity` 省略 `--scope-root`/`--target` 的自动探测严格限定在只读 `check`，所有预览与写入变更均要求显式核实的绝对路径。
+  - **Claude Code / ZCode / Codex / PowerShell**：`TavernWeave-Claude-ZCode-v3.0.0.zip` 完整保留 `locales/` 与 `scripts/install-codex-skills.py`；PowerShell 安装/核验/前门脚本增加跳过 Windows Store 占位符的 Python 3.9+ 自动解析、OneDrive 云文件重解析点兼容与 CRLF 安全版本标记处理。
+  - **CI 与发布门禁**：`.github/workflows/validate.yml` 增加最小权限 `permissions: contents: read`、4 套发行 ZIP 解包烟测（含双语 AGY 库校验与 Claude-ZCode 载荷检查）、Windows `PYTHONUTF8` 与新增测试集；`validate-release.ps1` 增加 AGY 校验、子进程退出码检查及 `source-review.json` 语料指纹与全案 `pass` 强校验。
+- **待决专项保留项（暂未改动）**：PR #13 对 `sillytavern-component-update`、`sillytavern-database-rolecards`、`sillytavern-media-live2d-runtime` 三个专项 Skill 退役独立脚本后遗留的 `references/` 引用与 `tests/fixtures/` 暂维持现状，待与原 PR 作者确认后续去留后再做专项处理。
+- **验收边界**：本版发布前校验覆盖本地离线单测、发行包四 ZIP 解包烟测、AGY CLI 校验与书面合同复核；真实 SillyTavern 实例（`MagVarUpdate@571f5d64` 实聊与热导入）、真实 Codex / Claude Code / DSH / Antigravity 新会话宿主加载、非 Windows 平台实机与人工最终验收（`driver-accepted`）均保持独立门禁，未由自动化校验替代。DSH 历史实机验收记录仍对应 2.1.0 包。
+
 ## TavernWeaveX无限月读 2.4.0 · Antigravity 原生适配 - 2026-11-04
 
 > 23 个 Skill 的名称和数量均未变。新增宿主适配属功能新增，版本号由 2.3.6 升至 2.4.0。发行资产见 [v2.4.0 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v2.4.0)。

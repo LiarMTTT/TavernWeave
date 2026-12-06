@@ -32,7 +32,7 @@ Use `$sillytavern-api-reference` before writing host API calls, and use `$sillyt
 
 Classify every regex, helper script, schema, loader, and host extension per [card-types-and-runtime-dependencies.md](card-types-and-runtime-dependencies.md):
 - Card-required local regexes, schemas, and scripts -> `embedded_required`; block export if missing or disabled against contract.
-- Pinned CDN imports (`jsDelivr` / `unpkg`) -> `remote_runtime`; document automatic mirror fallback and retry rather than asking players to install npm packages locally.
+- Pinned jsDelivr CDN imports (`testingcf.jsdelivr.net` / `cdn.jsdelivr.net`) -> `remote_runtime`; document automatic mirror fallback and retry rather than asking players to install npm packages locally.
 - Equivalent regional loaders on legacy cards -> `regional_alternative`; retain all declared alternatives and enforce single-active policy.
 - Host extensions (Tavern Helper) -> `host_required`; never treat `enabled: true` inside the PNG as proof that the player's browser executed the script.
 

@@ -155,6 +155,7 @@ try {
     Assert-True $rollbackInstallFailed 'The installer must refuse a linked official skill directory.'
     Assert-True (Test-Path -LiteralPath $rollbackMarker -PathType Leaf) 'A failed install did not restore the previously replaced official skill.'
 
+    $global:LASTEXITCODE = 0
     Write-Output 'Install gate tests passed: legacy gap rejected, manifest-count upgrade passed, clean install passed, Host Front Door install/receipt/idempotence passed, Codex cache suffix recognized with version/content checks preserved, drift rejected, picker loss rejected, unsafe target rejected, source-tree impersonation rejected, linked-target rollback passed.'
 } finally {
     $tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd([char]92, [char]47)

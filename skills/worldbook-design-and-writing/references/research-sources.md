@@ -2,7 +2,7 @@
 
 Consult this reference when checking design rationale or planning optional behavioral comparisons; it is not required reading for routine entry authoring. External sources below were checked on **2026-10-15**.
 
-These references motivate bounded authoring practices without claiming experimental validation of the package itself. Existing TW ownership boundaries remain unchanged; moving shared guidance into this skill did not make them new research results, and all card scenarios in this skill are original examples rather than benchmarks from the cited papers.
+These references motivate bounded authoring practices without claiming experimental validation of the package itself. Existing TW ownership boundaries remain unchanged; moving shared guidance into this skill did not make them new research results, and the card scenarios in this skill are authored teaching examples—covering both original venues (such as the Corner Flower Shop and Elmcrest Bridge) and non-commercial fanwork case studies (such as *Oregairu* and *Douluo Dalu 1*)—rather than benchmarks from the cited papers or copied private cards.
 
 ## 1. Writing, organization, and terminology
 

@@ -116,7 +116,7 @@ Cap growing records (`剧情.事件`, `约定`, `分歧`) via periodic summary a
 | Review scenario | Expected treatment |
 |---|---|
 | Pure-text card with a decorative regex status tail | Keep `text`; include zero Tavern Helper scripts or MVU kits |
-| Single-room Corner Flower Shop tracking affection and bouquet orders | Use compact `mvu`: settle 3 top-level blocks first, pair `mvu-runtime` + `mvu-regex`, and ask whether to add `mvu-fold` |
+| Single-room Corner Flower Shop tracking affection and bouquet orders | Use compact `mvu`: settle 3 top-level blocks first, pair `mvu-runtime` + `mvu-regex`, and ask whether to add `mvu-fold`, `mvu-hide`, or custom styling |
 | Dialogue reminisces about Noding Academy during the Tournament arc | Hold current `世界.地点` and `剧情.定幕`; read-only EJS keeps emitting the Tournament arc |
 | Empty initial record `{}` for `角色` or `剧情.事件` | Declare full value object/string schemas, required keys, and enums in `schema.js` |
 | Alternate greetings starting in different chapters or locations | Verify stored `stat_data` matches each greeting branch after swiping |

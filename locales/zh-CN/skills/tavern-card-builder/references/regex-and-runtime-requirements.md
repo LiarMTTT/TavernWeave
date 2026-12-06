@@ -32,7 +32,7 @@
 
 按[角色卡类型与运行时依赖](card-types-and-runtime-dependencies.md)核验每项组件：
 - 本卡必需的局部正则、Zod Schema 与运行脚本归为 `embedded_required`，缺失或有效开关状态不符时直接阻断导出；
-- 固定版本的 CDN 模块导入（如 `jsDelivr` / `unpkg`）归为 `remote_runtime`，写明双镜像自动回退与重试机制，不要求玩家本机安装开发包；
+- 固定版本的 jsDelivr CDN 模块导入（`testingcf.jsdelivr.net` / `cdn.jsdelivr.net`）归为 `remote_runtime`，写明双镜像自动回退与重试机制，不要求玩家本机安装开发包；
 - 旧卡自带的国内/全球等效脚本组归为 `regional_alternative`，保留备选脚本并校验有且仅有一路启用；
 - 酒馆助手等宿主扩展归为 `host_required`，不把卡包内 `enabled: true` 当成玩家浏览器已放行执行的证明。
 

@@ -68,15 +68,15 @@ Antigravity 会按优先级扫描项目及用户主目录下的 `.agents/skills/
 
 两个随包管理器均支持 `--host antigravity`，保留显式授权、仅预览受控区块、预览令牌、自动备份与无关内容保护：
 
-- **默认目录自动定位**：在客户端作用域（`--scope client`）下省略 `--scope-root` 与 `--target` 时，自动定位 `~/.gemini` 并扫描累计规则文件（`AGENTS.md`、`GEMINI.md`、`config/AGENTS.md`、`config/GEMINI.md`），若其中某一份已含受控区块则自动选中该文件，均未设置时默认以 `~/.gemini/AGENTS.md` 作为候选目标：
+- **默认目录自动定位（仅限只读 `check`）**：在客户端作用域（`--scope client`）执行只读查询（`--action check` 或省略 `--action`）并省略 `--scope-root` 与 `--target` 时，自动定位 `~/.gemini` 并扫描累计规则文件（`AGENTS.md`、`GEMINI.md`、`config/AGENTS.md`、`config/GEMINI.md`），若其中某一份已含受控区块则自动选中该文件，均未设置时报告 `~/.gemini/AGENTS.md` 为候选目标；执行任何变更或预览操作（`preview` / `set` / `enable` / `disable`）时，**必须显式传入经核实的绝对路径 `--scope-root` 与 `--target`**，防止误写非预期指令文件：
   ```sh
   # 直接查询当前保存的引导挡位（只读，不创建目录或文件）
   node "<consult-skill-root>/scripts/manage-guidance-preference.mjs" --host antigravity
 
-  # 直接查询客户端持续洗稿状态
+  # 直接查询客户端持续洗稿状态（只读）
   node "<rewrite-skill-root>/scripts/manage-rewrite-policy.mjs" --host antigravity --scope client
   ```
-- **工作区作用域（`--scope workspace`）**：省略 `--scope-root` 时默认取当前工作目录，省略 `--target` 时自动扫描当前目录及 `.agents/` 下的 `AGENTS.md` / `GEMINI.md`，并向上检查至 Git 仓库根目录防止跨层级重复区块。
+- **工作区作用域（`--scope workspace`）**：只读 `check` 省略 `--scope-root` 时默认取当前工作目录并扫描当前目录及 `.agents/` 下的 `AGENTS.md` / `GEMINI.md`（同时向上检查至 Git 仓库根目录防止跨层级重复区块）；`preview` / `enable` / `disable` 同样要求显式传入 `--scope-root` 与 `--target`。
 - 自定义 `rules.json` 或 `@[label](path)` 外部包含文件仍保持人工核对保护，不擅自改写。
 
 ---

@@ -53,12 +53,12 @@ An empty greeting field, a decorative shell with no usable opening, or an empty 
 | Greetings | Actionable starting scene | Starting scene aligned with initial `stat_data` per branch | Aligned across every active state store |
 | Worldbook | Cast, world, and play rules | Cast/world plus `[InitVar]`, projection, update rules, and output format | Explicit per-system ownership and recipient routing |
 | Persistent state | Narrative context or text block; an opening frontend or text/regex status display does not require MVU | Card-specific Zod-validated MVU state | Single declared writer per field across coexisting stores |
-| Regex & scripts | Only what selected features need | Required MVU loader, schema registration, and `mvu-regex` cleanup rules (plus optional `mvu-fold` styling) | Scoped per owning subsystem |
+| Regex & scripts | Only what selected features need | Required MVU loader, schema registration, and `mvu-regex` cleanup rules (plus optional `mvu-fold` or `mvu-hide` display kit) | Scoped per owning subsystem |
 | UI & media | Optional | Optional (custom read-only status bar or panel built per card) | Scoped read/write permissions per store |
 
 ## 4. Legacy non-Zod MVU handling
 
-Report older non-Zod variable cards accurately as legacy MVU with missing Zod schema registration rather than relabeling them `mvu_zod` or `hybrid`. Inspecting or fixing prose on a legacy card does not force a runtime migration; upgrade to `mvu_zod` only when requested, and pass `--allow-legacy-mvu` explicitly when reading legacy authority files.
+Report older non-Zod variable cards accurately as legacy MVU with missing Zod schema registration rather than relabeling them `mvu_zod` or `hybrid`. Inspecting or fixing prose on a legacy card does not force a runtime migration; upgrade to `mvu_zod` only when requested, and record the legacy non-Zod state honestly in project authority notes rather than silently assuming Zod coverage.
 
 ## 5. Dependency classes
 
@@ -66,7 +66,7 @@ Report older non-Zod variable cards accurately as legacy MVU with missing Zod sc
 |---|---|---|
 | `host_required` | Host extension or capability not carried inside the PNG/JSON (such as Tavern Helper) | Document required host setup and first-import consent gates |
 | `embedded_required` | Card-local schema, regexes, helper scripts, or bound worldbook | Block export if missing, disabled against contract, or dropped on round-trip |
-| `remote_runtime` | Runtime bundles fetched from pinned CDN mirrors (such as jsDelivr / unpkg) | Document mirror fallback and timeout retry; never tell players to `npm install` locally |
+| `remote_runtime` | Runtime bundles fetched from pinned jsDelivr CDN mirrors (`testingcf.jsdelivr.net` / `cdn.jsdelivr.net`) | Document mirror fallback and timeout retry; never tell players to `npm install` locally |
 | `regional_alternative` | Equivalent regional loader scripts carried by legacy cards | Keep declared alternatives intact and enforce single-active policy |
 | `optional` | Non-blocking enhancement with clean fallback | Document degraded behavior without blocking core play |
 | `development_only` | Local Node, Python test runners, or local `zod` used during authoring | Omit from player-facing install instructions |

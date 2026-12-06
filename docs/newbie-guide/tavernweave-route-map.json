@@ -9,7 +9,8 @@
     {"skill":"tavern-card-builder","terms":["开场页","开局页","opening screen"],"guides":["ST-C10"]},
     {"skill":"tavern-card-builder","terms":["宏","正则","regex"],"guides":["ST-A6"],"explicitOnly":true},
     {"skill":"sillytavern-api-reference","terms":["消息操作","分支检查点","聊天分支","chat checkpoint","message branch"],"guides":["ST-E2"]},
-    {"skill":"sillytavern-api-reference","terms":["事件载荷","事件监听","event payload","event listener"],"guides":["ST-C1"]}
+    {"skill":"sillytavern-api-reference","terms":["事件载荷","事件监听","event payload","event listener"],"guides":["ST-C1"]},
+    {"skill":"sillytavern-render-regex-pipeline","terms":["历史渲染管线","旧版渲染管线","legacy render pipeline","ST-A5","宏双引擎"],"guides":["ST-A5"],"explicitOnly":true}
   ],
   "routes": [
     {"id":"reflect-on-vibe-code-growth","terms":["照镜子","vibe code 成长历程","文字评估表单"],"guides":[],"domains":[]},

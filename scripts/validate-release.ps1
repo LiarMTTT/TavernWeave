@@ -46,6 +46,7 @@ function Invoke-NativeCapture {
     )
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
+    $global:LASTEXITCODE = 0
     $captured = @()
     try {
         if ($NamedArguments.Count -gt 0) {

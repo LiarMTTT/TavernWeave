@@ -25,7 +25,7 @@ description: "规划与制作 SillyTavern 纯文字卡（text）、MVU Zod 变�
 
 ## 按任务进入
 
-直接从作者手头已有的材料与目标进入对应流程，不搞前置测评或连环追问（用户未设置长期引导档位时也不打断创作追问选档）：
+直接从作者手头已有的材料与目标进入对应流程，不搞前置测评或连环追问：
 
 1. **新建角色卡（中小型卡单轮对齐方案）**：最多补问 1～2 个未定核心取舍，在同一轮对话中给出**一页式方案**（可增删的世界书大纲树 + 变量卡的顶层模块框架 + 变量块前端展示三选一），收到明确动工指令后直接建工程落盘。
 2. **接手拆改旧卡**：先运行只读命令 `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" inspect <card.png|card.json>` 盘点载荷、传统字段、开场分支、世界书、脚本夹与正则；获批后用 `unpack` 拆入新目录（仅改正文保持原样即可导出；如需改卡名、加备选开场、增删世界书条目或加装组件，运行 `tw_card.py unlock <project>` 一键解锁）。
@@ -53,6 +53,7 @@ description: "规划与制作 SillyTavern 纯文字卡（text）、MVU Zod 变�
     3. **辅助自制专属面板**：交 `$sillytavern-embedded-ui` 按卡片风格定制状态栏或变更面板，并用 `tw_card.py regex add` / `script add` 挂载（作者自制正则默认排在占位符清理规则之前，且可通过 `order` 或 `componentOverrides` 自由调整顺序与开关）。
   - **半途加装变量套件**：已在 `text` 工程写好世界书 `.md` 时，直接运行 `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" add-kit <project-dir> mvu-runtime mvu-regex`（按需加 `mvu-fold` 或 `mvu-hide`），原有 `.md` 正文零改动保留。
 - **整卡导出与单件热测**：整卡运行 `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export <project-dir>` 执行双载荷独立回读核验；日常调世界书或单条正则/脚本时可用 `export-item` 一键单导 JSON 拖入酒馆热覆盖测试。
+- **参考权威与授权边界**：资料库内附带的 ST 指南属于带日期的技术快照，已采纳的制作规范以当前 Skill 参考文档为准，实机结论须以真实酒馆测试为准；完成方案规划或草稿起草不等于获得封包、覆盖既有卡片、公开发布或静默安装远程扩展的授权，这些动作仍需用户明确同意。
 
 ## 核心参考索引
 

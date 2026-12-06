@@ -21,4 +21,4 @@ Report the four types of evidence separately:
 3. real-host: actual clients, devices, and runtimes.
 4. driver: explicit acceptance by the user.
 
-Passing one gate cannot substitute for passing another. When a script uses `--automation` to verify the authoritative records, it must never write the status as `driver-accepted`.
+Passing one gate cannot substitute for passing another. Automated checks or scripts verifying authoritative records must never write the status as `driver-accepted`.

@@ -75,7 +75,7 @@ def validate_links(relative, localized, text, *, localized_targets_only=False):
             raise ValueError(f"invalid local link: {target}")
         anchor, resource = unquote(uri.fragment), unquote(uri.path)
         logical = (ROOT / relative).parent / resource if resource else ROOT / relative
-        logical = logical.resolve().relative_to(ROOT)
+        logical = logical.resolve().relative_to(ROOT.resolve())
         if relative.parts[:1] == ("skills",) and logical.parts[:1] != ("skills",):
             raise ValueError(f"link outside installed skills: {target}")
         path = localized / logical
