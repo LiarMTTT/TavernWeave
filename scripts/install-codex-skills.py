@@ -25,16 +25,25 @@ def require(condition, message):
 
 
 def no_links(path):
-    """Refuse symlinks/junctions instead of following an installation target."""
+    """Refuse symlinks and NTFS junctions without rejecting OneDrive cloud-sync tags."""
     for part in (path, *path.parents):
         require(not part.is_symlink() and not getattr(part, "is_junction", lambda: False)(),
                 f"Linked path is not an installation target: {part}")
         try:
-            attributes = getattr(part.lstat(), "st_file_attributes", 0)
+            st = part.lstat()
         except FileNotFoundError:
             continue
-        require(not attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400),
-                f"Reparse point is not an installation target: {part}")
+        attributes = getattr(st, "st_file_attributes", 0)
+        if attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+            tag = getattr(st, "st_reparse_tag", 0)
+            require(
+                tag not in (
+                    0,
+                    getattr(stat, "IO_REPARSE_TAG_SYMLINK", 0xA000000C),
+                    getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000003),
+                ),
+                f"Reparse point is not an installation target: {part}",
+            )
 
 
 def resource_bytes(resource):
@@ -244,7 +253,13 @@ def install_selected(plugin_root, target, *, apply=False, replace=False, verify=
         check_source_revisions(plugin_root, manifest)
         previous = read_language(target)
         if language is None:
-            language = previous["language"] if previous else "zh-CN"
+            if previous:
+                language = previous["language"]
+            elif target.is_dir() and any((target / name).exists() for name in manifest["skills"]):
+                # Legacy pre-bilingual English installs keep English unless --language zh-CN is passed.
+                language = "en"
+            else:
+                language = "zh-CN"
         require(language in LANGUAGES, f"Unsupported language: {language}")
         overlays = locale_files(plugin_root, manifest["skills"], language)
         desired = {"schemaVersion": 1, "language": language, "version": manifest["version"]}

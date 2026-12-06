@@ -227,13 +227,15 @@ class InstallTests(unittest.TestCase):
     def test_legacy_upgrade_and_failure_to_write_language_record(self):
         self.install(apply=True)
         self.enable_languages()
-        self.assertEqual(self.install()["language"], "zh-CN")
+        # Legacy pre-bilingual English directory retains English on upgrade unless --language zh-CN is passed.
+        self.assertEqual(self.install()["language"], "en")
         with mock.patch.object(installer.os, "replace", side_effect=OSError("state write failed")):
             with self.assertRaisesRegex(OSError, "state write failed"):
                 self.install(language="zh-CN", apply=True, replace=True)
         self.assertIn("Test one", (self.target / "one/SKILL.md").read_text(encoding="utf-8"))
         self.assertIsNone(installer.read_language(self.target))
         self.install(apply=True, replace=True)
+        self.assertEqual(installer.read_language(self.target)["language"], "en")
         record = self.target.parent / installer.LANGUAGE_RECORD
         record.write_text('{"schemaVersion":1, "language":"unknown"}')
         with self.assertRaisesRegex(ValueError, "Invalid installation language record"):
@@ -287,26 +289,33 @@ class RepositoryContracts(unittest.TestCase):
                 self.assertTrue(target.exists(), f"{entry}: missing resource: {link}")
 
     def test_skill_only_install_retains_sibling_resources_and_runs_router(self):
-        with tempfile.TemporaryDirectory(prefix="tw-codex-full-", dir=os.environ.get("TW_TEST_ROOT")) as temp:
-            base = Path(temp).resolve()
-            target = base / ".agents/skills"
-            result = installer.operate(ROOT, target, apply=True)
-            self.assertEqual(result["matchedSkills"], 23)
-            if shutil.which("node"):
-                query = subprocess.run([
-                    "node", str(target / "consult-tavernweave-library/scripts/query-library.mjs"),
-                    "--skill", "tavern-card-builder", "--intent", "rolecard", "--limit", "1",
-                ], cwd=base, capture_output=True, text=True, encoding="utf-8")
-                self.assertEqual(query.returncode, 0, query.stderr)
-                self.assertIn("tavern-card-builder", query.stdout)
-                policy = subprocess.run([
-                    "node", "--test", str(target / "rewrite-natural-prose/tests/policy.test.mjs"),
-                ], cwd=base, capture_output=True, text=True, encoding="utf-8")
-                self.assertEqual(policy.returncode, 0, policy.stdout + policy.stderr)
-                builder = target / "tavern-card-builder"
-                self.assertFalse((builder / "scripts/validate-creative-authority.mjs").exists())
-                self.assertFalse((target / "activate-tavernweave-soul/scripts/resolve-soul-command.mjs").exists())
-                self.assertFalse((target / "sillytavern-component-update/scripts/plan-component-update.mjs").exists())
+        for lang in ("zh-CN", "en"):
+            with self.subTest(language=lang), tempfile.TemporaryDirectory(prefix=f"tw-codex-full-{lang}-", dir=os.environ.get("TW_TEST_ROOT")) as temp:
+                base = Path(temp).resolve()
+                target = base / ".agents/skills"
+                result = installer.operate(ROOT, target, apply=True, language=lang)
+                self.assertEqual(result["matchedSkills"], 23)
+                self.assertEqual(result["language"], lang)
+                self.assertEqual(installer.operate(ROOT, target, verify=True)["status"], "verified")
+                if shutil.which("node"):
+                    validate_lib = subprocess.run([
+                        "node", str(target / "consult-tavernweave-library/scripts/validate-library.mjs"),
+                    ], cwd=base, capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual(validate_lib.returncode, 0, validate_lib.stdout + validate_lib.stderr)
+                    query = subprocess.run([
+                        "node", str(target / "consult-tavernweave-library/scripts/query-library.mjs"),
+                        "--skill", "tavern-card-builder", "--intent", "rolecard", "--limit", "1",
+                    ], cwd=base, capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual(query.returncode, 0, query.stderr)
+                    self.assertIn("tavern-card-builder", query.stdout)
+                    policy = subprocess.run([
+                        "node", "--test", str(target / "rewrite-natural-prose/tests/policy.test.mjs"),
+                    ], cwd=base, capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual(policy.returncode, 0, policy.stdout + policy.stderr)
+                    builder = target / "tavern-card-builder"
+                    self.assertFalse((builder / "scripts/validate-creative-authority.mjs").exists())
+                    self.assertFalse((target / "activate-tavernweave-soul/scripts/resolve-soul-command.mjs").exists())
+                    self.assertFalse((target / "sillytavern-component-update/scripts/plan-component-update.mjs").exists())
 
 
 if __name__ == "__main__":

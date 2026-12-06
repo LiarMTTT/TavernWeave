@@ -311,6 +311,31 @@ def check():
         check_messages(pipeline, "project-errors", "issue")
     except (ValueError, OSError) as exc:
         errors.append(f"CLI localization: {exc}")
+    rules_path = ROOT / "locales/authoring-rules.json"
+    if not rules_path.is_file():
+        errors.append("missing locales/authoring-rules.json")
+    else:
+        try:
+            rules = json.loads(rules_path.read_text(encoding="utf-8"))
+            if not isinstance(rules, dict) or not rules:
+                errors.append("locales/authoring-rules.json must be a non-empty JSON object")
+            else:
+                for rule_id, rule in rules.items():
+                    rel = rule.get("source") if isinstance(rule, dict) else None
+                    if not isinstance(rel, str) or not (ROOT / rel).is_file():
+                        errors.append(f"authoring-rules.json invalid source for {rule_id}: {rel}")
+                        continue
+                    for lang in manifest["codexSkillLanguages"]:
+                        phrase = rule.get(lang)
+                        if not isinstance(phrase, str) or not phrase:
+                            errors.append(f"authoring-rules.json missing {lang} phrase for {rule_id}")
+                            continue
+                        loc_file = ROOT / "locales" / lang / rel
+                        effective = loc_file if loc_file.is_file() else ROOT / rel
+                        if phrase not in effective.read_text(encoding="utf-8"):
+                            errors.append(f"authoring-rules.json {rule_id} ({lang}) phrase missing in {effective.relative_to(ROOT)}")
+        except (ValueError, OSError) as exc:
+            errors.append(f"authoring-rules.json: {exc}")
     return dict(sorted(revisions.items())), errors
 
 

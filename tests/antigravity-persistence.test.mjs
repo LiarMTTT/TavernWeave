@@ -113,6 +113,15 @@ test("AGY omitted --target auto-selects existing managed file and deep nested wo
   const wsCheck = managePolicy({ host: "antigravity", scope: "workspace", scopeRoot: deepSub });
   assert.equal(wsCheck.statusAfter, "missing-file");
   assert.equal(wsCheck.target, path.join(deepSub, "AGENTS.md"));
+
+  // Auto-discovery is read-only check only; preview/set/enable require explicit verified paths.
+  assert.throws(() => managePreference({ host: "antigravity", action: "preview", level: "入门", scopeRoot: options.scopeRoot }), /绝对路径/u);
+  assert.throws(() => managePolicy({ host: "antigravity", scope: "client", action: "preview", scopeRoot: options.scopeRoot }), /explicit absolute path/u);
+
+  // Non-file entries inside config/rules (e.g. a directory ending in .md) must not throw EISDIR.
+  const nestedMdDir = path.join(options.scopeRoot, "config", "rules", "nested.md");
+  fs.mkdirSync(nestedMdDir, { recursive: true });
+  assert.equal(managePreference({ host: "antigravity", scopeRoot: options.scopeRoot }).level, "老手");
 });
 
 test("unsupported AGY discovery and linked files fail without writing", t => {

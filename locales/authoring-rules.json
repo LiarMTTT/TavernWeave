@@ -26,22 +26,22 @@
   },
   "export.initial-state": {
     "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
-    "zh-CN": "默认禁用的 `[InitVar]` 初始化条目",
-    "en": "disabled `[InitVar]` initialization"
+    "zh-CN": "默认关闭的 `[InitVar]`（唯一业务初值源）",
+    "en": "disabled `[InitVar]` initialization as the sole initial-value source"
   },
   "export.readback": {
     "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
-    "zh-CN": "先暂存两个文件，逐个读回",
-    "en": "stages both files, reads each back"
+    "zh-CN": "先暂存生成 JSON 与 PNG 并逐项回读核验",
+    "en": "stages and independently verifies JSON and PNG payloads"
   },
   "export.failure": {
     "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
-    "zh-CN": "构建失败时，先前导出的文件对仍可使用",
-    "en": "A failed build leaves earlier pairs available"
+    "zh-CN": "失败时完整保留上一份合格成品",
+    "en": "preserving the previous valid pair on error"
   },
   "acceptance.evidence": {
     "source": "skills/sillytavern-card-pipeline/references/starter-project.md",
-    "zh-CN": "分别记录源文件检查、离线导出的文件对、宿主中的实际观察和玩家验收结果",
-    "en": "Record source, offline pair, host observation and player acceptance separately"
+    "zh-CN": "分别记录源码检查、离线成品对、真实酒馆运行表现与玩家验收结果",
+    "en": "Record source, offline export, live SillyTavern observation, and player acceptance separately"
   }
 }

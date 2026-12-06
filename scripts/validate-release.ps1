@@ -111,6 +111,33 @@ function Get-SkillFingerprint([string]$Directory) {
     }
 }
 
+function Get-SkillLocaleFingerprint([string]$Root, [string]$SkillName) {
+    $rows = [System.Collections.Generic.List[string]]::new()
+    foreach ($lang in @('en', 'zh-CN')) {
+        $dir = Join-Path $Root "locales/$lang/skills/$SkillName"
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) { continue }
+        $dirFull = [System.IO.Path]::GetFullPath($dir).TrimEnd([char]92, [char]47)
+        [string[]]$rels = @(foreach ($file in (Get-ChildItem -LiteralPath $dirFull -File -Recurse)) {
+            $file.FullName.Substring($dirFull.Length).TrimStart([char]92, [char]47).Replace([char]92, [char]47)
+        })
+        [System.Array]::Sort($rels, [System.StringComparer]::Ordinal)
+        foreach ($rel in $rels) {
+            $native = $rel.Replace([char]47, [System.IO.Path]::DirectorySeparatorChar)
+            $hash = Get-PortableFileHash (Join-Path $dirFull $native)
+            $rows.Add("$lang/$rel`t$hash")
+        }
+    }
+    if ($rows.Count -eq 0) { return 'none' }
+    $material = ($rows -join "`n") + "`n"
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($material)
+        return ([System.BitConverter]::ToString($algorithm.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $algorithm.Dispose()
+    }
+}
+
 $manifest = $null
 $manifestPath = Join-Path $PluginRoot '.codex-plugin\plugin.json'
 if (-not (Test-Path -LiteralPath $manifestPath)) {
@@ -275,6 +302,17 @@ if (-not (Test-Path -LiteralPath $installManifestPath -PathType Leaf)) {
                 }
             }
         }
+        if ($installManifest.antigravityPlugin) {
+            $agy = $installManifest.antigravityPlugin
+            if ([string]$agy.status -ne 'plugin-bundle') { Add-ValidationError "Unknown Antigravity plugin status: $($agy.status)" }
+            foreach ($agyPathValue in @($agy.packageManifest, $agy.logo, $agy.i18n, $agy.presetAgent, $agy.presetAgentZhCN, $agy.guide, $agy.buildScript)) {
+                $agyPath = [string]$agyPathValue
+                $resolvedAgyPath = [System.IO.Path]::GetFullPath((Join-Path $PluginRoot ($agyPath.Replace([char]47, [System.IO.Path]::DirectorySeparatorChar))))
+                if (-not $resolvedAgyPath.StartsWith($pluginRootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $resolvedAgyPath -PathType Leaf)) {
+                    Add-ValidationError "Antigravity plugin source path is missing or unsafe: $agyPath"
+                }
+            }
+        }
     } catch {
         Add-ValidationError "Invalid installation manifest: $($_.Exception.Message)"
     }
@@ -423,7 +461,11 @@ if (-not (Test-Path -LiteralPath $installGateTest -PathType Leaf)) {
     Add-ValidationError 'Installation gate test is missing.'
 } else {
     try {
-        $installGateOutput = (Invoke-NativeCapture -FilePath $installGateTest -NamedArguments @{ PluginRoot = $PluginRoot }).Output
+        $installGateRun = Invoke-NativeCapture -FilePath $installGateTest -NamedArguments @{ PluginRoot = $PluginRoot }
+        $installGateOutput = $installGateRun.Output
+        if ($installGateRun.ExitCode -and $installGateRun.ExitCode -ne 0) {
+            Add-ValidationError "Installation gate test exited with code $($installGateRun.ExitCode): $($installGateOutput -join ' ')"
+        }
     } catch {
         Add-ValidationError "Installation gate test failed: $($_.Exception.Message)"
     }
@@ -434,7 +476,11 @@ if (-not (Test-Path -LiteralPath $hostFrontDoorTest -PathType Leaf)) {
     Add-ValidationError 'Host Front Door test is missing.'
 } else {
     try {
-        $hostFrontDoorOutput = (Invoke-NativeCapture -FilePath $hostFrontDoorTest -NamedArguments @{ PluginRoot = $PluginRoot }).Output
+        $hostFrontDoorRun = Invoke-NativeCapture -FilePath $hostFrontDoorTest -NamedArguments @{ PluginRoot = $PluginRoot }
+        $hostFrontDoorOutput = $hostFrontDoorRun.Output
+        if ($hostFrontDoorRun.ExitCode -and $hostFrontDoorRun.ExitCode -ne 0) {
+            Add-ValidationError "Host Front Door test exited with code $($hostFrontDoorRun.ExitCode): $($hostFrontDoorOutput -join ' ')"
+        }
     } catch {
         Add-ValidationError "Host Front Door test failed: $($_.Exception.Message)"
     }
@@ -463,7 +509,7 @@ if (Test-Path -LiteralPath $workLibraryTests -PathType Leaf) {
     if (-not $workLibraryPython) {
         Add-ValidationError 'Python is required to validate the work-library tools.'
     } else {
-        $workLibraryRun = Invoke-NativeCapture -FilePath $workLibraryPython.Source -Arguments @('-B', $workLibraryTests)
+        $workLibraryRun = Invoke-NativeCapture -FilePath $workLibraryPython.Source -Arguments @('-X', 'utf8', '-B', $workLibraryTests)
         if ($workLibraryRun.ExitCode -ne 0) { Add-ValidationError "Work library tests failed: $($workLibraryRun.Output -join ' ')" }
     }
 }
@@ -473,6 +519,13 @@ if ($nodeFiles.Count -gt 0) {
     if (-not $nodeCommand) {
         Add-ValidationError 'Node.js is required to validate JavaScript files.'
     } else {
+        $agyBuilder = Join-Path $PluginRoot 'scripts\build-antigravity-plugin.mjs'
+        if (Test-Path -LiteralPath $agyBuilder -PathType Leaf) {
+            $agyCheckRun = Invoke-NativeCapture -FilePath $nodeCommand.Source -Arguments @($agyBuilder, '--check')
+            if ($agyCheckRun.ExitCode -ne 0) {
+                Add-ValidationError "Antigravity plugin source check failed: $($agyCheckRun.Output -join ' ')"
+            }
+        }
         $guidanceSync = Join-Path $PluginRoot 'scripts\sync-guidance.mjs'
         if (-not (Test-Path -LiteralPath $guidanceSync -PathType Leaf)) {
             Add-ValidationError 'Shared guidance synchronization check is missing.'
@@ -609,6 +662,7 @@ if (-not (Test-Path -LiteralPath $casePath -PathType Leaf) -or
                 if ($kind -cnotin @('forward', 'adversarial')) { throw "Unknown scoped replay case kind: $kind" }
                 $knownIds = if ($kind -eq 'forward') { $caseIds } else { $adversarialIds }
                 if ($id -cnotin $knownIds -or $receipts[$kind].ContainsKey($id) -or
+                    $row.pass -ne $true -or
                     $row.historicalResponseSha256 -cnotmatch '^[0-9a-f]{64}$' -or
                     -not [string]$row.rationale -or @($row.skills).Count -eq 0 -or
                     $row.disposition -cnotin @('retained', 'separately-replayed')) {
@@ -647,10 +701,12 @@ if (-not (Test-Path -LiteralPath $casePath -PathType Leaf) -or
             foreach ($item in $review.skills.PSObject.Properties) {
                 $name = [string]$item.Name
                 $history = $results.skillFingerprints.PSObject.Properties[$name]
+                $actualLocaleFingerprint = Get-SkillLocaleFingerprint $PluginRoot $name
                 if (-not $stale.ContainsKey($name) -or -not $history -or
                     $item.Value.historicalFingerprint -cne $history.Value -or
-                    $item.Value.reviewedFingerprint -cne $stale[$name]) {
-                    throw "Scoped source-review fingerprint does not match skill: $name"
+                    $item.Value.reviewedFingerprint -cne $stale[$name] -or
+                    $item.Value.reviewedLocaleFingerprint -cne $actualLocaleFingerprint) {
+                    throw "Scoped source-review fingerprint or locale fingerprint does not match skill: $name"
                 }
                 $required = @($cases.cases | Where-Object { $_.expectedPrimarySkill -ceq $name })
                 foreach ($case in $required) {
@@ -660,6 +716,9 @@ if (-not (Test-Path -LiteralPath $casePath -PathType Leaf) -or
                 }
                 if (-not @($receipts.adversarial.Values | Where-Object { $name -cin @($_.skills) }).Count) {
                     throw "Missing adversarial scoped source review for skill: $name"
+                }
+                if ($name -eq 'activate-tavernweave-soul' -and (-not $receipts.adversarial.ContainsKey('review-soul-three-item-truncation') -or $name -cnotin @($receipts.adversarial['review-soul-three-item-truncation'].skills))) {
+                    throw "Missing adversarial scoped source review for activate-tavernweave-soul case review-soul-three-item-truncation"
                 }
                 $reviewedSkills[$name] = $true
             }

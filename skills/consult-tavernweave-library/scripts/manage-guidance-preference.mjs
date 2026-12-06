@@ -42,7 +42,8 @@ function read(target) {
 
 export function resolveClientTarget(options) {
   if (!["codex", "claude", "antigravity"].includes(options.host)) throw new Error("仅支持 codex / claude / antigravity 客户端；DSH 尚无持久文件适配");
-  const rawRoot = options.scopeRoot === undefined && options.host === "antigravity"
+  const isReadOnlyCheck = (options.action || "check") === "check";
+  const rawRoot = options.scopeRoot === undefined && options.host === "antigravity" && isReadOnlyCheck
     ? path.join(os.homedir(), ".gemini")
     : options.scopeRoot;
   const root = absolute(rawRoot, "客户端全局目录");
@@ -50,7 +51,7 @@ export function resolveClientTarget(options) {
   if (fs.existsSync(root) && !fs.statSync(root).isDirectory()) throw new Error("客户端全局目录不是文件夹");
   if (options.host === "antigravity") {
     const { defaultTarget, resolveInstructions } = createRequire(import.meta.url)("./antigravity-instructions.cjs");
-    const target = options.target === undefined
+    const target = options.target === undefined && isReadOnlyCheck
       ? defaultTarget({ root, scope: "client", read, marker: begin })
       : absolute(options.target, "指令文件");
     return resolveInstructions({ root, target, scope: "client", read, marker: begin });

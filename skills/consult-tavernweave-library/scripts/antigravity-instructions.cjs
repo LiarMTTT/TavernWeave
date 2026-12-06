@@ -45,9 +45,15 @@ exports.resolveInstructions = function ({ root, target, scope, read, marker }) {
     if (read(manifest).exists) throw new Error(`Antigravity rules.json needs manual discovery review; no write: ${manifest}`);
     const ruleDirectory = path.join(directory, "rules");
     if (fs.existsSync(ruleDirectory)) {
-      if (fs.lstatSync(ruleDirectory).isSymbolicLink()) throw new Error(`Refusing linked Antigravity rules: ${ruleDirectory}`);
-      for (const name of fs.readdirSync(ruleDirectory).sort()) {
-        if (name.endsWith(".md")) candidates.add(path.join(ruleDirectory, name));
+      const ruleStat = fs.lstatSync(ruleDirectory);
+      if (ruleStat.isSymbolicLink()) throw new Error(`Refusing linked Antigravity rules: ${ruleDirectory}`);
+      if (ruleStat.isDirectory()) {
+        for (const entry of fs.readdirSync(ruleDirectory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+          if (!entry.name.endsWith(".md")) continue;
+          const entryPath = path.join(ruleDirectory, entry.name);
+          if (entry.isSymbolicLink()) throw new Error(`Refusing linked Antigravity rules: ${entryPath}`);
+          if (entry.isFile()) candidates.add(entryPath);
+        }
       }
     }
   }

@@ -51,7 +51,8 @@ function encode(text, bom) {
 export function resolveTarget(options) {
   if (!Object.hasOwn(HOST_FILES, options.host)) throw new Error("Supported hosts are codex, claude and antigravity; DSH persistence is unavailable");
   if (!["workspace", "client"].includes(options.scope)) throw new Error("scope must be workspace or client");
-  const rawRoot = options.scopeRoot === undefined && options.host === "antigravity"
+  const isReadOnlyCheck = (options.action || "check") === "check";
+  const rawRoot = options.scopeRoot === undefined && options.host === "antigravity" && isReadOnlyCheck
     ? (options.scope === "client" ? path.join(os.homedir(), ".gemini") : process.cwd())
     : options.scopeRoot;
   const root = absolute(rawRoot, "scope root");
@@ -61,7 +62,7 @@ export function resolveTarget(options) {
   }
   if (options.host === "antigravity") {
     const { defaultTarget, resolveInstructions } = createRequire(import.meta.url)("../../consult-tavernweave-library/scripts/antigravity-instructions.cjs");
-    const target = options.target === undefined
+    const target = options.target === undefined && isReadOnlyCheck
       ? defaultTarget({ root, scope: options.scope, read, marker: begin })
       : absolute(options.target, "target");
     noLinks(target);

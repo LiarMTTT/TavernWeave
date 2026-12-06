@@ -16,6 +16,8 @@ const readCore = (file, marker) => {
 
 // The long guidance core feeds the Host Front Door; the compact English entry is injected per skill.
 const guidanceCore = readCore("skills/consult-tavernweave-library/references/communication-and-guidance.md", "tw-guidance-core");
+const enGuidanceCorePath = "locales/en/skills/consult-tavernweave-library/references/communication-and-guidance.md";
+const enGuidanceCore = fs.existsSync(path.join(root, enGuidanceCorePath)) ? readCore(enGuidanceCorePath, "tw-guidance-core") : null;
 const pluginCore = readCore("skills/consult-tavernweave-library/references/plugin-runtime.md", "tw-plugin-runtime-core");
 const pluginSourceLink = "](plugin-runtime.md)";
 if (!pluginCore.includes(pluginSourceLink)) throw new Error("Plugin runtime core must link to plugin-runtime.md so per-skill references can be resolved");
@@ -39,6 +41,12 @@ const addTarget = (file, marker, body) => {
 
 // Existing behavior: the Host Front Door keeps the long shared guidance core.
 addTarget("host-adapters/tavernweave-front-door.md", "tw-guidance-generated", guidanceCore);
+if (fs.existsSync(path.join(root, "locales/zh-CN/host-adapters/tavernweave-front-door.md"))) {
+  addTarget("locales/zh-CN/host-adapters/tavernweave-front-door.md", "tw-guidance-generated", guidanceCore);
+}
+if (enGuidanceCore && fs.existsSync(path.join(root, "locales/en/host-adapters/tavernweave-front-door.md"))) {
+  addTarget("locales/en/host-adapters/tavernweave-front-door.md", "tw-guidance-generated", enGuidanceCore);
+}
 const skills = fs.readdirSync(path.join(root, "skills"), { withFileTypes: true })
   .filter(item => item.isDirectory())
   .map(item => item.name)

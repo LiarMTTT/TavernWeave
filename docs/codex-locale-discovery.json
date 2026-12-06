@@ -1,5 +1,7 @@
 {
   "observed": "2026-12-06",
+  "status": "historical-pre-rewrite-baseline",
+  "stalenessNote": "Observed on an earlier 2026-12-06 bilingual draft before subsequent tavern-card-builder and worldbook reference rewrites; the installedReferences byte counts and SHA-256 digests below reflect that observed draft, not the current commit. Re-run Codex skills/list discovery to refresh.",
   "host": "Windows, packaged Codex app-server",
   "protocol": "initialize, initialized, skills/list(cwds=[project], forceReload=true)",
   "scope": "Two separate temporary trusted projects. Each had one standalone install under .agents/skills and an isolated Codex configuration. Existing personal copies were disabled by absolute SKILL.md path in that configuration.",
