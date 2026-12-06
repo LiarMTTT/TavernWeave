@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and verify the two native TavernWeave plugin ZIPs from one Git commit.
+"""Build and verify the native TavernWeave plugin ZIPs from one Git commit.
 
 Only committed blobs are packaged. The output directory must be new and outside
 the source checkout. This is an offline compatibility check, not host acceptance.
@@ -21,11 +21,12 @@ ROOT = "tavernweave-agent-skills/"
 COMMON_FILES = {
     "tavernweave-install-manifest.json", "README.md", "CHANGELOG.md",
     "LICENSE", "THIRD_PARTY_NOTICES.md",
+    "scripts/install-codex-skills.py",
     "scripts/install-tavernweave.ps1", "scripts/verify-install.ps1",
     "scripts/manage-host-front-door.ps1", "scripts/sync-guidance.mjs",
 }
 MANIFESTS = {"Codex": ".codex-plugin/plugin.json", "Claude-ZCode": ".claude-plugin/plugin.json"}
-CODEX_ONLY = {"scripts/register-local.ps1", "scripts/install-codex-skills.py"}
+CODEX_ONLY = {"scripts/register-local.ps1"}
 CODEX_LOCALE_FILES = {"scripts/check-codex-locales.py"}
 # Claude Code plugin components discovered at the plugin root; Codex never receives them.
 CLAUDE_ONLY_PREFIXES = ("hooks/", "agents/")
@@ -120,6 +121,50 @@ def text_field(value, limit, label, single_line=False):
         require("\n" not in value and "\r" not in value, f"{label} must be one line")
 
 
+def is_allowed_locale_skill_relative(skill_name, rel_posix):
+    return (
+        rel_posix in ("SKILL.md", "agents/openai.yaml")
+        or (skill_name == "tavern-card-builder" and rel_posix == "authoring-detail.md")
+        or (rel_posix.startswith("references/") and rel_posix.endswith(".md"))
+    )
+
+
+def localize_library_payload(payload, localized_rel_paths, language):
+    library_prefix = "skills/consult-tavernweave-library/"
+    manifest_key = library_prefix + "references/library-manifest.json"
+    if manifest_key not in payload or not localized_rel_paths:
+        return
+    manifest = json.loads(payload[manifest_key][1].decode("utf-8-sig"))
+    changed = False
+    for item in manifest.get("documents", []):
+        doc_rel = item["path"]
+        if doc_rel not in localized_rel_paths:
+            continue
+        doc_key = library_prefix + doc_rel
+        localized = payload[doc_key][1].replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        item.update(
+            language=language,
+            translatedFromHash=item["targetHash"],
+            bytes=len(localized),
+            targetHash=hashlib.sha256(localized).hexdigest(),
+        )
+        changed = True
+    if not changed:
+        return
+    picker_rel = "assets/picker/manifest-data.js"
+    picker = {
+        key: manifest[key]
+        for key in ("schemaVersion", "snapshotVersion", "expectedCounts", "screening", "sourceFiles", "documents")
+    }
+    compact = json.dumps(picker, ensure_ascii=False, separators=(",", ":"))
+    picker_bytes = ("window.TW_LIBRARY_MANIFEST = " + compact + ";\n").encode("utf-8")
+    asset = next(row for row in manifest["assets"] if row["path"] == picker_rel)
+    asset.update(hash=hashlib.sha256(picker_bytes).hexdigest(), bytes=len(picker_bytes))
+    payload[library_prefix + picker_rel] = ("100644", picker_bytes, "generated")
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    payload[manifest_key] = ("100644", manifest_bytes, "generated")
+
+
 def validate_source(contents, selected, tracked=None):
     install = json_object(contents["tavernweave-install-manifest.json"], "install manifest")
     manifests = {host: json_object(contents[path], path) for host, path in MANIFESTS.items()}
@@ -144,6 +189,13 @@ def validate_source(contents, selected, tracked=None):
         for language in install["codexSkillLanguages"]:
             require(f"locales/{language}/host-adapters/tavernweave-front-door.md" in selected,
                     f"missing {language} front door")
+        for name in selected:
+            if name.startswith(("locales/en/skills/", "locales/zh-CN/skills/")):
+                parts = name.split("/")
+                require(len(parts) >= 4 and parts[3] in skills, f"unknown localized skill: {name}")
+                rel_posix = "/".join(parts[4:])
+                require(is_allowed_locale_skill_relative(parts[3], rel_posix),
+                        f"locale cannot replace executable or machine data: {name}")
         localized = {name.split("/", 2)[2] for name in selected
                      if name.startswith(("locales/en/", "locales/zh-CN/"))}
         revisions = json_object(contents[catalogue], catalogue)
@@ -328,11 +380,18 @@ def build_antigravity_payload(language, install, version, contents, selected):
         if name.startswith("skills/") and not re.fullmatch(r"skills/[^/]+/agents/openai\.yaml", name):
             payload[name] = (selected[name][0], contents[name], selected[name][2])
     prefix = f"locales/{language}/skills/"
+    library_localized = set()
     for name in sorted(selected):
         if name.startswith(prefix):
             rel = name[len(f"locales/{language}/"):]
+            parts = rel.split("/")
+            require(len(parts) >= 3 and is_allowed_locale_skill_relative(parts[1], "/".join(parts[2:])),
+                    f"locale cannot replace executable or machine data: {name}")
             if not re.fullmatch(r"skills/[^/]+/agents/openai\.yaml", rel):
                 payload[rel] = (selected[name][0], contents[name], selected[name][2])
+                if parts[1] == "consult-tavernweave-library":
+                    library_localized.add("/".join(parts[2:]))
+    localize_library_payload(payload, library_localized, language)
     for common_doc in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
         payload[common_doc] = (selected[common_doc][0], contents[common_doc], selected[common_doc][2])
     guide = agy["guide"]
@@ -364,6 +423,30 @@ def build_antigravity_payload(language, install, version, contents, selected):
     }
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     payload["plugin.json"] = ("100644", manifest_bytes, "generated")
+    skills = list(install.get("skills", []))
+    receipt = {
+        "schemaVersion": 2,
+        "host": "antigravity",
+        "package": manifest["name"],
+        "version": version,
+        "language": language,
+        "manifest": "plugin.json",
+        "logo": "assets/logo.svg",
+        "skillCount": len(skills),
+        "skills": skills,
+        "frontDoor": "rules/AGENTS.md",
+        "agent": "agents/tavernweave.md",
+        "hooks": [],
+        "source": "committed Git blobs only",
+        "nativeValidation": "not-run",
+        "hostLoading": "not-verified",
+        "humanAcceptance": "not-verified",
+    }
+    payload["build-receipt.json"] = (
+        "100644",
+        (json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+        "generated",
+    )
     return payload
 
 
@@ -395,7 +478,6 @@ def build(repo, ref, output_dir):
                 chosen -= {name for name in chosen if name.startswith(CLAUDE_ONLY_PREFIXES)}
             else:
                 chosen -= CODEX_ONLY | CODEX_LOCALE_FILES
-                chosen -= {name for name in chosen if name.startswith("locales/")}
             target = temp / names[host]
             write_zip(target, chosen, contents, selected, stamp)
             inventories[host] = verify_zip(target, chosen, contents, selected)

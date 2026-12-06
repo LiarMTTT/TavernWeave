@@ -90,8 +90,9 @@ foreach ($skillName in $expectedSkills) {
 
 if ($Layout -eq 'auto') {
     $hasPluginSkills = Test-Path -LiteralPath (Join-Path $TargetRoot 'skills') -PathType Container
-    $hasPluginManifest = (Test-Path -LiteralPath (Join-Path $TargetRoot '.codex-plugin\plugin.json') -PathType Leaf) -or
-        (Test-Path -LiteralPath (Join-Path $TargetRoot '.claude-plugin\plugin.json') -PathType Leaf)
+    $hasPluginManifest = (Test-Path -LiteralPath (Join-Path $TargetRoot '.codex-plugin/plugin.json') -PathType Leaf) -or
+        (Test-Path -LiteralPath (Join-Path $TargetRoot '.claude-plugin/plugin.json') -PathType Leaf) -or
+        (Test-Path -LiteralPath (Join-Path $TargetRoot 'plugin.json') -PathType Leaf)
     $Layout = if ($hasPluginSkills -and $hasPluginManifest) { 'plugin' } else { 'skills' }
 }
 
@@ -106,12 +107,36 @@ if (Test-Path -LiteralPath $targetSkillRoot -PathType Container) {
 $presentSkills = [System.Collections.Generic.List[string]]::new()
 $missingSkills = [System.Collections.Generic.List[string]]::new()
 $driftedSkills = [System.Collections.Generic.List[string]]::new()
+function Resolve-PythonCommand {
+    foreach ($candidate in @('python3', 'python')) {
+        foreach ($cmd in @(Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue)) {
+            if ($cmd.Source -match '[\\/]WindowsApps[\\/]') { continue }
+            $ver = & $cmd.Source -c "import sys; print(int(sys.version_info >= (3, 9)))" 2>$null
+            if ($LASTEXITCODE -eq 0 -and ($ver -join '').Trim() -eq '1') {
+                return [pscustomobject]@{ Path = $cmd.Source; PrefixArgs = @() }
+            }
+        }
+    }
+    $pyLauncher = Get-Command py -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pyLauncher) {
+        $ver = & $pyLauncher.Source -3 -c "import sys; print(int(sys.version_info >= (3, 9)))" 2>$null
+        if ($LASTEXITCODE -eq 0 -and ($ver -join '').Trim() -eq '1') {
+            return [pscustomobject]@{ Path = $pyLauncher.Source; PrefixArgs = @('-3') }
+        }
+    }
+    throw 'Python 3.9+ is required to verify a localized installation.'
+}
+
 $languageReceipt = $null
 $languageRecord = Join-Path (Split-Path -Parent $targetSkillRoot) '.tavernweave-language.json'
 if ($Layout -eq 'skills' -and (Test-Path -LiteralPath $languageRecord -PathType Leaf)) {
-    $python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $portableInstaller = Join-Path $PluginRoot 'scripts/install-codex-skills.py'
-    $report = & $python -X utf8 -B $portableInstaller --plugin-root $PluginRoot --target $targetSkillRoot --verify
+    if (-not (Test-Path -LiteralPath $portableInstaller -PathType Leaf)) {
+        throw "Localized installation verifier is missing from this bundle: $portableInstaller"
+    }
+    $python = Resolve-PythonCommand
+    $verifyArgs = @($python.PrefixArgs + @('-X', 'utf8', '-B', $portableInstaller, '--plugin-root', $PluginRoot, '--target', $targetSkillRoot, '--verify'))
+    $report = & $python.Path @verifyArgs
     if (-not $report) { throw 'Cannot verify the recorded installation language.' }
     $languageReceipt = ($report | Out-String) | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -and $languageReceipt.status -ne 'verification-failed') { throw 'Installation language verification failed.' }
@@ -143,7 +168,7 @@ foreach ($requiredPathValue in @($installManifest.requiredPaths)) {
 $manifestVersionMismatches = [System.Collections.Generic.List[string]]::new()
 $codexCachebusterVersion = $null
 if ($Layout -eq 'plugin') {
-    foreach ($relativeManifest in @('.codex-plugin\plugin.json', '.claude-plugin\plugin.json')) {
+    foreach ($relativeManifest in @('.codex-plugin/plugin.json', '.claude-plugin/plugin.json', 'plugin.json')) {
         $targetManifestPath = Join-Path $TargetRoot $relativeManifest
         if (Test-Path -LiteralPath $targetManifestPath -PathType Leaf) {
             $targetManifest = Get-Content -LiteralPath $targetManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -151,7 +176,7 @@ if ($Layout -eq 'plugin') {
             $expectedVersion = [string]$installManifest.version
             # Codex's local plugin updater appends this discovery-cache suffix.
             # Accept it only for the Codex manifest and the exact product version.
-            $isCodexCachebuster = $relativeManifest -eq '.codex-plugin\plugin.json' -and
+            $isCodexCachebuster = $relativeManifest -eq '.codex-plugin/plugin.json' -and
                 $targetVersion -cmatch ('^' + [regex]::Escape($expectedVersion) + '\+codex\.[a-z0-9]+(?:-[a-z0-9]+)*$')
             if ($isCodexCachebuster) { $codexCachebusterVersion = $targetVersion }
             if ($targetVersion -cne $expectedVersion -and -not $isCodexCachebuster) {
@@ -165,7 +190,7 @@ $extraTargetDirectories = @($targetDirectories | Where-Object { $_ -notin $expec
 $matchedSkills = @($presentSkills | Where-Object { $_ -notin $driftedSkills })
 $frontDoorReceipt = $null
 if ($AgentHost -ne 'None') {
-    $frontDoorManager = Join-Path $PluginRoot 'scripts\manage-host-front-door.ps1'
+    $frontDoorManager = Join-Path $PluginRoot 'scripts/manage-host-front-door.ps1'
     if (-not (Test-Path -LiteralPath $frontDoorManager -PathType Leaf)) {
         throw "Host Front Door manager is missing: $frontDoorManager"
     }

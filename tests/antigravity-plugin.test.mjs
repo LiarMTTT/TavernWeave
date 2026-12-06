@@ -45,10 +45,30 @@ test("AGY package builds clean zh-CN and en standalone bundles with root plugin.
 
     const builtSkillFiles = files(path.join(output, "skills"));
     assert.equal(builtSkillFiles.some(f => f.replace(/\\/gu, "/").endsWith("/agents/openai.yaml")), false);
+    const localizedSnapshotGenerated = new Set([
+      "consult-tavernweave-library/references/library-manifest.json",
+      "consult-tavernweave-library/assets/picker/manifest-data.js",
+    ]);
     for (const rel of builtSkillFiles) {
+      const relPosix = rel.replace(/\\/gu, "/");
+      if (language === "en" && localizedSnapshotGenerated.has(relPosix)) continue;
       const overlayPath = path.join(root, "locales", language, "skills", rel);
       const sourcePath = fs.existsSync(overlayPath) ? overlayPath : path.join(root, "skills", rel);
       assert.deepEqual(fs.readFileSync(path.join(output, "skills", rel)), fs.readFileSync(sourcePath), `${language}:${rel}`);
+    }
+
+    const validateOut = execFileSync(process.execPath, [
+      path.join(output, "skills", "consult-tavernweave-library", "scripts", "validate-library.mjs"),
+    ], { encoding: "utf8" });
+    assert.match(validateOut, /^Library valid:/u, `${language} built AGY bundle failed validate-library.mjs`);
+    if (language === "en") {
+      const libManifest = JSON.parse(fs.readFileSync(
+        path.join(output, "skills", "consult-tavernweave-library", "references", "library-manifest.json"),
+        "utf8",
+      ));
+      const a0 = libManifest.documents.find(doc => doc.id === "ST-A0");
+      assert.equal(a0.language, "en");
+      assert.ok(a0.translatedFromHash && a0.translatedFromHash !== a0.targetHash);
     }
 
     const manifest = JSON.parse(fs.readFileSync(path.join(output, "plugin.json"), "utf8"));
@@ -97,14 +117,25 @@ test("AGY package builds clean zh-CN and en standalone bundles with root plugin.
   assert.equal(policy.statusAfter, "missing-file");
   assert.equal(fs.existsSync(scopeRoot), false);
 
-  // If local agy CLI is installed, verify strict validation has zero findings.
-  const agyProbe = spawnSync(process.platform === "win32" ? "agy.exe" : "agy", ["plugin", "validate", zhOut, "--strict", "--json"], { encoding: "utf8" });
-  if (!agyProbe.error && agyProbe.status === 0 && agyProbe.stdout.trim().startsWith("{")) {
-    const report = JSON.parse(agyProbe.stdout);
-    assert.equal(report.components.skills, 23);
-    assert.equal(report.components.agents, 1);
-    assert.equal(report.components.rules, 1);
-    assert.deepEqual(report.findings, []);
+  // If local agy CLI is installed, verify strict validation has zero findings on BOTH zh-CN and en bundles.
+  const agyCmd = process.platform === "win32" ? "agy.exe" : "agy";
+  for (const language of ["zh-CN", "en"]) {
+    const bundleDir = path.join(base, `plugin-${language}`);
+    const agyProbe = spawnSync(agyCmd, ["plugin", "validate", bundleDir, "--strict", "--json"], { encoding: "utf8" });
+    if (agyProbe.error?.code === "ENOENT") break;
+    assert.equal(agyProbe.error, undefined, `agy CLI error (${language}): ${agyProbe.error?.message}`);
+    assert.equal(agyProbe.status, 0, `agy plugin validate --strict failed (${language}):\n${agyProbe.stdout}\n${agyProbe.stderr}`);
+    const trimmed = agyProbe.stdout.trim();
+    if (trimmed.startsWith("{")) {
+      const report = JSON.parse(trimmed);
+      assert.equal(report.components.skills, 23);
+      assert.equal(report.components.agents, 1);
+      assert.equal(report.components.rules, 1);
+      assert.deepEqual(report.findings, [], `agy plugin validate reported findings (${language})`);
+    } else {
+      assert.match(trimmed, /\[ok\]/iu, `unexpected agy plugin validate text output (${language}): ${trimmed}`);
+      assert.doesNotMatch(trimmed, /\[(error|warn)\]/iu, `agy plugin validate reported error/warn (${language}): ${trimmed}`);
+    }
   }
 });
 
@@ -140,4 +171,13 @@ test("building never replaces an existing package or follows linked output", t =
   assert.throws(() => build(path.join(linked, "new")), /linked output/u);
   assert.throws(() => build(path.join(root, "skills", "not-an-output")), /outside the source/u);
   assert.equal(inspectSource().install.antigravityPlugin.status, "plugin-bundle");
+});
+
+test("AGY CLI rejects combining --check and --diagnose-env", () => {
+  const probe = spawnSync(process.execPath, [
+    path.join(root, "scripts", "build-antigravity-plugin.mjs"),
+    "--check", "--diagnose-env",
+  ], { encoding: "utf8" });
+  assert.notEqual(probe.status, 0);
+  assert.match(probe.stderr, /Cannot combine --check with --diagnose-env/u);
 });

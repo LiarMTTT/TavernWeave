@@ -1,5 +1,8 @@
 name: validate
 
+permissions:
+  contents: read
+
 on:
   push:
   pull_request:
@@ -24,6 +27,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           python -B -m unittest discover -s tests -p 'test_card*.py'
+          python -B skills/sillytavern-card-pipeline/tests/test_starter.py
+          python -B tests/test_first_card_outline.py
           python -B tests/test_v2_distribution.py
           python -B scripts/check-codex-locales.py
           node --test tests/card-runtime-v2.test.mjs
@@ -44,18 +49,22 @@ jobs:
           ./scripts/validate-release.ps1 -TestRoot (Join-Path $env:RUNNER_TEMP "tw-release-tests-ps51")
       - name: Compile Python helpers
         shell: pwsh
+        env:
+          PYTHONUTF8: '1'
         run: |
-          $files = Get-ChildItem -LiteralPath ./skills -Filter *.py -File -Recurse
+          $files = @(Get-ChildItem -LiteralPath ./skills, ./scripts -Filter *.py -File -Recurse)
           foreach ($file in $files) {
             python -m py_compile $file.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: Run bundled Python tests
         shell: pwsh
+        env:
+          PYTHONUTF8: '1'
         run: |
           $tests = Get-ChildItem -LiteralPath ./skills -Filter test_*.py -File -Recurse
           foreach ($test in $tests) {
-            python $test.FullName
+            python -B $test.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           python -B tests/test_first_card_outline.py
@@ -86,6 +95,29 @@ jobs:
           mkdir -p "$TW_TEST_ROOT"
           python -B tests/test_plugin_packages.py
           python -B scripts/build-plugin-packages.py --repo "$GITHUB_WORKSPACE" --ref HEAD --output-dir "$RUNNER_TEMP/plugin-packages"
+          python -B - <<'PY'
+          import json, os, pathlib, subprocess, tempfile, zipfile
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "plugin-packages"
+          receipt = json.loads((out / "package-receipt.json").read_text(encoding="utf-8"))
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_path = pathlib.Path(tmp)
+              for key in ("Antigravity", "Antigravity-en"):
+                  dest = tmp_path / key
+                  with zipfile.ZipFile(out / receipt["archives"][key]["file"]) as zf:
+                      zf.extractall(dest)
+                  root = dest / "tavernweave-agent-skills"
+                  assert (root / "build-receipt.json").is_file(), f"{key} missing build-receipt.json"
+                  subprocess.run(["node", str(root / "skills/consult-tavernweave-library/scripts/validate-library.mjs")], check=True)
+              claude_dest = tmp_path / "Claude-ZCode"
+              with zipfile.ZipFile(out / receipt["archives"]["Claude-ZCode"]["file"]) as zf:
+                  zf.extractall(claude_dest)
+              croot = claude_dest / "tavernweave-agent-skills"
+              assert (croot / "scripts/install-codex-skills.py").is_file()
+              assert (croot / "locales/zh-CN/host-adapters/tavernweave-front-door.md").is_file()
+          PY
+      - name: Check Claude and DSH plugin tests on Linux
+        run: |
+          node --test tests/claude-plugin.test.mjs tests/dsh-plugin.test.mjs
       - name: Check Codex skills-only installation
         env:
           PYTHONUTF8: '1'

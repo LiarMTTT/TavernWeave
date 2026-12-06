@@ -106,17 +106,40 @@ function Invoke-HostFrontDoorStep([bool]$PreviewOnly = $false) {
     & $frontDoorManager @managerArgs
 }
 
+function Resolve-PythonCommand {
+    foreach ($candidate in @('python3', 'python')) {
+        foreach ($cmd in @(Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue)) {
+            if ($cmd.Source -match '[\\/]WindowsApps[\\/]') { continue }
+            $ver = & $cmd.Source -c "import sys; print(int(sys.version_info >= (3, 9)))" 2>$null
+            if ($LASTEXITCODE -eq 0 -and ($ver -join '').Trim() -eq '1') {
+                return [pscustomobject]@{ Path = $cmd.Source; PrefixArgs = @() }
+            }
+        }
+    }
+    $pyLauncher = Get-Command py -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pyLauncher) {
+        $ver = & $pyLauncher.Source -3 -c "import sys; print(int(sys.version_info >= (3, 9)))" 2>$null
+        if ($LASTEXITCODE -eq 0 -and ($ver -join '').Trim() -eq '1') {
+            return [pscustomobject]@{ Path = $pyLauncher.Source; PrefixArgs = @('-3') }
+        }
+    }
+    throw 'Python 3.9+ is required for bilingual skill installation. Install Python 3.9+ and ensure python3/python/py is on PATH.'
+}
+
 $portableInstaller = Join-Path $PluginRoot 'scripts/install-codex-skills.py'
 $supportsLanguage = Test-Path -LiteralPath $portableInstaller -PathType Leaf
 if ($supportsLanguage) {
-    $python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-    $installArgs = @('-X', 'utf8', '-B', $portableInstaller, '--plugin-root', $PluginRoot, '--target', $TargetSkillRoot)
+    $python = Resolve-PythonCommand
+    $installArgs = @($python.PrefixArgs + @('-X', 'utf8', '-B', $portableInstaller, '--plugin-root', $PluginRoot, '--target', $TargetSkillRoot))
     if ($Language) { $installArgs += @('--language', $Language) }
     if ($Replace) { $installArgs += '--replace' }
     $apply = $PSCmdlet.ShouldProcess($TargetSkillRoot, 'Install selected TavernWeave skill language')
     if ($apply) { $installArgs += '--apply' }
-    & $python @installArgs
+    & $python.Path @installArgs
     if ($LASTEXITCODE -ne 0) { throw 'Skill installation failed. Review the preview before replacing changes.' }
+    if ($KeepBackup) {
+        Write-Output 'Note: replaced skills are automatically retained in the backup directory reported above (outside the scanned skills tree).'
+    }
     Invoke-HostFrontDoorStep -PreviewOnly (-not $apply)
     return
 }

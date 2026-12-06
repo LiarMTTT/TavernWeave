@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +9,79 @@ export const LANGUAGES = Object.freeze(["zh-CN", "en"]);
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (root, name) => fs.readFileSync(path.join(root, name), "utf8").replace(/^\uFEFF/u, "");
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
+const sha256 = buffer => crypto.createHash("sha256").update(buffer).digest("hex");
+
+function isAllowedLocaleSkillRelative(skillName, relPosix) {
+  return relPosix === "SKILL.md"
+    || relPosix === "agents/openai.yaml"
+    || (skillName === "tavern-card-builder" && relPosix === "authoring-detail.md")
+    || (relPosix.startsWith("references/") && relPosix.endsWith(".md"));
+}
+
+function collectLocaleSkillOverlays(root, skillName, language) {
+  const overlayDir = path.join(root, "locales", language, "skills", skillName);
+  const files = [];
+  if (!fs.existsSync(overlayDir)) return files;
+  const walk = current => {
+    const stat = fs.lstatSync(current);
+    requireValue(!stat.isSymbolicLink(), `Refusing linked locale source: ${current}`);
+    if (stat.isDirectory()) {
+      for (const entry of fs.readdirSync(current)) walk(path.join(current, entry));
+      return;
+    }
+    const relPosix = path.relative(overlayDir, current).split(path.sep).join("/");
+    requireValue(isAllowedLocaleSkillRelative(skillName, relPosix), `Locale cannot replace executable or machine data: ${current}`);
+    requireValue(fs.existsSync(path.join(root, "skills", skillName, relPosix)), `Locale has no matching original: ${current}`);
+    files.push({ source: current, relPosix });
+  };
+  walk(overlayDir);
+  return files;
+}
+
+function checkSourceRevisions(root, install) {
+  const catalog = install.codexLocaleReview;
+  if (!catalog) return;
+  requireValue(catalog === "locales/reviewed-sources.json", "Invalid locale review catalog");
+  const revisions = JSON.parse(read(root, catalog));
+  requireValue(revisions && typeof revisions === "object" && Object.keys(revisions).length > 0, "Missing reviewed locale sources");
+  for (const [relative, expected] of Object.entries(revisions)) {
+    const parts = relative.split("/");
+    requireValue(["skills", "host-adapters"].includes(parts[0]) && parts.every(p => p && p !== "." && p !== "..")
+      && !relative.includes(":") && !relative.includes("\\"), `Invalid reviewed locale path: ${relative}`);
+    const fullPath = path.join(root, relative);
+    requireValue(fs.existsSync(fullPath) && !fs.lstatSync(fullPath).isSymbolicLink(), `Missing or linked reviewed locale source: ${relative}`);
+    const normalized = Buffer.from(fs.readFileSync(fullPath, "utf8").replace(/\r\n?/gu, "\n"), "utf8");
+    requireValue(sha256(normalized) === expected, `Stale locale source revision: ${relative}`);
+  }
+}
+
+function localizeLibrarySnapshot(destLibraryDir, localizedRelPaths, language) {
+  const manifestFile = path.join(destLibraryDir, "references", "library-manifest.json");
+  if (!fs.existsSync(manifestFile) || localizedRelPaths.size === 0) return;
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8").replace(/^\uFEFF/u, ""));
+  let changed = false;
+  for (const item of manifest.documents || []) {
+    if (!localizedRelPaths.has(item.path)) continue;
+    const docFile = path.join(destLibraryDir, item.path);
+    const normalized = Buffer.from(fs.readFileSync(docFile, "utf8").replace(/\r\n?/gu, "\n"), "utf8");
+    item.language = language;
+    item.translatedFromHash = item.targetHash;
+    item.bytes = normalized.length;
+    item.targetHash = sha256(normalized);
+    changed = true;
+  }
+  if (!changed) return;
+  const pickerRel = "assets/picker/manifest-data.js";
+  const pickerKeys = ["schemaVersion", "snapshotVersion", "expectedCounts", "screening", "sourceFiles", "documents"];
+  const picker = Object.fromEntries(pickerKeys.map(key => [key, manifest[key]]));
+  const pickerBytes = Buffer.from(`window.TW_LIBRARY_MANIFEST = ${JSON.stringify(picker)};\n`, "utf8");
+  const asset = (manifest.assets || []).find(row => row.path === pickerRel);
+  requireValue(Boolean(asset), `Missing library asset entry: ${pickerRel}`);
+  asset.hash = sha256(pickerBytes);
+  asset.bytes = pickerBytes.length;
+  fs.writeFileSync(path.join(destLibraryDir, pickerRel), pickerBytes);
+  fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+}
 
 function isExcludedSkillFile(filePath, skillRoot) {
   const base = path.basename(filePath);
@@ -31,12 +105,15 @@ export function inspectSource(root = repository, language = "zh-CN") {
   requireValue(localeMeta && typeof localeMeta === "object", `Missing Antigravity i18n entry for ${language}`);
   requireValue(fs.existsSync(path.join(root, localeMeta.presetAgent)), `Missing Antigravity preset agent: ${localeMeta.presetAgent}`);
 
+  checkSourceRevisions(root, install);
   const skills = fs.readdirSync(path.join(root, "skills"), { withFileTypes: true })
     .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   requireValue(install.skillCount === skills.length && JSON.stringify(install.skills) === JSON.stringify(skills), "Skill inventory mismatch");
+  const localeOverlays = new Map();
   for (const skill of skills) {
     requireValue(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(skill), "Unsafe skill directory name");
     requireValue(fs.existsSync(path.join(root, "skills", skill, "SKILL.md")), `Missing skill: ${skill}`);
+    localeOverlays.set(skill, collectLocaleSkillOverlays(root, skill, language));
   }
 
   const localizedFrontDoorRel = path.posix.join("locales", language, install.hostFrontDoor.managedBlock);
@@ -56,7 +133,7 @@ export function inspectSource(root = repository, language = "zh-CN") {
     logo: "assets/logo.svg",
     suggestedPrompts: localeMeta.suggestedPrompts,
   };
-  return { install, adapter, language, skills, rules, agentSource: localeMeta.presetAgent, manifest };
+  return { install, adapter, language, skills, localeOverlays, rules, agentSource: localeMeta.presetAgent, manifest };
 }
 
 function copyTree(source, destination, rootForFilter = source) {
@@ -108,9 +185,16 @@ export function build(output, root = repository, options = {}) {
       const baseSkill = path.join(root, "skills", skill);
       const destSkill = path.join(stage, "skills", skill);
       copyTree(baseSkill, destSkill, baseSkill);
-      const overlaySkill = path.join(root, "locales", language, "skills", skill);
-      if (fs.existsSync(overlaySkill)) {
-        copyTree(overlaySkill, destSkill, overlaySkill);
+      const localizedRelPaths = new Set();
+      for (const { source: overlayFile, relPosix } of source.localeOverlays.get(skill) || []) {
+        if (relPosix === "agents/openai.yaml") continue;
+        const destFile = path.join(destSkill, ...relPosix.split("/"));
+        fs.mkdirSync(path.dirname(destFile), { recursive: true });
+        fs.copyFileSync(overlayFile, destFile);
+        localizedRelPaths.add(relPosix);
+      }
+      if (skill === "consult-tavernweave-library") {
+        localizeLibrarySnapshot(destSkill, localizedRelPaths, language);
       }
       pruneEmptyDirs(destSkill);
     }
@@ -184,6 +268,7 @@ function parseCli(args) {
     throw new Error("Usage: build-antigravity-plugin.mjs [--check] [--diagnose-env] [--language zh-CN|en] [--output-dir <new-directory>]");
   }
   requireValue(!(parsed.check && parsed.outputDir) && !(parsed.diagnoseEnv && parsed.outputDir), "Cannot combine --check or --diagnose-env with --output-dir");
+  requireValue(!(parsed.check && parsed.diagnoseEnv), "Cannot combine --check with --diagnose-env");
   return parsed;
 }
 

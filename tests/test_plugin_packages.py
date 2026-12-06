@@ -174,7 +174,15 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(self.output / "TavernWeave-Codex-v1.9.1.zip") as codex, \
                 zipfile.ZipFile(self.output / "TavernWeave-Claude-ZCode-v1.9.1.zip") as claude:
             self.assertIn(packager.ROOT + "locales/reviewed-sources.json", codex.namelist())
-            self.assertFalse(any("/locales/" in path for path in claude.namelist()))
+            self.assertIn(packager.ROOT + "locales/reviewed-sources.json", claude.namelist())
+            self.assertIn(packager.ROOT + "scripts/install-codex-skills.py", claude.namelist())
+            self.assertNotIn(packager.ROOT + "scripts/register-local.ps1", claude.namelist())
+        malicious = self.repo / "locales/zh-CN/skills/consult-tavernweave-library/evil.py"
+        malicious.write_text("print('bad')\n", encoding="utf-8")
+        commit = self.commit()
+        with self.assertRaisesRegex(ValueError, "cannot replace executable"):
+            packager.build(self.repo, commit, self.base / "malicious-locale")
+        malicious.unlink()
         (self.repo / "host-adapters/tavernweave-front-door.md").write_bytes(b"Changed common rule\n")
         commit = self.commit()
         with self.assertRaisesRegex(ValueError, "stale locale revision"):
@@ -235,7 +243,24 @@ class PackageTests(unittest.TestCase):
         for name in self.install["skills"]:
             localize(f"skills/{name}/SKILL.md", ["zh-CN"])
             localize(f"skills/{name}/agents/openai.yaml", ["zh-CN"])
+        lib_dir = self.repo / "skills/consult-tavernweave-library"
+        (lib_dir / "references/st-guides").mkdir(parents=True, exist_ok=True)
+        (lib_dir / "assets/picker").mkdir(parents=True, exist_ok=True)
+        a0_zh = b"# A0 Chinese\n"
+        (lib_dir / "references/st-guides/A0.md").write_bytes(a0_zh)
+        a0_zh_hash = hashlib.sha256(a0_zh).hexdigest()
+        picker_orig = b"window.TW_LIBRARY_MANIFEST = {};\n"
+        (lib_dir / "assets/picker/manifest-data.js").write_bytes(picker_orig)
+        write_json(lib_dir / "references/library-manifest.json", {
+            "schemaVersion": 2, "snapshotVersion": "2026-08-18", "expectedCounts": {}, "screening": {},
+            "sourceFiles": [],
+            "documents": [{"id": "ST-A0", "type": "st-guide", "path": "references/st-guides/A0.md",
+                           "targetHash": a0_zh_hash, "bytes": len(a0_zh)}],
+            "assets": [{"path": "assets/picker/manifest-data.js",
+                        "hash": hashlib.sha256(picker_orig).hexdigest(), "bytes": len(picker_orig)}],
+        })
         localize("skills/consult-tavernweave-library/SKILL.md", ["en"])
+        localize("skills/consult-tavernweave-library/references/st-guides/A0.md", ["en"])
         localize("host-adapters/tavernweave-front-door.md", ["zh-CN", "en"])
         write_json(self.repo / "locales/reviewed-sources.json", sources)
         write_json(self.repo / "locales/authoring-rules.json", {})
@@ -247,10 +272,19 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(self.output / "TavernWeave-Antigravity-v1.9.1.zip") as zh_zip, \
                 zipfile.ZipFile(self.output / "TavernWeave-Antigravity-en-v1.9.1.zip") as en_zip:
             self.assertIn(packager.ROOT + "plugin.json", zh_zip.namelist())
+            self.assertIn(packager.ROOT + "build-receipt.json", zh_zip.namelist())
+            self.assertIn(packager.ROOT + "build-receipt.json", en_zip.namelist())
             self.assertIn(packager.ROOT + "assets/logo.svg", zh_zip.namelist())
             self.assertFalse(any(p.endswith("/agents/openai.yaml") for p in zh_zip.namelist()))
             self.assertIn("zh-CN FD", zh_zip.read(packager.ROOT + "rules/AGENTS.md").decode("utf-8"))
             self.assertIn("en FD", en_zip.read(packager.ROOT + "rules/AGENTS.md").decode("utf-8"))
+            en_lib = json.loads(en_zip.read(packager.ROOT + "skills/consult-tavernweave-library/references/library-manifest.json").decode("utf-8"))
+            en_a0 = en_zip.read(packager.ROOT + "skills/consult-tavernweave-library/references/st-guides/A0.md")
+            self.assertEqual(en_lib["documents"][0]["language"], "en")
+            self.assertEqual(en_lib["documents"][0]["translatedFromHash"], a0_zh_hash)
+            self.assertEqual(en_lib["documents"][0]["targetHash"], hashlib.sha256(en_a0).hexdigest())
+            en_picker = en_zip.read(packager.ROOT + "skills/consult-tavernweave-library/assets/picker/manifest-data.js")
+            self.assertEqual(en_lib["assets"][0]["hash"], hashlib.sha256(en_picker).hexdigest())
 
     def test_rejects_unsafe_and_colliding_paths(self):
         for name in ("/absolute", "C:/absolute", "a//b", "a/../b", "a\\b", "a/./b", "/".join(["p"] * 21)):

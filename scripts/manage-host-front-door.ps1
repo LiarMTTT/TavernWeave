@@ -21,7 +21,7 @@ $PluginRoot = [System.IO.Path]::GetFullPath($PluginRoot).TrimEnd([char]92, [char
 $adapterRoot = Join-Path $PluginRoot 'host-adapters'
 $hostMapPath = Join-Path $adapterRoot 'host-map.json'
 $templatePath = Join-Path $adapterRoot 'tavernweave-front-door.md'
-$guidanceManager = Join-Path $PluginRoot 'skills\consult-tavernweave-library\scripts\manage-guidance-preference.mjs'
+$guidanceManager = Join-Path $PluginRoot 'skills/consult-tavernweave-library/scripts/manage-guidance-preference.mjs'
 foreach ($requiredFile in @($hostMapPath, $templatePath, $guidanceManager)) {
     if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
         throw "Host Front Door source is missing: $requiredFile"
@@ -122,7 +122,7 @@ $fileState = Read-Utf8File $TargetInstructionFile
 if (-not $Language) {
     $selectionRoot = Split-Path -Parent $TargetInstructionFile
     if ($SkillRoot) {
-        $fullSkillRoot = [System.IO.Path]::GetFullPath($SkillRoot)
+        $fullSkillRoot = [System.IO.Path]::GetFullPath($SkillRoot).TrimEnd([char]92, [char]47)
         if ([System.IO.Path]::GetFileName($fullSkillRoot) -cne 'skills') { throw 'SkillRoot must end in skills.' }
         $selectionRoot = Split-Path -Parent $fullSkillRoot
     }
@@ -143,24 +143,28 @@ if (-not $Language) {
         if ($Language -cnotin @('zh-CN', 'en')) { throw 'Unsupported language marker in managed front door.' }
     }
 }
-if (-not $Language -and ((Test-Path -LiteralPath (Join-Path $PluginRoot 'locales')) -or
-    (Test-Path -LiteralPath (Join-Path $PluginRoot '.codex-plugin/plugin.json')))) {
+if (-not $Language -and (Test-Path -LiteralPath (Join-Path $PluginRoot 'locales/zh-CN/host-adapters/tavernweave-front-door.md') -PathType Leaf)) {
     $Language = 'zh-CN'
 }
 if ($Language) {
     $Language = if ($Language -ieq 'en') { 'en' } else { 'zh-CN' }
-    $templatePath = Join-Path $PluginRoot "locales/$Language/host-adapters/tavernweave-front-door.md"
+    $localizedTemplatePath = Join-Path $PluginRoot "locales/$Language/host-adapters/tavernweave-front-door.md"
+    if (-not (Test-Path -LiteralPath $localizedTemplatePath -PathType Leaf)) {
+        throw "Localized Host Front Door template is missing for ${Language}: $localizedTemplatePath"
+    }
+    $templatePath = $localizedTemplatePath
 }
 $templateText = (Get-Content -LiteralPath $templatePath -Raw -Encoding UTF8).TrimEnd([char]13, [char]10)
 $beginPrefix = '<!-- tavernweave-host-front-door:begin version='
 $endMarker = '<!-- tavernweave-host-front-door:end -->'
-$templateVersionMatch = [regex]::Match($templateText, '(?m)^<!-- tavernweave-host-front-door:begin version=(?<version>[^ ]+) -->$')
+$templateVersionMatch = [regex]::Match($templateText, '(?m)^<!-- tavernweave-host-front-door:begin version=(?<version>[^ ]+) -->\r?$')
 if (-not $templateVersionMatch.Success -or ([regex]::Matches($templateText, [regex]::Escape($endMarker))).Count -ne 1) {
     throw 'Host Front Door template markers are invalid.'
 }
 $templateVersion = $templateVersionMatch.Groups['version'].Value
 if ($Language) {
-    $templateText = $templateText.Insert($templateVersionMatch.Length, "`n<!-- tw-install-language:$Language -->")
+    $insertAt = $templateVersionMatch.Index + $templateVersionMatch.Length
+    $templateText = $templateText.Insert($insertAt, "`n<!-- tw-install-language:$Language -->")
 }
 $managedBlockPattern = '(?ms)^<!-- tavernweave-host-front-door:begin version=(?<version>[^ ]+) -->\r?\n.*?^<!-- tavernweave-host-front-door:end -->[ \t]*'
 

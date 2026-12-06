@@ -27,7 +27,7 @@ LINK = re.compile(r"!?\[[^\]\n]*\]\((?:<([^>\n]+)>|([^\s)]+))(?:\s+\"[^\"]*\")?\
 MARKER = re.compile(r"<!--\s*(?:tw-|tavernweave-)[^>]+-->")
 INVOCATION = re.compile(r"\$([a-z][a-z0-9]+(?:-[a-z0-9]+)+)\b")
 FLAG = re.compile(r"--[a-zA-Z][a-zA-Z0-9_-]*")
-COMMAND = re.compile(r"(?:^|[\s`])(?:python3?|py|node)(?:\s+(?:-[A-Za-z]+(?:\s+utf8)?|--[\w-]+))*\s+[\"']?(?P<root><[\w-]+>)/(?P<path>scripts/[\w./-]+\.(?:mjs|js|py))\b[\"']?(?P<args>[^\n`]*)")
+COMMAND = re.compile(r"(?:^|[\s`])(?:python3?|py|node)(?:\s+(?:-[A-Za-z]+(?:\s+utf8)?|--[\w-]+))*\s+[\"']?(?P<root><[\w-]+>)/(?P<path>scripts/[\w./-]+\.(?:mjs|cjs|js|py))\b[\"']?(?P<args>[^\n`]*)")
 KNOWN_KITS = {"mvu-runtime", "mvu-regex", "mvu-fold", "mvu-hide"}
 ALIASES = {"<pipeline>": "sillytavern-card-pipeline", "<pipeline-skill>": "sillytavern-card-pipeline",
            "<worldbook-skill>": "worldbook-design-and-writing"}
@@ -217,6 +217,21 @@ def check_messages(skill, catalog="messages", helper="tr"):
             raise ValueError(f"CLI message placeholders differ: {key}")
 
 
+def is_allowed_locale_relative(relative, skill_names):
+    posix = relative.as_posix()
+    if posix == "host-adapters/tavernweave-front-door.md":
+        return True
+    parts = relative.parts
+    if len(parts) < 3 or parts[0] != "skills" or parts[1] not in skill_names:
+        return False
+    inner = Path(*parts[2:]).as_posix()
+    return (
+        inner in ("SKILL.md", "agents/openai.yaml")
+        or (parts[1] == "tavern-card-builder" and inner == "authoring-detail.md")
+        or (inner.startswith("references/") and inner.endswith(".md"))
+    )
+
+
 def check():
     manifest = json.loads((ROOT / "tavernweave-install-manifest.json").read_text(encoding="utf-8"))
     names = manifest["skills"]
@@ -251,6 +266,9 @@ def check():
             errors.append(f"missing {language} front door")
         for file in sorted(p for p in directory.rglob("*") if p.is_file()):
             relative = file.relative_to(directory)
+            if not is_allowed_locale_relative(relative, set(names)):
+                errors.append(f"locale cannot replace executable or machine data: {file.relative_to(ROOT)}")
+                continue
             source = ROOT / relative
             if not source.is_file():
                 errors.append(f"no common source for {file.relative_to(ROOT)}")
