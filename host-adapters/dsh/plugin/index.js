@@ -13,14 +13,47 @@
  * The companion `cordis.patch.yml` declares the selectable `tavernweave` agent
  * preset. Everything else (tools, shell, filesystem, ask-user, present, skill
  * loading) comes from official DeepSeek Harness plugins.
+ *
+ * 3. Expose three runtime switches as volatile Config fields, so
+ *    Settings → TavernWeave can turn skill injection, front-door injection and
+ *    the whole plugin off without editing files. Volatile fields are the only
+ *    ones the settings document projects, and a volatile-only change updates
+ *    these references in place instead of remounting the plugin; the
+ *    `loader/volatile-update` listener below re-applies what cannot change in
+ *    place (the system-prompt section).
  */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import z from "@deepseek-ai/schemastery";
 import { apply as applyGodhand } from "./godhand-host.js";
+
+/** 诊断日志：设置开关到底有没有走到宿主。排查完可以整段删掉。 */
+const DEBUG_LOG = path.join(os.homedir(), ".dsh", "tavernweave-dsh.log");
+function log(event, data) {
+  try {
+    appendFileSync(DEBUG_LOG, `${new Date().toISOString()} ${event} ${JSON.stringify(data)}\n`, "utf8");
+  } catch { /* 诊断写盘失败不影响插件 */ }
+}
+function describeFlag(value) {
+  if (value && typeof value.get === "function") return { ref: true, value: value.get() };
+  return { ref: false, value };
+}
 
 export const name = "tavernweave-dsh";
 export const inject = ["skills", "webServer"];
+
+/**
+ * Runtime switches owned by this plugin. Every field is volatile: the settings
+ * document only projects volatile fields, and a volatile-only write updates the
+ * running references in place, so a switch takes effect without a remount.
+ */
+export const Config = z.object({
+  enabled: z.boolean().default(true).description("TavernWeave 总开关：关闭后不再注入 Skill、不再注入 Host Front Door，面板与 /godhand 接口一并停用。").volatile(),
+  injectSkills: z.boolean().default(true).description("新会话是否注入 TavernWeave 的 23 个 Skill。").volatile(),
+  injectFrontDoor: z.boolean().default(true).description("是否把 TavernWeave Host Front Door 作为系统提示段落注入。").volatile(),
+});
 
 const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url));
 // `host-adapters/dsh/plugin` lives three levels below the repository root; this
@@ -226,6 +259,14 @@ function toDefinition(record) {
   };
 }
 
+/**
+ * One provider for the plugin's whole lifetime. `list()`/`get()` read the
+ * switches on every call, so what it answers always matches the settings; the
+ * catalog cache in `@deepseek-ai/dsh-skill` is invalidated separately (see
+ * `apply`) because it is keyed by a revision that a switch flip does not touch.
+ * @param catalog - parsed bundled skill records.
+ * @returns the skill provider handed to `ctx.skills.registerProvider`.
+ */
 function createProvider(catalog) {
   return {
     name: PROVIDER_NAME,
@@ -241,26 +282,128 @@ function createProvider(catalog) {
   };
 }
 
+/**
+ * Read one switch. Volatile fields arrive as `{ get() }`; plain values stay
+ * accepted so source checkouts and tests can build a config by hand.
+ * @param value - resolved config field.
+ * @param fallback - value used when the field is absent.
+ * @returns whether the switch is on.
+ */
+function readFlag(value, fallback) {
+  if (value && typeof value.get === "function") return value.get() !== false;
+  if (value === undefined || value === null) return fallback;
+  return value !== false;
+}
+
 export function apply(ctx, config = {}) {
+  const enabled = () => readFlag(config.enabled, true);
+  const skillsOn = () => enabled() && readFlag(config.injectSkills, true);
+  const frontDoorOn = () => enabled() && config.frontDoor !== false && readFlag(config.injectFrontDoor, true);
+
   const skillsRoot = config.skillsRoot ?? resolveSkillsRoot();
   const catalog = loadSkillCatalog(skillsRoot);
-  ctx.skills.registerProvider(() => createProvider(catalog));
-  if (config.frontDoor !== false) {
-    const frontDoor = resolveFrontDoorText();
-    if (frontDoor.trim().length > 0) {
-      ctx.inject(["systemPrompt"], (promptCtx) => {
-        promptCtx.effect(
-          () => promptCtx.systemPrompt.section({
-            name: FRONT_DOOR_SECTION,
-            order: FRONT_DOOR_ORDER,
-            interpolate: false,
-            text: frontDoor,
-          }),
-          "tavernweave.frontDoor()",
-        );
+
+  log("apply", {
+    enabled: describeFlag(config.enabled),
+    injectSkills: describeFlag(config.injectSkills),
+    injectFrontDoor: describeFlag(config.injectFrontDoor),
+    keys: Object.keys(config),
+  });
+
+  // `@deepseek-ai/dsh-skill` caches the merged catalog per (cwd, scope chain,
+  // revision) and only bumps `revision` when a provider registers or unregisters.
+  // Flipping a switch changes what this provider answers but not that key, so the
+  // cached catalog would outlive every toggle in both directions — turning the
+  // skills off kept listing them, turning them on kept listing nothing. The cache
+  // has to be dropped explicitly through the registration's `invalidate()`.
+  const skillsProvider = createProvider(catalog);
+  let skillsControl;
+  let skillsState = skillsOn();
+  const syncSkillsState = () => {
+    const next = skillsOn();
+    if (next === skillsState) return;
+    skillsState = next;
+    try { skillsControl?.invalidate(); } catch { /* the registration may be gone */ }
+  };
+  const gatedProvider = {
+    name: PROVIDER_NAME,
+    async list() {
+      // Self-heal: a read after a flip invalidates first, so the answer below is
+      // never served from a catalog collected under the opposite switch.
+      syncSkillsState();
+      return skillsState ? skillsProvider.list() : [];
+    },
+    async get(candidate) {
+      syncSkillsState();
+      return skillsState ? skillsProvider.get(candidate) : undefined;
+    },
+  };
+  ctx.skills.registerProvider((control) => {
+    skillsControl = control;
+    return gatedProvider;
+  });
+
+  // The front door section stays registered for the plugin's whole lifetime and
+  // carries a `text` FUNCTION. DSH resolves a section's text on every prompt
+  // assembly (`SystemPrompt.assemble` calls `section.text(context)` when it is a
+  // function) and `renderPrompt` drops sections that render to `""`. Reading the
+  // switches inside that function is therefore the whole hot switch: no registry
+  // churn, no dependency on `loader/volatile-update` arriving, and no disposer to
+  // lose. Registering once also means a second `ctx.inject` run can never trip the
+  // "prompt section is already registered" duplicate guard.
+  let frontDoorCache;
+  const frontDoorText = () => {
+    if (frontDoorCache === undefined) frontDoorCache = resolveFrontDoorText();
+    return frontDoorCache;
+  };
+  let remountFrontDoor = () => {};
+  ctx.inject(["systemPrompt"], (promptCtx) => {
+    let disposeSection;
+    const mount = () => {
+      if (typeof disposeSection === "function") {
+        try { disposeSection(); } catch { /* the section may already be gone */ }
+      }
+      disposeSection = undefined;
+      disposeSection = promptCtx.systemPrompt.section({
+        name: FRONT_DOOR_SECTION,
+        order: FRONT_DOOR_ORDER,
+        interpolate: false,
+        text: () => (frontDoorOn() ? frontDoorText() : ""),
       });
-    }
+      log("front-door", {
+        mounted: typeof disposeSection === "function",
+        enabled: enabled(),
+        injectFrontDoor: frontDoorOn(),
+      });
+    };
+    remountFrontDoor = mount;
+    mount();
+    promptCtx.effect(() => () => {
+      if (typeof disposeSection === "function") disposeSection();
+      disposeSection = undefined;
+    }, "tavernweave.frontDoor()");
+  });
+  if (typeof ctx.on === "function") {
+    ctx.on("loader/volatile-update", (paths) => {
+      log("volatile-update", {
+        paths: Array.isArray(paths) ? paths.map((p) => (Array.isArray(p) ? p.join(".") : String(p))) : String(paths),
+        enabled: enabled(),
+        injectSkills: skillsOn(),
+        injectFrontDoor: frontDoorOn(),
+        raw: {
+          enabled: describeFlag(config.enabled),
+          injectSkills: describeFlag(config.injectSkills),
+          injectFrontDoor: describeFlag(config.injectFrontDoor),
+        },
+      });
+      // The section text is already live; remounting only repairs a registration
+      // that a dependency restart dropped, and is idempotent by construction.
+      remountFrontDoor();
+      // Drop the cached skill catalog now instead of on the next read.
+      syncSkillsState();
+    });
   }
+
   ctx.logger?.info?.(`TavernWeave X DSH: registered ${catalog.length} skills from ${skillsRoot}`);
 
   // The DSH client panel is part of the same plugin/package. The packaged skills
@@ -270,6 +413,7 @@ export function apply(ctx, config = {}) {
     const bundledLibrary = path.join(PLUGIN_ROOT, "skills", "consult-tavernweave-library");
     applyGodhand(ctx, {
       ...config,
+      isEnabled: enabled,
       libraryRoot: existsSync(bundledLibrary) ? bundledLibrary : config.libraryRoot,
     });
   }
