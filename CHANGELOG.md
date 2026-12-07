@@ -1,5 +1,14 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.1.0 · DSH 运行时热切换开关、Claude Code Soul 单行展开与 Python 3.9 兼容修复 - 2026-12-07
+
+> 23 个 Skill 的名称和数量均未变。本版合并 PR #12（DSH 插件运行时热切换开关）与 PR #14（Claude Code Soul 切换单行展开），并修复 `outline.py` 在 Python 3.9 下的兼容问题，版本号由 3.0.0 升至 3.1.0。发行资产见 [v3.1.0 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.0)。
+
+- **DSH 插件运行时热切换开关（合并 PR #12 并加固）**：在 DSH「设置 → TavernWeave」新增三个 `volatile` 运行时开关——`enabled`（总开关，关闭后停用技能目录、前门注入、面板四席位，所有 `/godhand/*` 路由统一回 `503`）、`injectSkills`（控制 23 个 Skill 是否进入技能目录，通过 `control.invalidate()` 即时清缓存）与 `injectFrontDoor`（控制前门系统提示是否注入，通过函数 `text` 动态求值），修改即时生效且不重挂插件。合并时同步移除临时落盘调试日志（`~/.dsh/tavernweave-dsh.log`），将 `@deepseek-ai/schemastery` 改为 ESM 容错动态加载以兼容零依赖源码测试，并补齐 `tests/dsh-plugin.test.mjs` 与 `tests/dsh-client-controls.test.mjs` 开关契约单测。
+- **Claude Code Soul 切换单行横向展开（合并 PR #14）**：[hooks/soul-switch.tsx](hooks/soul-switch.tsx) 改为在开关右侧同一行展开五个模式按钮（空间不足时自动换行），收起/展开箭头对应 `▸` / `◂`，修复桌面端按压底色遮挡「阿瞳」按钮的问题；仍只填入输入框而不替用户发送。
+- **Python 3.9 兼容修复**：将 `skills/worldbook-design-and-writing/scripts/outline.py` 与 `skills/sillytavern-card-pipeline/assets/outline/outline.py` 的 `path.parents[:6]` 改为 `tuple(path.parents)[:6]`，修复 Python 3.9 下 `Path.parents` 不支持切片导致的 CI `card-tools (3.9)` 失败。
+- **验收边界**：本机离线测试覆盖 `validate-release.ps1`、DSH 开关 mock 上下文与客户端契约测试、Claude 插件测试、双语检查与四套 v3.1.0 发行 ZIP 解包烟测；真实 DSH Desktop 实机热切表现依原 PR #12 作者自测记录，本机未另跑 DSH Desktop / Claude Code 桌面端实机，DSH 历史完整实机验收记录仍对应 2.1.0 包。
+
 ## TavernWeaveX无限月读 3.0.0 · 双语制卡工作流、卡片工程管线与全宿主加固 - 2026-12-06
 
 > 23 个 Skill 的名称和数量均未变。本版合并中英双语（`zh-CN` / `en`）制卡工作流、全新的 `tw_card.py` 卡片工程与离线 MVU 套件管线、Antigravity 双语原生发行包及跨宿主加固改动，版本号由 2.4.0 升至 3.0.0。发行资产在正式发布后见 [v3.0.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.0.0)。

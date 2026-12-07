@@ -65,7 +65,7 @@ test("轮盘开关：会话头 WheelToggleButton 用 data-gh=wheel-toggle，labe
 });
 
 test("轮盘开关：与神之手按钮注册在同一会话头席位，order 相邻、id 不冲突", () => {
-  const rows = [...headerSlot.matchAll(/id: (PLUGIN_ID(?: \+ '-wheel')?), order: (-?\d+) \}, (\w+)\)/gu)]
+  const rows = [...headerSlot.matchAll(/id: (PLUGIN_ID(?: \+ '-wheel')?), order: (-?\d+) \}, (?:gated\()?(\w+)\)?\)/gu)]
     .map((m) => ({ id: m[1], order: Number(m[2]), component: m[3] }));
   assert.equal(rows.length, 2, "会话头席位要注册神之手按钮和轮盘开关两个部件");
   const brand = rows.find((row) => row.component === "HeaderButton");
@@ -96,4 +96,14 @@ test("客户端版本升到 1.1.0，顶部注释一起改", () => {
   assert.match(src, /window\.__GODHAND__ = \{ version: '1\.1\.0'/u);
   assert.doesNotMatch(src, /version: '1\.0\.0'/u);
   assert.match(src, /\* +旁边还有一个轮盘开关：显示\/隐藏左侧的 Skill 轮盘，状态存本机/u);
+});
+
+test("运行时注入开关：注册 settings.section 并为四个面板席位加装 gated 闸门", () => {
+  for (const key of ["enabled", "injectSkills", "injectFrontDoor"]) {
+    assert.match(src, new RegExp(`key:\\s*'${key}'`, "u"), `SETTINGS_ROWS 缺少 ${key}`);
+  }
+  assert.match(src, /scoped\.slots\.inject\('settings\.section'/u, "必须向 settings.section 注册设置页");
+  for (const comp of ["Overlay", "HeaderButton", "WheelToggleButton", "SoulDock"]) {
+    assert.match(src, new RegExp(`gated\\(${comp}\\)`, "u"), `${comp} 必须受 gated 总开关保护`);
+  }
 });

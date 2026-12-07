@@ -125,8 +125,108 @@ test("plugin registers the 23 skills and the host front door on a mock context",
   assert.equal(sections[0].name, "tavernweave:host-front-door");
   assert.equal(sections[0].order, 100);
   assert.equal(sections[0].interpolate, false);
-  assert.ok(sections[0].text.includes("TavernWeave Host Front Door"));
+  assert.equal(typeof sections[0].text, "function", "front door text must resolve dynamically for hot switching");
+  assert.ok(sections[0].text().includes("TavernWeave Host Front Door"));
   assert.ok(logs.some((line) => line.includes("registered")));
+});
+
+test("runtime switches toggle skills, front door, and /godhand routes in place", async () => {
+  const state = { enabled: true, injectSkills: true, injectFrontDoor: true };
+  const ref = (key) => ({ get: () => state[key] });
+  const sections = [];
+  const routes = [];
+  const listeners = new Map();
+  let invalidations = 0;
+  let provider;
+
+  const ctx = {
+    skills: {
+      registerProvider(create) {
+        provider = create({
+          signal: new AbortController().signal,
+          invalidate() { invalidations += 1; },
+        });
+      },
+    },
+    inject(dependencies, callback) {
+      assert.deepEqual(dependencies, ["systemPrompt"]);
+      callback({
+        effect(run) { return run(); },
+        systemPrompt: {
+          section(section) {
+            sections.push(section);
+            return () => {};
+          },
+        },
+      });
+    },
+    on(event, listener) {
+      listeners.set(event, listener);
+    },
+    effect(run) { return run(); },
+    webServer: {
+      register(route) {
+        routes.push(route);
+        return () => {};
+      },
+    },
+    logger: { info() {} },
+  };
+
+  apply(ctx, {
+    enabled: ref("enabled"),
+    injectSkills: ref("injectSkills"),
+    injectFrontDoor: ref("injectFrontDoor"),
+  });
+
+  const emitVolatile = () => listeners.get("loader/volatile-update")?.([["enabled"]]);
+  const currentText = () => sections.at(-1).text();
+
+  const initialSkills = await provider.list();
+  assert.equal(initialSkills.length, manifest.skillCount);
+  assert.ok(currentText().includes("TavernWeave Host Front Door"));
+  assert.ok(routes.length > 0, "webServer routes must register for godhand-host");
+
+  // Master switch off disables skills, front door, and /godhand/* with 503.
+  state.enabled = false;
+  emitVolatile();
+  assert.equal(invalidations, 1);
+  assert.deepEqual(await provider.list(), []);
+  assert.equal(await provider.get(initialSkills[0]), undefined);
+  assert.equal(currentText(), "");
+
+  let responseBody = "";
+  const headers = new Map();
+  const mockRes = {
+    statusCode: 0,
+    setHeader(key, value) { headers.set(String(key).toLowerCase(), value); },
+    end(payload) { responseBody = String(payload ?? ""); },
+  };
+  await routes[0].handler({ method: "GET", url: routes[0].path }, mockRes);
+  assert.equal(mockRes.statusCode, 503);
+  assert.equal(JSON.parse(responseBody).code, "tavernweave-disabled");
+
+  // Master switch back on restores skills and front door.
+  state.enabled = true;
+  emitVolatile();
+  assert.equal(invalidations, 2);
+  assert.equal((await provider.list()).length, manifest.skillCount);
+  assert.ok(currentText().includes("TavernWeave Host Front Door"));
+
+  // injectSkills off hides only skills while front door stays active.
+  state.injectSkills = false;
+  emitVolatile();
+  assert.equal(invalidations, 3);
+  assert.deepEqual(await provider.list(), []);
+  assert.ok(currentText().includes("TavernWeave Host Front Door"));
+
+  // injectFrontDoor off hides only front door while skills restore.
+  state.injectSkills = true;
+  state.injectFrontDoor = false;
+  emitVolatile();
+  assert.equal(invalidations, 4);
+  assert.equal((await provider.list()).length, manifest.skillCount);
+  assert.equal(currentText(), "");
 });
 
 test("packaged build validates and carries the skill bundle", () => {

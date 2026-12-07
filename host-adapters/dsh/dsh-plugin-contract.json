@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.0.0",
+  "adapterVersion": "3.1.0",
   "status": "plugin-bundle",
   "supportLevel": "plugin-bundle",
   "runtimeAccepted": true,
   "modelQualityClaim": "not-evaluated",
   "package": {
     "name": "liarmttt-tavernweave-dsh",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "presetId": "tavernweave",
     "presetName": "TavernWeave X DSH",
     "pluginRowId": "tavernweave-dsh"
@@ -85,7 +85,7 @@
     "runtimeAcceptedAt": "2026-10-18",
     "acceptedDshVersion": "0.2.1-rc.2",
     "acceptedPackageVersion": "2.1.0",
-    "acceptanceNote": "3.0.0 ships the bilingual (zh-CN/en) rolecard workflow, tw_card.py project pipeline with vendored MVU kits, Antigravity bilingual plugin bundles, and cross-host hardening on top of 2.4.0. No new DSH runtime acceptance was run; the historical acceptedPackageVersion remains 2.1.0.",
+    "acceptanceNote": "3.1.0 adds DSH runtime hot-switches (enabled, injectSkills, injectFrontDoor in Settings -> TavernWeave with in-place volatile updates and /godhand/* 503 gating), Claude Code inline Soul switch expansion, and Python 3.9 outline.py compatibility on top of 3.0.0. No new full DSH Desktop acceptance run was performed on this host; the historical acceptedPackageVersion remains 2.1.0.",
     "partialChecks": [
       {
         "kind": "sdk-jsonrpc-runtime",

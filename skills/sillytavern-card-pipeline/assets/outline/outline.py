@@ -131,7 +131,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     path = Path(__file__).resolve()
     try:
-        receipt = next((p / ".tavernweave-language.json" for p in path.parents[:6]
+        receipt = next((p / ".tavernweave-language.json" for p in tuple(path.parents)[:6]
                         if (p / ".tavernweave-language.json").is_file()), None)
         language = args.language or (json.loads(receipt.read_bytes())["language"] if receipt else "zh-CN")
         words = json.loads(path.with_name("outline-labels.json").read_bytes())[language]

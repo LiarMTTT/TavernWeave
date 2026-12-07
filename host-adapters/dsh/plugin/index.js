@@ -22,23 +22,17 @@
  *    `loader/volatile-update` listener below re-applies what cannot change in
  *    place (the system-prompt section).
  */
-import { appendFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
-import os from "node:os";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import z from "@deepseek-ai/schemastery";
 import { apply as applyGodhand } from "./godhand-host.js";
 
-/** 诊断日志：设置开关到底有没有走到宿主。排查完可以整段删掉。 */
-const DEBUG_LOG = path.join(os.homedir(), ".dsh", "tavernweave-dsh.log");
-function log(event, data) {
-  try {
-    appendFileSync(DEBUG_LOG, `${new Date().toISOString()} ${event} ${JSON.stringify(data)}\n`, "utf8");
-  } catch { /* 诊断写盘失败不影响插件 */ }
-}
-function describeFlag(value) {
-  if (value && typeof value.get === "function") return { ref: true, value: value.get() };
-  return { ref: false, value };
+let z;
+try {
+  const schemastery = await import("@deepseek-ai/schemastery");
+  z = schemastery?.default ?? schemastery;
+} catch {
+  // Optional outside the DSH runtime (e.g. offline source tests without node_modules).
 }
 
 export const name = "tavernweave-dsh";
@@ -49,11 +43,13 @@ export const inject = ["skills", "webServer"];
  * document only projects volatile fields, and a volatile-only write updates the
  * running references in place, so a switch takes effect without a remount.
  */
-export const Config = z.object({
-  enabled: z.boolean().default(true).description("TavernWeave 总开关：关闭后不再注入 Skill、不再注入 Host Front Door，面板与 /godhand 接口一并停用。").volatile(),
-  injectSkills: z.boolean().default(true).description("新会话是否注入 TavernWeave 的 23 个 Skill。").volatile(),
-  injectFrontDoor: z.boolean().default(true).description("是否把 TavernWeave Host Front Door 作为系统提示段落注入。").volatile(),
-});
+export const Config = z
+  ? z.object({
+      enabled: z.boolean().default(true).description("TavernWeave 总开关：关闭后不再注入 Skill、不再注入 Host Front Door，面板与 /godhand 接口一并停用。").volatile(),
+      injectSkills: z.boolean().default(true).description("新会话是否注入 TavernWeave 的 23 个 Skill。").volatile(),
+      injectFrontDoor: z.boolean().default(true).description("是否把 TavernWeave Host Front Door 作为系统提示段落注入。").volatile(),
+    })
+  : undefined;
 
 const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url));
 // `host-adapters/dsh/plugin` lives three levels below the repository root; this
@@ -303,13 +299,6 @@ export function apply(ctx, config = {}) {
   const skillsRoot = config.skillsRoot ?? resolveSkillsRoot();
   const catalog = loadSkillCatalog(skillsRoot);
 
-  log("apply", {
-    enabled: describeFlag(config.enabled),
-    injectSkills: describeFlag(config.injectSkills),
-    injectFrontDoor: describeFlag(config.injectFrontDoor),
-    keys: Object.keys(config),
-  });
-
   // `@deepseek-ai/dsh-skill` caches the merged catalog per (cwd, scope chain,
   // revision) and only bumps `revision` when a provider registers or unregisters.
   // Flipping a switch changes what this provider answers but not that key, so the
@@ -370,11 +359,6 @@ export function apply(ctx, config = {}) {
         interpolate: false,
         text: () => (frontDoorOn() ? frontDoorText() : ""),
       });
-      log("front-door", {
-        mounted: typeof disposeSection === "function",
-        enabled: enabled(),
-        injectFrontDoor: frontDoorOn(),
-      });
     };
     remountFrontDoor = mount;
     mount();
@@ -384,18 +368,7 @@ export function apply(ctx, config = {}) {
     }, "tavernweave.frontDoor()");
   });
   if (typeof ctx.on === "function") {
-    ctx.on("loader/volatile-update", (paths) => {
-      log("volatile-update", {
-        paths: Array.isArray(paths) ? paths.map((p) => (Array.isArray(p) ? p.join(".") : String(p))) : String(paths),
-        enabled: enabled(),
-        injectSkills: skillsOn(),
-        injectFrontDoor: frontDoorOn(),
-        raw: {
-          enabled: describeFlag(config.enabled),
-          injectSkills: describeFlag(config.injectSkills),
-          injectFrontDoor: describeFlag(config.injectFrontDoor),
-        },
-      });
+    ctx.on("loader/volatile-update", () => {
       // The section text is already live; remounting only repairs a registration
       // that a dependency restart dropped, and is idempotent by construction.
       remountFrontDoor();
