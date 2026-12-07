@@ -33,6 +33,27 @@
   'use strict';
 
   const PLUGIN_ID = 'liarmttt-tavernweave-dsh';
+  // 设置 → TavernWeave 读写的是宿主条目 `tavernweave-dsh` 的 Config
+  // （host-adapters/dsh/plugin/cordis.patch.yml 里那一行）；三个字段都是
+  // volatile，写入后宿主原地更新引用，不需要重挂插件。
+  const SETTINGS_ENTRY_ID = 'tavernweave-dsh';
+  const SETTINGS_ROWS = [
+    {
+      key: 'enabled',
+      title: '启用 TavernWeave',
+      desc: '总开关。关闭后不注入 Skill、不注入前门，神之手面板与 /godhand 接口一并停用；设置页本身保留，方便重新打开。',
+    },
+    {
+      key: 'injectSkills',
+      title: '注入 23 个 Skill',
+      desc: '新会话是否把 TavernWeave 的技能目录加进技能列表。关闭后模型看不到这些技能，正文也不会被加载。',
+    },
+    {
+      key: 'injectFrontDoor',
+      title: '注入 Host Front Door',
+      desc: '是否把前门那段规则（大白话、任务路由、Soul 触发词、证据门）作为系统提示注入。',
+    },
+  ];
   const UI_KEY = 'godhand.ui.v2';
   const SOUL_SKILL = 'activate-tavernweave-soul';
   const SKILL_MIME = 'application/x-godhand-skill';
@@ -251,7 +272,8 @@
     '结束soul模式': 'off', '强尼,下线': 'off', 'relic断开': 'off', '/soul off': 'off',
   }));
 
-  const G = (window.__GODHAND__ = { version: '1.1.0', loaded: false, applied: false, errors: [], wheel: { reason: 'init' } });
+  // flags.enabled 由设置页的「启用 TavernWeave」总开关写入；面板各席位据此整体隐藏。
+  const G = (window.__GODHAND__ = { version: '1.1.0', loaded: false, applied: false, errors: [], wheel: { reason: 'init' }, flags: { enabled: true } });
   const fail = (where, error) => {
     const msg = where + ': ' + (error && error.message ? error.message : String(error));
     G.errors.push(msg);
@@ -2718,6 +2740,23 @@
 @media (max-width:760px){.gh2-project-columns{grid-template-columns:1fr}}
 @media (max-width:720px){.gh2-wb-grid{grid-template-columns:1fr}.gh2-m5-ui-grid{grid-template-columns:1fr}}
 .gh2-toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:70;padding:7px 14px;border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-label-primary,#eeeef0);color:var(--dsw-alias-label-primary-inverted,#141416);font-size:13px;line-height:1.4;pointer-events:none;box-shadow:var(--dsw-elevation-panel,0 4px 16px rgba(0,0,0,.25))}
+/* ---------- 设置 → TavernWeave（注入开关） ---------- */
+.tw-set{display:flex;flex-direction:column;max-width:760px}
+.tw-set-row{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:1px solid var(--dsw-alias-separator,rgba(127,127,127,.18))}
+.tw-set-row:last-of-type{border-bottom:0}
+.tw-set-main{min-width:0}
+.tw-set-title{font-size:14px;line-height:1.5;font-weight:500;color:var(--dsw-alias-label-primary,#141416)}
+.tw-set-desc{margin-top:3px;font-size:12px;line-height:1.65;color:var(--dsw-alias-label-secondary,#6b6b70)}
+.tw-set-hint{margin-top:4px;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-warning,#b25e09)}
+.tw-set-row[data-muted="true"] .tw-set-title,.tw-set-row[data-muted="true"] .tw-set-desc{opacity:.55}
+.tw-set-note{margin:2px 0 6px;font-size:12px;line-height:1.65;color:var(--dsw-alias-label-secondary,#6b6b70)}
+.tw-set-note[data-tone="warn"]{color:var(--dsw-alias-label-warning,#b25e09)}
+.tw-set-switch{flex:0 0 auto;position:relative;display:inline-flex;align-items:center;width:40px;height:22px;margin-top:2px;border:0;border-radius:999px;padding:0;cursor:pointer;background:var(--dsw-alias-fill-tertiary,rgba(127,127,127,.3));transition:background .16s ease}
+.tw-set-switch[data-on="true"]{background:var(--dsw-alias-fill-accent,#0a84ff)}
+.tw-set-switch::after{content:"";position:absolute;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .16s ease}
+.tw-set-switch[data-on="true"]::after{transform:translateX(18px)}
+.tw-set-switch:disabled{opacity:.45;cursor:not-allowed}
+.tw-set-switch:focus-visible{outline:2px solid var(--dsw-alias-fill-accent,#0a84ff);outline-offset:2px}
 `;
   function injectStyles() {
     let el = document.getElementById('gh2-style');
@@ -2887,7 +2926,7 @@
             ...SOULS.map((x) => h(Chip, { key: x.id, active: s.activity.soul === x.id, onClick: () => pick(x.id) }, x.name)),
             h(Chip, { key: 'off', active: false, disabled: s.activity.soul === 'off', onClick: () => pick('off') }, '关闭'),
           ]
-          : h('p', { className: 'gh2-soulnote' }, '这个会话的预设没有加载 TW Soul。新建任务时选“TavernWeave X DSH”预设，就能在这里切换。'));
+          : h('p', { className: 'gh2-soulnote' }, '这个会话没拿到 TW Soul 技能：先看 设置 → TavernWeave 的「注入 23 个 Skill」是不是开着（开了会立刻重拉目录），再确认这个会话是不是用 “TavernWeave X DSH” 预设建的。'));
         return h('div', { className: 'gh2-root gh2-souldock' },
           h('div', { className: 'gh2-soul', ref: rootRef },
             pop,
@@ -2899,7 +2938,11 @@
               'aria-expanded': open,
               disabled: !known,
               title: current ? '当前模式按本会话最近一条 Soul 指令推断' : undefined,
-              onClick: () => setOpen((v) => !v),
+              onClick: () => {
+                // 目录可能是开关翻之前拉的：打开浮窗时重拉一次，别让“Soul 不可用”挂在那儿。
+                if (!open) { try { loadCatalog(sid); } catch { /* 拉不到就沿用旧目录 */ } }
+                setOpen((v) => !v);
+              },
             }, h('span', { className: 'gh2-souldot', 'aria-hidden': 'true' }), label, h(IconChevron))));
       }
 
@@ -4924,6 +4967,82 @@
           s.toast ? h('div', { className: 'gh2-toast', role: 'status', 'data-gh': 'toast' }, s.toast.text) : null);
       }
 
+      /* ---------------- 开关状态（设置 → TavernWeave） ---------------- */
+      // 面板侧只关心一个布尔：总开关。用 useSyncExternalStore 订阅，
+      // 关掉后轮盘、会话头按钮、输入栏浮窗都不渲染，设置页仍然可用。
+      let flagEnabled = true;
+      const flagListeners = new Set();
+      function subscribeEnabled(listener) {
+        flagListeners.add(listener);
+        return () => { flagListeners.delete(listener); };
+      }
+      function readEnabled() { return flagEnabled; }
+      function writeEnabled(next) {
+        const value = next !== false;
+        if (value === flagEnabled) return;
+        flagEnabled = value;
+        G.flags.enabled = value;
+        for (const listener of [...flagListeners]) {
+          try { listener(); } catch { /* 单个订阅者出错不影响其余 */ }
+        }
+      }
+      function gated(Component) {
+        return function Gated(props) {
+          const on = useSyncExternalStore(subscribeEnabled, readEnabled);
+          return on ? h(Component, props) : null;
+        };
+      }
+
+      function makeSettingsSection(scope) {
+        return function TavernWeaveSettingsSection() {
+          const [snapshot, setSnapshot] = useState(() => scope.getSnapshot());
+          useEffect(() => scope.subscribe(() => setSnapshot(scope.getSnapshot())), []);
+          const value = (snapshot && snapshot.value) || {};
+          const ready = !!snapshot && snapshot.status === 'ready';
+          const writable = !!snapshot && snapshot.writable !== false;
+          const masterOff = value.enabled === false;
+          const rows = SETTINGS_ROWS.map((row) => {
+            const stored = value[row.key] !== false;
+            const child = row.key !== 'enabled';
+            // 子项跟随总开关：总开关关闭时一律显示为关闭。选择本身仍留在配置里，
+            // 重新打开总开关后按原样恢复，不会把用户原来的取舍冲掉。
+            const on = child ? stored && !masterOff : stored;
+            const blocked = !ready || !writable || (child && masterOff);
+            const muted = child && masterOff;
+            return h('div', { className: 'tw-set-row', key: row.key, 'data-muted': muted ? 'true' : 'false' },
+              h('div', { className: 'tw-set-main' },
+                h('div', { className: 'tw-set-title' }, row.title),
+                h('div', { className: 'tw-set-desc' }, row.desc),
+                muted ? h('div', { className: 'tw-set-hint' }, '总开关已关闭，此项当前不生效；重新打开后按原来的选择恢复。') : null),
+              h('button', {
+                type: 'button',
+                className: 'tw-set-switch',
+                'data-on': on ? 'true' : 'false',
+                'data-gh': 'tw-switch-' + row.key,
+                role: 'switch',
+                'aria-checked': on ? 'true' : 'false',
+                'aria-label': row.title,
+                disabled: blocked,
+                onClick: () => { Promise.resolve(scope.set(row.key, !stored)).catch(() => {}); },
+              }));
+          });
+          const note = !ready
+            ? '宿主还没有提供这个配置项：插件可能未启用，或当前 DSH 版本不支持 volatile 配置表单。'
+            : (!writable
+              ? '当前连接是只读的，开关无法写入。'
+              : (masterOff
+                ? '总开关关闭：技能、前门、面板与 /godhand 接口全部停用。下面两项显示为关闭，但保留你原来的选择。'
+                : '改动即时生效：技能目录与 /godhand 接口下一次读取就按新值执行，前门在下次组装提示时按新值注入。'));
+          return h('div', { className: 'tw-set' },
+            ...rows,
+            h('div', {
+              className: 'tw-set-note',
+              'data-tone': ready && writable ? 'info' : 'warn',
+              'data-gh': 'tw-settings-note',
+            }, note));
+        };
+      }
+
       /* ---------------- 装配 ---------------- */
       const inject = ['slots', 'sidebarRight', 'sessions', 'remote', 'remote.skills', 'remote.directoryPicker'];
       function apply(ctx) {
@@ -4943,17 +5062,49 @@
         }, 'godhand: on-screen session');
         ctx.effect(() => installDropTarget(), 'godhand: drop skill into composer');
         ctx.effect(() => { loadWorkspace(); return () => {}; }, 'godhand: restore workspace');
-        ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: PLUGIN_ID, order: 850 }, Overlay));
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: PLUGIN_ID, order: 850 }, gated(Overlay)));
         ctx.slots.inject('conversation.session.header.utilities', () => {
           const brands = [
-            ctx.slots.register({ name: 'conversation.session.header.utilities', id: PLUGIN_ID, order: -30 }, HeaderButton),
-            ctx.slots.register({ name: 'conversation.session.header.utilities', id: PLUGIN_ID + '-wheel', order: -29 }, WheelToggleButton),
+            ctx.slots.register({ name: 'conversation.session.header.utilities', id: PLUGIN_ID, order: -30 }, gated(HeaderButton)),
+            ctx.slots.register({ name: 'conversation.session.header.utilities', id: PLUGIN_ID + '-wheel', order: -29 }, gated(WheelToggleButton)),
           ].filter((off) => typeof off === 'function');
           return brands.length ? () => { for (const off of brands) { try { off(); } catch {} } } : undefined;
         });
         ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
           name: 'conversation.input.dock', id: PLUGIN_ID + '-soul', order: -10,
-        }, SoulDock));
+        }, gated(SoulDock)));
+
+        // 设置 → TavernWeave：三个注入开关。configForms 是可选宿主服务，
+        // 缺失时这一页不出现，插件其余部分照常工作。
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['configForms'], (scoped) => {
+            const forms = scoped && scoped.configForms;
+            if (!forms || typeof forms.get !== 'function') return;
+            const scope = forms.get(SETTINGS_ENTRY_ID);
+            if (!scope || typeof scope.getSnapshot !== 'function') return;
+            // 技能目录在宿主侧按 (cwd, scope, revision) 缓存，开关只改 provider 的
+            // 返回值、不改 revision，所以翻完开关必须重新拉一次目录；否则 Soul 浮窗
+            // 会一直用旧目录（关不掉，或者一直“Soul 不可用”）。
+            let lastInjection;
+            const sync = () => {
+              const snapshot = scope.getSnapshot();
+              const value = (snapshot && snapshot.value) || {};
+              const on = value.enabled !== false;
+              writeEnabled(on);
+              const injection = on && value.injectSkills !== false;
+              if (lastInjection !== undefined && lastInjection !== injection) {
+                const sid = store.get().sessionId;
+                if (sid) loadCatalog(sid);
+              }
+              lastInjection = injection;
+            };
+            sync();
+            scoped.effect(() => scope.subscribe(sync), 'tavernweave: injection switches');
+            scoped.slots.inject('settings.section', () => scoped.slots.register({
+              name: 'settings.section', id: 'tavernweave', order: 60, label: () => 'TavernWeave',
+            }, makeSettingsSection(scope)));
+          });
+        }
         G.api = {
           store, setUi, insertSkill, runSkill, sendSoul, soulFromText, loadCatalog, openSkill, measureGutter,
           inputSessions: () => [...inputRegistry.keys()],

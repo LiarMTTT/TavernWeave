@@ -57,5 +57,8 @@
   },
   "bugs": {
     "url": "https://github.com/LiarMTTT/TavernWeave/issues"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.19.0"
   }
 }

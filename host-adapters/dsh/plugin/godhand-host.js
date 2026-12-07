@@ -2917,7 +2917,16 @@ async function parseMvuSource(body) {
 
 export function apply(ctx, config = {}) {
   const libraryCache = { root: null };
-  const register = (route, label) => ctx.effect(() => ctx.webServer.register(route), label);
+  // 总开关关闭时，所有 /godhand 路由统一回 503；路由本身保留，以便在设置里重新打开。
+  const refuseWhenDisabled = (res) => {
+    if (typeof config.isEnabled !== "function" || config.isEnabled()) return false;
+    sendJson(res, 503, { code: "tavernweave-disabled", message: "TavernWeave 已在设置中关闭（设置 → TavernWeave）" });
+    return true;
+  };
+  const register = (route, label) => ctx.effect(() => ctx.webServer.register({
+    ...route,
+    handler: (req, res) => (refuseWhenDisabled(res) ? undefined : route.handler(req, res)),
+  }), label);
 
   const postRoute = (routePath, work, label) => {
     register({
