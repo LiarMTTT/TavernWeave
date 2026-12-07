@@ -2,7 +2,7 @@
  * TavernWeave Soul mode switch — a Claude Code plugin function-hooks module.
  *
  * Draws one line above the prompt with the current Soul mode; expanding it
- * offers the five modes, and picking one only fills the prompt with that mode's
+ * offers the five modes on the same row, and picking one only fills the prompt with that mode's
  * Host Front Door phrase. The person sends it; activate-tavernweave-soul decides
  * whether the mode activates. The label follows the phrases the person actually
  * sent, so it never claims a verified activation.
@@ -29,28 +29,26 @@ export const register: Register = on => {
     const current = await read($, soul)
     const open = (await read($, soulOpen)) && e.props.maxRows >= 2
 
+    // Modes open on the same row: stacked under the toggle, its pressed background overlaps them
     return (
-      <Box flexDirection="column">
+      <Box columnGap={1} flexWrap="wrap" alignItems="center">
         <Button key="soul-toggle" plain onPress={() => update($, soulOpen, v => !v)}>
           <Text dimColor>Soul </Text>
           {current === 'off' ? <Text dimColor>off</Text> : <Text color="claude">{soulLabel(current)}</Text>}
-          <Text dimColor>{open ? ' ▾' : ' ▸'}</Text>
+          <Text dimColor>{open ? ' ◂' : ' ▸'}</Text>
         </Button>
-        {open && (
-          <Box columnGap={1} flexWrap="wrap">
-            {SOULS.map(one => (
-              <Button
-                key={`soul-${one.id}`}
-                label={one.label}
-                variant={one.id === current ? 'primary' : undefined}
-                onPress={async () => {
-                  await $.prompt.fill({ text: one.command })
-                  await update($, soulOpen, () => false)
-                }}
-              />
-            ))}
-          </Box>
-        )}
+        {open &&
+          SOULS.map(one => (
+            <Button
+              key={`soul-${one.id}`}
+              label={one.label}
+              variant={one.id === current ? 'primary' : undefined}
+              onPress={async () => {
+                await $.prompt.fill({ text: one.command })
+                await update($, soulOpen, () => false)
+              }}
+            />
+          ))}
       </Box>
     )
   })
