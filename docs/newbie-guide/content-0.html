@@ -76,6 +76,26 @@
 
 检查这个前端的视觉层级、中文排版、配色、动效目的和 390px 窄屏表现。可以直说，但每个问题都要给证据、影响、修法和复验方式。</code></pre></div>
 
+<h3 data-subsection="TW.3.1" id="tw-uniphone-companion">配套扩展与全量沙盒：UniPhone 通用小手机 <span class="new-badge">NEW · V3.1.1</span></h3>
+<p>动手手搓通用小手机、头像气泡、行动选项、暗骰面板或万能变量栏之前，TW 技能会<strong>先主动搜索现有的开源 SillyTavern 扩展与社区项目</strong>做客观比选，尽量别重复造轮子；只有确实需要本卡专属主题界面时，再走内嵌前端定制。</p>
+<p>作为同作者维护的可选开源配套扩展之一（完全可选、不强制绑死），<a href="https://github.com/LiarMTTT/ST-UniPhone" target="_blank" rel="noopener noreferrer"><strong>ST-UniPhone</strong></a> 可与 TavernWeave 组成「做卡 + 玩卡」双倍省事组合：先用 TW 导出干净无侵入的纯文字卡或标准 MVU 卡，再在 SillyTavern（v1.14.0+）里用 UniPhone 一键无损挂载 <strong>29 款内置 APP 通用小手机</strong>、动态粒子轮盘悬浮球、5 大楼层套件（对话气泡、行动选项 1~4 档、暗骰渲染、变量更新栏、近期事件记忆）与老卡 MVU 双向搭桥。</p>
+<div class="cards capability-cards"><article class="card new-panel"><h4>TW 管做卡，UniPhone 管玩卡</h4><p class="muted">TW 负责世界书、人设、MVU 变量与专属前端，卡包保持干净；UniPhone 在酒馆端无损注入通用手机与楼层套件，并支持复制独立副本零改动原卡。</p></article><article class="card new-panel"><h4>29 APP + 5 套件 + 双向搭桥</h4><p class="muted">涵盖全屏阅读舞台、AI 绘坊、衣柜、DIY 工坊、金手指变量树等 29 APP；老卡已有状态栏时可自动扫描 9 大重叠变量域逐项搭桥或合并。</p></article><article class="card new-panel"><h4>先搜开源，按需自由搭配</h4><p class="muted">UniPhone 只是开源社区方案之一。TW 会在施工前先帮你搜一轮现成开源项目再对比选型，不替代也不限制你选用其他酒馆扩展。</p></article></div>
+<div class="callout good"><strong>完全开源 · 欢迎随意改造与参与开发</strong>ST-UniPhone 开源代码可按你的角色卡风格与游玩习惯<strong>随意改造、换皮、增删模块或二次开发</strong>；遇到问题、有新点子或做出了好玩的功能，都非常欢迎去 <a href="https://github.com/LiarMTTT/ST-UniPhone/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 提建议，或直接提交 Pull Request 一起共建！</div>
+<div class="code-block"><div class="code-label"><span>SillyTavern 扩展安装地址（扩展 → 安装扩展）</span><button class="copy-btn" type="button">复制</button></div><pre><code>https://github.com/LiarMTTT/ST-UniPhone</code></pre></div>
+<div class="uniphone-sandbox-card" id="tw-uniphone-sandbox">
+<div class="uniphone-sandbox-head">
+<div><h4>在线体验：UniPhone 全量 29 APP 交互沙盒预览</h4><p class="muted small">免安装即可点开真实手机壳、29 款内置 APP、动态悬浮球与模拟酒馆楼层（默认按需点击加载，不拖慢教程打开速度）。</p></div>
+<div class="uniphone-sandbox-actions">
+<button class="primary-btn" data-sandbox-src="https://liarmttt.github.io/ST-UniPhone/" data-uniphone-sandbox-toggle type="button">在页内加载全量沙盒预览</button>
+<button class="ghost-btn" data-uniphone-sandbox-tall hidden type="button">切换大窗高度</button>
+<a class="ghost-btn" href="https://liarmttt.github.io/ST-UniPhone/" rel="noopener noreferrer" target="_blank">新窗口全屏体验 ↗</a>
+<a class="ghost-btn" href="https://github.com/LiarMTTT/ST-UniPhone" rel="noopener noreferrer" target="_blank">开源仓库 / 参与开发</a>
+</div>
+</div>
+<div class="uniphone-sandbox-mount" data-uniphone-sandbox-mount hidden></div>
+<p class="muted small uniphone-sandbox-note">证据边界说明：在线沙盒运行在独立静态页（<code>liarmttt.github.io/ST-UniPhone</code>），内置合成示例数据用于体验界面与交互；真实模型回复、世界书联动与旧卡搭桥效果请以 SillyTavern 实机安装为准。</p>
+</div>
+
 <h3 data-subsection="TW.4" id="tw-system-quality">调试、审计与优化</h3>
 <p>适合“变量明明变了，状态栏没刷新”“按钮在预览页能点，进酒馆就坏”“刷新或切换聊天后功能失效”等真实运行问题。</p>
 <div class="cards capability-cards"><article class="card"><h4>沿链路找最早断点</h4><p class="muted">沿着“数据写入—读取—通知—页面更新”追查，找到最早出错的一步。数值没写进去和页面没刷新，修法完全不同。</p></article><article class="card"><h4>安全与性能审计</h4><p class="muted">检查输入和凭据处理、重复监听、渲染开销，以及页面退出后有没有留下计时器等资源。还要核对旧功能，避免修好一处又坏一处。</p></article><article class="card"><h4>真实酒馆验收</h4><p class="muted">先用离线预览查结构和样式，再用待验收产物进入真实 SillyTavern，检查点击、刷新和切换聊天。两种环境的结果分别记录。</p></article></div>

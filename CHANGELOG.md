@@ -1,5 +1,14 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.1.1 · 开源防重造轮子规范、ST-UniPhone 双向配套挂接与奶人教程全量沙盒预览 - 2026-12-08
+
+> 23 个 Skill 的名称和数量均未变。本版在 3.1.0 基础上新增制卡与内嵌前端施工前先搜索现有开源扩展的主动核对要求，双向挂接开源配套酒馆扩展 `ST-UniPhone`，并在奶人教程页新增 UniPhone 引导与全量 29 APP 交互沙盒在线预览，版本号由 3.1.0 升至 3.1.1。发行资产见 [v3.1.1 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.1)。
+
+- **施工前先搜索开源项目，避免重复造轮子**：更新 `sillytavern-embedded-ui` 与 `tavern-card-builder`（中英双语同步），要求在从零手写通用小手机、头像气泡、行动选项、暗骰面板或万能变量栏之前，先主动搜索现有开源 SillyTavern 扩展与社区项目做客观比选；仅在需要本卡专属主题界面时再手搓内嵌前端。
+- **ST-UniPhone 双向配套挂接（完全可选开源）**：在 `README.md`、`docs/community-qa.md` 与上述两个 Skill 中补充同作者维护的可选开源配套扩展 [ST-UniPhone](https://github.com/LiarMTTT/ST-UniPhone) 与 [在线全量沙盒预览](https://liarmttt.github.io/ST-UniPhone/) 入口（明确与社区其他开源项目同等评估、绝不强绑或静默安装），并明文说明可随意改造与二创、欢迎提建议和参与开发；`ST-UniPhone` 侧同步挂回 TavernWeave 与奶人教程入口并发布独立 `gh-pages` 全量 29 APP 沙盒。
+- **奶人教程页升级（`TW.3.1` 引导 + 页内全量沙盒预览）**：在 `docs/newbie-guide/` 新增 `TW.3.1` 小节，提供 UniPhone 使用引导、复制安装地址、开源自由改造说明，以及按需点击加载的页内全量 29 APP 交互沙盒预览与大窗切换，并同步重编译 Q&A 网页及静态资源缓存号（`v=60`）。
+- **验收边界**：本机离线测试覆盖 `validate-release.ps1`、双语核验、`build-guide-qa.py --check`、`tests/newbie-guide-navigation.test.mjs`、DSH 与 Antigravity 打包自检；真实 SillyTavern 内 ST-UniPhone 注入表现与 DSH Desktop 实机验收仍需在对应真机环境中独立复核。
+
 ## TavernWeaveX无限月读 3.1.0 · DSH 运行时热切换开关、Claude Code Soul 单行展开与 Python 3.9 兼容修复 - 2026-12-07
 
 > 23 个 Skill 的名称和数量均未变。本版合并 PR #12（DSH 插件运行时热切换开关）与 PR #14（Claude Code Soul 切换单行展开），并修复 `outline.py` 在 Python 3.9 下的兼容问题，版本号由 3.0.0 升至 3.1.0。发行资产见 [v3.1.0 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.0)。

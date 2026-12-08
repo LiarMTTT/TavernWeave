@@ -3,19 +3,19 @@
 
   try {
     const urls = [
-      './welcome.html?v=59',
-      './content-0.html?v=59',
-      './community.html?v=59',
-      './community-qa-content.html?v=59',
-      './content-1.html?v=59',
-      './content-2.html?v=59',
-      './content-3.html?v=59',
-      './content-4.html?v=59',
-      './content-5.html?v=59',
-      './content-6.html?v=59',
-      './content-7.html?v=59',
-      './content-8.html?v=59',
-      './content-9.html?v=59',
+      './welcome.html?v=60',
+      './content-0.html?v=60',
+      './community.html?v=60',
+      './community-qa-content.html?v=60',
+      './content-1.html?v=60',
+      './content-2.html?v=60',
+      './content-3.html?v=60',
+      './content-4.html?v=60',
+      './content-5.html?v=60',
+      './content-6.html?v=60',
+      './content-7.html?v=60',
+      './content-8.html?v=60',
+      './content-9.html?v=60',
     ];
     const responses = await Promise.all(urls.map(url => fetch(url, { cache: 'no-store' })));
     const failed = responses.find(response => !response.ok);
@@ -318,6 +318,48 @@
     pressed ? choices.delete(key) : choices.add(key);
     calculateRecommendation();
   }));
+
+  document.querySelectorAll('[data-uniphone-sandbox-toggle]').forEach(button => {
+    const card = button.closest('.uniphone-sandbox-card');
+    const mount = card?.querySelector('[data-uniphone-sandbox-mount]');
+    const tallButton = card?.querySelector('[data-uniphone-sandbox-tall]');
+    const src = button.dataset.sandboxSrc || 'https://liarmttt.github.io/ST-UniPhone/';
+    if (!mount) return;
+    button.addEventListener('click', () => {
+      const mounted = mount.querySelector('iframe');
+      if (mounted) {
+        mount.innerHTML = '';
+        mount.hidden = true;
+        mount.classList.remove('is-tall');
+        button.textContent = '在页内加载全量沙盒预览';
+        if (tallButton) {
+          tallButton.hidden = true;
+          tallButton.textContent = '切换大窗高度';
+        }
+      } else {
+        const frame = document.createElement('iframe');
+        frame.className = 'uniphone-sandbox-frame';
+        frame.src = src;
+        frame.title = 'UniPhone 全量 29 APP 交互沙盒预览';
+        frame.loading = 'lazy';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'no-referrer';
+        mount.innerHTML = '';
+        mount.appendChild(frame);
+        mount.hidden = false;
+        button.textContent = '收起页内沙盒预览';
+        if (tallButton) tallButton.hidden = false;
+      }
+      requestActiveNavUpdate();
+    });
+    if (tallButton) {
+      tallButton.addEventListener('click', () => {
+        const isTall = mount.classList.toggle('is-tall');
+        tallButton.textContent = isTall ? '恢复标准高度' : '切换大窗高度';
+        requestActiveNavUpdate();
+      });
+    }
+  });
 
   if (location.hash) {
     window.requestAnimationFrame(() => {

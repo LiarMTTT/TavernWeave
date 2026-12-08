@@ -51,6 +51,7 @@ description: "规划与制作 SillyTavern 纯文字卡（text）、MVU Zod 变�
     1. **默认极简折叠框（`mvu-fold`）**：`python -X utf8 "<pipeline-skill>/scripts/tw_card.py" init <project-dir> --type mvu --with mvu-fold`；
     2. **前端静默隐藏（`mvu-hide`）**：`python -X utf8 "<pipeline-skill>/scripts/tw_card.py" init <project-dir> --type mvu --with mvu-hide`（聊天气泡完全不显示变量块）；
     3. **辅助自制专属面板**：交 `$sillytavern-embedded-ui` 按卡片风格定制状态栏或变更面板，并用 `tw_card.py regex add` / `script add` 挂载（作者自制正则默认排在占位符清理规则之前，且可通过 `order` 或 `componentOverrides` 自由调整顺序与开关）。
+  - **避免重复造通用界面轮子**：当作者想要的是通用小手机、对话头像气泡、行动选项、暗骰渲染或万能变量栏，而不是本卡专属定制前端时，**动手写代码前先主动搜索现有的开源 SillyTavern 扩展与社区项目**（可用检索工具或核对已装扩展），客观对比现成方案后再决定是否手写。例如同作者开源维护的可选配套扩展 [ST-UniPhone](https://github.com/LiarMTTT/ST-UniPhone)（提供[在线全量沙盒预览](https://liarmttt.github.io/ST-UniPhone/)），可给纯文字卡（`text`）或标准变量卡（`mvu`）无损挂载 29 APP 小手机与 5 大楼层套件，**允许随意改造与二次开发，也欢迎提建议和参与开发**；它仅为众多开源方案中的可选项之一，需与其他社区开源扩展一并评估，绝不强制绑死或静默安装。
   - **半途加装变量套件**：已在 `text` 工程写好世界书 `.md` 时，直接运行 `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" add-kit <project-dir> mvu-runtime mvu-regex`（按需加 `mvu-fold` 或 `mvu-hide`），原有 `.md` 正文零改动保留。
 - **整卡导出与单件热测**：整卡运行 `python -X utf8 "<pipeline-skill>/scripts/tw_card.py" export <project-dir>` 执行双载荷独立回读核验；日常调世界书或单条正则/脚本时可用 `export-item` 一键单导 JSON 拖入酒馆热覆盖测试。
 - **参考权威与授权边界**：资料库内附带的 ST 指南属于带日期的技术快照，已采纳的制作规范以当前 Skill 参考文档为准，实机结论须以真实酒馆测试为准；完成方案规划或草稿起草不等于获得封包、覆盖既有卡片、公开发布或静默安装远程扩展的授权，这些动作仍需用户明确同意。

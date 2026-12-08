@@ -89,7 +89,7 @@ try {
     New-Item -ItemType Directory -Path $languageSkills -Force | Out-Null
     $languageRecord = Join-Path (Split-Path -Parent $languageSkills) '.tavernweave-language.json'
     foreach ($code in @('zh-CN', 'en')) {
-        [IO.File]::WriteAllText($languageRecord, ('{"schemaVersion":1,"version":"3.1.0","language":"' + $code + '"}'))
+        [IO.File]::WriteAllText($languageRecord, ('{"schemaVersion":1,"version":"3.1.1","language":"' + $code + '"}'))
         $preview = ((& $managerScript -PluginRoot $PluginRoot -Host Codex -Action Preview -SkillRoot $languageSkills -TargetInstructionFile $languageTarget -Json) | Out-String) | ConvertFrom-Json
         Assert-True ($preview.receipt.language -ceq $code) 'Skill installation language was not used for the preview.'
         Assert-True ($preview.proposedManagedBlock.Contains("<!-- tw-install-language:$code -->")) 'Localized preview omitted its language.'

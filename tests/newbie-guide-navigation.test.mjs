@@ -81,12 +81,12 @@ test("navigation state is derived from the live document", async () => {
   assert.match(app, /target\.scrollIntoView\(\{ block: 'start', behavior:/);
   assert.match(app, /if \(body\.classList\.contains\('nav-open'\)\)/);
   assert.doesNotMatch(app, /\/ 49/);
-  assert.match(index, /style\.css\?v=59/);
-  assert.match(index, /layout-v6\.css\?v=59/);
-  assert.match(index, /app\.js\?v=59/);
-  assert.match(app, /content-0\.html\?v=59/);
-  assert.match(app, /content-8\.html\?v=59/);
-  assert.match(app, /content-9\.html\?v=59/);
+  assert.match(index, /style\.css\?v=60/);
+  assert.match(index, /layout-v6\.css\?v=60/);
+  assert.match(index, /app\.js\?v=60/);
+  assert.match(app, /content-0\.html\?v=60/);
+  assert.match(app, /content-8\.html\?v=60/);
+  assert.match(app, /content-9\.html\?v=60/);
   assert.match(app, /target\.querySelector\('\.release-entry'\)/);
 });
 
@@ -190,4 +190,19 @@ test("brainstorm blueprint tutorial exposes v1.2 contracts", async () => {
   assert.match(content3, /关闭支线，回到原步骤/);
   assert.match(content3, /driverOverride/);
   assert.match(content3, /按蓝图开跑第一版/);
+});
+
+test("newbie guide surfaces UniPhone companion guidance, open contribution note, and full sandbox preview", async () => {
+  const index = await readGuideFile("index.html");
+  const content0 = await readGuideFile("content-0.html");
+  const app = await readGuideFile("app.js");
+
+  assert.match(index, /href="#tw-uniphone-companion"><span>TW\.3\.1<\/span>/);
+  assert.match(content0, /id="tw-uniphone-companion"/);
+  assert.match(content0, /先主动搜索现有的开源 SillyTavern 扩展与社区项目/);
+  assert.match(content0, /https:\/\/github\.com\/LiarMTTT\/ST-UniPhone/);
+  assert.match(content0, /https:\/\/liarmttt\.github\.io\/ST-UniPhone\//);
+  assert.match(content0, /随意改造/);
+  assert.match(content0, /data-uniphone-sandbox-toggle/);
+  assert.match(app, /data-uniphone-sandbox-toggle/);
 });

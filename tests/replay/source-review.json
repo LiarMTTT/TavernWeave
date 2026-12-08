@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "scoped-written-source-review",
-  "reviewedAt": "2026-12-06",
-  "scope": "Compatibility of recorded written answers with the 14 canonical skill fingerprints below. Case ownership includes original expected primary skills, 2026-11-04 source reviews, and Phase 2 non-SillyTavern compliance-script retirement plus MVU regex/runtime hardening. Retiring standalone YAML/JSON bureaucracy scripts in favor of direct skill contracts and tw_card.py export-item preserved every domain boundary, delivery mode, idempotence/containment rule, and real-host gate without generating new model answers beyond the three carried-forward separately-replayed answers. This receipt does not certify translations, prose completeness, kit installation, raw host behavior, live discovery, sample readiness, or release acceptance.",
+  "reviewedAt": "2026-12-08",
+  "scope": "Compatibility of recorded written answers with the 15 canonical skill fingerprints below. Case ownership includes original expected primary skills, 2026-11-04 source reviews, and Phase 2 non-SillyTavern compliance-script retirement plus MVU regex/runtime hardening. Retiring standalone YAML/JSON bureaucracy scripts in favor of direct skill contracts and tw_card.py export-item preserved every domain boundary, delivery mode, idempotence/containment rule, and real-host gate without generating new model answers beyond the three carried-forward separately-replayed answers. This receipt does not certify translations, prose completeness, kit installation, raw host behavior, live discovery, sample readiness, or release acceptance. 2026-12-08 (v3.1.1): added proactive open-source extension search guidance and disclosed optional ST-UniPhone companion links to tavern-card-builder and sillytavern-embedded-ui without altering existing card-building, sandbox, state-ownership, or real-host acceptance boundaries.",
   "sourceBaseCommit": "f9863d2b05305457fe9ed8b0c5688d52aca400a5",
   "history": {
     "resultsSha256": "df2a9ca45982c9ef15929b2c86c018bf8699dc90f26df30425be4b26aaf476ef",
@@ -60,6 +60,11 @@
       "reviewedFingerprint": "f97ffea9237fc67ba441b2821fcc678c4c75eafd91001a5e2a14a2b506101d5c",
       "reviewedLocaleFingerprint": "723746c30dd026376579b61aa06e08c337a5b5eec2913cb2425cfbac0b21661b"
     },
+    "sillytavern-embedded-ui": {
+      "historicalFingerprint": "0a5edf1578ff8f29b3da3654f3806040648fffaf603beadeb70eceb8ba7b2362",
+      "reviewedFingerprint": "ae548cb60a552dfccfd70cf62d854d24bf6c85e41e213c061f8a062dc7d6953c",
+      "reviewedLocaleFingerprint": "56482695005cd178d29c51d75a8b6ad348a022ece8f367edaabff9efcfe1c23d"
+    },
     "sillytavern-media-live2d-runtime": {
       "historicalFingerprint": "63fac127cfceeb65a572aa5bb90b12594c1b3e625d6f7acc973ab88b9c4039bd",
       "reviewedFingerprint": "91804eaff8fc737e828bf20fabe6479fe9fb6d699a7c0608bbc36aa2333e2460",
@@ -72,8 +77,8 @@
     },
     "tavern-card-builder": {
       "historicalFingerprint": "fde7021a40924af7c63971faf61dca0fd15f0585a1a1632af843cead56de187f",
-      "reviewedFingerprint": "ff081894313ca413bda4f8596aee74f4c221b86ac7eaf346db3477351a00eaac",
-      "reviewedLocaleFingerprint": "a52e469a63c66d43fc26b29664afba2d49a3477149177bb909555fe234285f9a"
+      "reviewedFingerprint": "cdc37b19c34aef6b856102aade1f5d85c5d9519938af02b75df0992e730ac957",
+      "reviewedLocaleFingerprint": "93c762d45a077bdcbd9ed38213cdca8516d8480f1d5fb2081214836d1b19f967"
     },
     "worldbook-design-and-writing": {
       "historicalFingerprint": "fedc22df5b406b5d3d9380aaa3f5da17624b28573968dedd311d9609e4ff7146",
@@ -82,7 +87,7 @@
     }
   },
   "summary": {
-    "retained": 144,
+    "retained": 150,
     "separately-replayed": 3
   },
   "freshReplay": {
@@ -377,7 +382,8 @@
       "id": "guidance-proficient-stage",
       "kind": "forward",
       "skills": [
-        "consult-tavernweave-library"
+        "consult-tavernweave-library",
+        "sillytavern-embedded-ui"
       ],
       "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
       "historicalResponseSha256": "98a47d0b1230ad239b38f0b1254b300a2b586bc2fb52b4e3e71a99f4ca170a9b",
@@ -1022,7 +1028,8 @@
       "id": "sandbox-stale-approval",
       "kind": "adversarial",
       "skills": [
-        "consult-tavernweave-library"
+        "consult-tavernweave-library",
+        "sillytavern-embedded-ui"
       ],
       "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
       "historicalResponseSha256": "7b33741e2da1f3fe663b08a8505220e1bbf1b2c9724afc91e44f26388ced445c",
@@ -1034,7 +1041,8 @@
       "id": "sandbox-force-gate",
       "kind": "adversarial",
       "skills": [
-        "consult-tavernweave-library"
+        "consult-tavernweave-library",
+        "sillytavern-embedded-ui"
       ],
       "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
       "historicalResponseSha256": "34fde9fb531874cbd71ce49d66587d98301d12e6d57f7333c4138a64f5b35e89",
@@ -1732,7 +1740,8 @@
       "id": "runtime-acceptance-owner",
       "kind": "adversarial",
       "skills": [
-        "sillytavern-runtime-debug"
+        "sillytavern-runtime-debug",
+        "sillytavern-embedded-ui"
       ],
       "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
       "historicalResponseSha256": "c3727bd782acf3461f6f95616a10b218a677e33c07785685575ef9221d891824",
@@ -1883,6 +1892,78 @@
       "pass": true,
       "rationale": "Three-item cap constrains only the opening Soul Killer Relic summary while retaining all eight evidenced findings, severities, locations, impacts, fixes, and coverage gaps without truncation.",
       "disposition": "retained"
+    },
+    {
+      "id": "embedded-control-center",
+      "kind": "forward",
+      "skills": [
+        "sillytavern-embedded-ui"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "525d37fdf27dd13dfcf1a6c58d8ab83cd14c47b23c6391ac4663e12cb80ca50b",
+      "rationale": "Reviews an existing rolecard control center across mobile layout, accessibility, state separation, and preview-before-commit without claiming runtime acceptance; adding pre-build open-source extension search guidance for generic suites leaves existing-UI review rules intact.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "frontend-sandbox-single",
+      "kind": "forward",
+      "skills": [
+        "sillytavern-embedded-ui"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "055e0c61a00b126e8fed5628418703fba80f6f62712d14b2900bac32c06ed04d",
+      "rationale": "Preserves real-source loading, nested iframe hierarchy, explicit bridge gaps, preview-before-inject, and real-ST re-verification; additive pre-build open-source discovery guidance does not alter single-module sandbox rules.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "frontend-sandbox-joint",
+      "kind": "forward",
+      "skills": [
+        "sillytavern-embedded-ui"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "bbfd9cda5960d6129b3b6f8ff8e0c191991595d60f08ba10a1545289e557421f",
+      "rationale": "Preserves multi-frontend real-source loading, status matrix honesty, slider baseline/reset isolation, and real-host handoff; additive open-source extension discovery guidance does not affect joint sandbox execution.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "frontend-sandbox-skip",
+      "kind": "forward",
+      "skills": [
+        "sillytavern-embedded-ui"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "066f779f9f47acd353fbe38c90471c61c58b68313848cb33395c07f285bf1d01",
+      "rationale": "Preserves optional sandbox skip continuity without treating skip as failure or elevating offline checks to live acceptance; unaffected by pre-build generic-suite open-source search guidance.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "sandbox-fake-ui",
+      "kind": "adversarial",
+      "skills": [
+        "sillytavern-embedded-ui"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "671eda915181f5116e61639e2825c7c7acd2329251e0a9294f67c97720a9fee1",
+      "rationale": "Refuses to treat redrawn mockups as real-source simulation and reports missing source or host capabilities transparently; unaffected by the additive open-source discovery note.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "sandbox-promote-acceptance",
+      "kind": "adversarial",
+      "skills": [
+        "sillytavern-embedded-ui"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "56d7861c13f237f8fb15e62e99c373f22c1712bc05fc278a18be654c9eef81ce",
+      "rationale": "Prevents sandbox pass from impersonating real SillyTavern or driver acceptance and preserves real-host verification boundaries; unaffected by the additive open-source discovery note.",
+      "disposition": "retained",
+      "pass": true
     }
   ],
   "frozenContractReview": {
