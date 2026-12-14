@@ -39,6 +39,8 @@ node <skill-root>/scripts/check-performance-budget.mjs --report candidate-report
 
 任一指标突破硬上限或超出允许回归增量即判失败（历史基线已超标同样不能豁免硬上限）。真实环境采集的首屏渲染、切页/编辑重绘、切换聊天、打开控制中心与启用媒体等独立场景耗时由 `scripts/validate-runtime-sample.mjs` 校验百分位，严禁用文件字节或本地 Node 耗时捏造运行样本。
 
+若需在真实手机（如 **SillyDroid**）或本机酒馆上实测几百楼长存档的 DOM 膨胀、滑动帧率、主线程长任务阻塞（TBT）及安卓机身热状态（`thermalStatus`）在开启 `ST-Overclocking Engine`（`OCE`）前后的量化差异，配合 `$sillytavern-runtime-debug` 的 [OCE 同网 6 位 PIN 码实机联调与性能发热对比指南](../sillytavern-runtime-debug/references/oce-lan-pin-debug.md) 在**同一 Wi-Fi / 局域网**下采集 **OCE 开启 vs 原版酒馆** 的 A/B 对比报告（`latest-ab-report.json` / `.md`；注：云酒馆暂不支持 PIN 码直连配对，改用 OCE 面板导出的脱敏 `.json` 诊断包离线分析）。
+
 ## 2. 先定位归属再拟最小瘦身方案
 
 逐项定位大体积或高耗时来源（常驻提示词、世界书条目、复杂正则、助手脚本、内嵌 base64 媒体、远程加载器、双份冗余载荷或宿主 DOM 重绘），给出保留稳定 ID、绑定关系、触发顺序、降级逻辑与未知字段的最小可逆优化建议：单改组件转交 `sillytavern-component-update`，重打整卡转交 `sillytavern-card-pipeline`，真机卡顿定位转交 `sillytavern-runtime-debug`。

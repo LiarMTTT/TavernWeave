@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.1.1",
+  "adapterVersion": "3.1.2",
   "status": "plugin-bundle",
   "supportLevel": "plugin-bundle",
   "runtimeAccepted": true,
   "modelQualityClaim": "not-evaluated",
   "package": {
     "name": "liarmttt-tavernweave-dsh",
-    "version": "3.1.1",
+    "version": "3.1.2",
     "presetId": "tavernweave",
     "presetName": "TavernWeave X DSH",
     "pluginRowId": "tavernweave-dsh"

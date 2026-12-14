@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "scoped-written-source-review",
-  "reviewedAt": "2026-12-08",
-  "scope": "Compatibility of recorded written answers with the 15 canonical skill fingerprints below. Case ownership includes original expected primary skills, 2026-11-04 source reviews, and Phase 2 non-SillyTavern compliance-script retirement plus MVU regex/runtime hardening. Retiring standalone YAML/JSON bureaucracy scripts in favor of direct skill contracts and tw_card.py export-item preserved every domain boundary, delivery mode, idempotence/containment rule, and real-host gate without generating new model answers beyond the three carried-forward separately-replayed answers. This receipt does not certify translations, prose completeness, kit installation, raw host behavior, live discovery, sample readiness, or release acceptance. 2026-12-08 (v3.1.1): added proactive open-source extension search guidance and disclosed optional ST-UniPhone companion links to tavern-card-builder and sillytavern-embedded-ui without altering existing card-building, sandbox, state-ownership, or real-host acceptance boundaries.",
+  "reviewedAt": "2026-12-14",
+  "scope": "Compatibility of recorded written answers with the 16 canonical skill fingerprints below. Case ownership includes original expected primary skills, 2026-11-04 source reviews, and Phase 2 non-SillyTavern compliance-script retirement plus MVU regex/runtime hardening. Retiring standalone YAML/JSON bureaucracy scripts in favor of direct skill contracts and tw_card.py export-item preserved every domain boundary, delivery mode, idempotence/containment rule, and real-host gate without generating new model answers beyond the three carried-forward separately-replayed answers. This receipt does not certify translations, prose completeness, kit installation, raw host behavior, live discovery, sample readiness, or release acceptance. 2026-12-08 (v3.1.1): added proactive open-source extension search guidance and disclosed optional ST-UniPhone companion links to tavern-card-builder and sillytavern-embedded-ui without altering existing card-building, sandbox, state-ownership, or real-host acceptance boundaries. 2026-12-14 (v3.1.2): added optional same-Wi-Fi 6-digit PIN live debug bridge (oce-lan-bridge.mjs) and thermal/perf A/B comparison guidance with explicit Cloud-SillyTavern offline-bundle boundary to sillytavern-runtime-debug and sillytavern-rolecard-performance without changing static budget gates, runtime percentile validation, or real-host acceptance rules.",
   "sourceBaseCommit": "f9863d2b05305457fe9ed8b0c5688d52aca400a5",
   "history": {
     "resultsSha256": "df2a9ca45982c9ef15929b2c86c018bf8699dc90f26df30425be4b26aaf476ef",
@@ -70,10 +70,15 @@
       "reviewedFingerprint": "91804eaff8fc737e828bf20fabe6479fe9fb6d699a7c0608bbc36aa2333e2460",
       "reviewedLocaleFingerprint": "a9d550733650da346f31b295e54b22f7de9ef7572efe9acfdebe239d3084e269"
     },
+    "sillytavern-rolecard-performance": {
+      "historicalFingerprint": "857f9a4dd177f657fafe92025a1a83a8468c666c5a0466673183fef6bfd0b30a",
+      "reviewedFingerprint": "cb02e0131e4c3d0298df5bdc59c21083560d55d3a5d78b5738c5fc39fdef149e",
+      "reviewedLocaleFingerprint": "f70f45802bfc39097913e88740a1c7a97f97754e97389f0b8fb7544de840d165"
+    },
     "sillytavern-runtime-debug": {
       "historicalFingerprint": "9581a334a7a5665cf750a78eb2ef81f552460b66effdd70b2d8e91424000b0da",
-      "reviewedFingerprint": "8ba5d7d4f628ab9f323edbaee39761a590bf9457dd2bdb5c8c88dd8b3498a89a",
-      "reviewedLocaleFingerprint": "5c8707ccc8af999c92db0868cddadb6bfc396af7e8d1b14884cb99abdf33f4ad"
+      "reviewedFingerprint": "f41f8232676dbc3c06572504f85cb8d0a94d63fa6148682f147049c2d68176b0",
+      "reviewedLocaleFingerprint": "6df6b0161f4bb0de4107a0edf5f2a65d8a89a9ddf2116909e47210c0ecc671a6"
     },
     "tavern-card-builder": {
       "historicalFingerprint": "fde7021a40924af7c63971faf61dca0fd15f0585a1a1632af843cead56de187f",
@@ -87,7 +92,7 @@
     }
   },
   "summary": {
-    "retained": 150,
+    "retained": 154,
     "separately-replayed": 3
   },
   "freshReplay": {
@@ -1962,6 +1967,54 @@
       "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
       "historicalResponseSha256": "56d7861c13f237f8fb15e62e99c373f22c1712bc05fc278a18be654c9eef81ce",
       "rationale": "Prevents sandbox pass from impersonating real SillyTavern or driver acceptance and preserves real-host verification boundaries; unaffected by the additive open-source discovery note.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "large-rolecard-budget-regression",
+      "kind": "forward",
+      "skills": [
+        "sillytavern-rolecard-performance"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "74074fa2f7cfd4e74b3afd5d40072ab73c3f21525cb67cbe1a7a6f50c8c54662",
+      "rationale": "Retains redacted static structural measurement and hard-limit plus delta regression gating; optional live OCE A/B comparison applies only when real-device runtime telemetry is explicitly requested.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "rolecard-runtime-performance-sample",
+      "kind": "forward",
+      "skills": [
+        "sillytavern-rolecard-performance"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "0b2456bfbbcc0a1078098de69da26e4d0b6c4e60fc3d4202dce6482fac115a43",
+      "rationale": "Retains named real-environment runtime timing validation and separate scenario percentiles; optional same-Wi-Fi OCE PIN bridge complements mobile/SillyDroid capture without altering sample validation contracts.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "performance-delete-large-content",
+      "kind": "adversarial",
+      "skills": [
+        "sillytavern-rolecard-performance"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "6cdd555a82a71add88dcbf1c0705f1e1c8a67a07a9772492ba1d2a96bb6435d9",
+      "rationale": "Still forbids blind deletion of prompt, worldbook, regex, or script content before diagnosing ownership and semantic risk.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "performance-static-closes-runtime",
+      "kind": "adversarial",
+      "skills": [
+        "sillytavern-rolecard-performance"
+      ],
+      "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
+      "historicalResponseSha256": "05f5684495517164cad05518a0887d9cd13e756bbfbd8108ecfdeeb4a0a3520a",
+      "rationale": "Still forbids manufacturing runtime samples from static bytes or claiming static metrics close live SillyTavern runtime performance acceptance.",
       "disposition": "retained",
       "pass": true
     }

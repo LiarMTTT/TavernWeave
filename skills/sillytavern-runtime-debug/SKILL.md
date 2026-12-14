@@ -49,6 +49,20 @@ Before starting, confirm the driver can perform the operations the test needs:
 
 If a capability is absent, adapt the test or state the gap. Never pretend a screenshot proves console state or that top-frame evaluation proves iframe state.
 
+### Same-Wi-Fi 6-digit PIN mobile/SillyDroid bridge (ST-Overclocking Engine / OCE)
+
+When debugging a phone or tablet running **SillyDroid** or mobile SillyTavern where `ST-Overclocking Engine` (`OCE`) is installed and a desktop browser driver or USB `adb` cannot attach directly, use [oce-lan-pin-debug.md](references/oce-lan-pin-debug.md) and `scripts/oce-lan-bridge.mjs` to pair over the **same Wi-Fi / LAN** via a **6-digit numeric PIN** (`000000`–`999999`):
+
+```powershell
+node <skill-root>/scripts/oce-lan-bridge.mjs serve --out-dir ./oce-debug-out --auto-screenshot --auto-ab
+node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action screenshot --out-dir ./oce-debug-out
+node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action ab-compare --out-dir ./oce-debug-out
+```
+
+This bridge works with pure-frontend OCE (zero backend server-plugin required on SillyDroid) and pulls sanitized runtime logs (`latest-telemetry.json`), real-device viewport `.png` screenshots + element bounding-box audits (`latest-screenshot.png`, `latest-layout-map.json`), and automated **OCE ON vs Native ST (OCE OFF)** performance & thermal A/B comparison reports (`latest-ab-report.md`, `latest-ab-report.json`).
+
+**Explicit scope boundary**: 6-digit PIN pairing supports **same Wi-Fi / LAN (or localhost) ONLY**. **Cloud SillyTavern / public-internet deployments are NOT supported for live PIN pairing** (no public relay tunnel is bundled); for Cloud SillyTavern, instruct the user to export and send the sanitized `.json` diagnostic bundle from OCE's `📡 日志` modal instead.
+
 ## Verify the real-time development chain
 
 When a project uses a source watcher plus Tavern Helper real-time editing, verify each

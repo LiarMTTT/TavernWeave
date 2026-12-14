@@ -1,5 +1,14 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.1.2 · ST-Overclocking Engine (OCE) 同网 6 位 PIN 实机联调、截图回传与性能发热 A/B 联动 - 2026-12-13
+
+> 23 个 Skill 的名称和数量均未变。本版在 3.1.1 基础上为 `sillytavern-runtime-debug` 与 `sillytavern-rolecard-performance` 新增与酒馆性能优化扩展 `ST-Overclocking Engine`（`OCE` v0.5.0+）的同一 Wi-Fi / 局域网 6 位数字 PIN 码联调脚本、实机视口截图回传及开启前后性能与机身发热 A/B 对比链路，版本号由 3.1.1 升至 3.1.2。发行资产见 [v3.1.2 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.2)。
+
+- **同 Wi-Fi 6 位数字 PIN 码实机联调桥（`oce-lan-bridge.mjs`）**：在 `skills/sillytavern-runtime-debug/scripts/oce-lan-bridge.mjs` 新增零外部依赖的电脑接收台（`serve` / `trigger` / `connect`），支持手机端（尤其是 **SillyDroid** 安卓一体包或移动端浏览器）**免装后端插件、免手输 IP**，仅凭 6 位数字 PIN 码在同一局域网内配对，自动回传脱敏运行日志（`latest-telemetry.json`）、免系统录屏权限的实机视口 `.png` 截图与元素遮挡坐标表（`latest-screenshot.png` / `latest-layout-map.json`）。
+- **OCE 开启前后性能与发热控制 A/B 自动监控**：联动 `sillytavern-rolecard-performance` 与 `sillytavern-runtime-debug`（中英双语同步），一键在目标设备上采集 **OCE 开启 vs 原版酒馆（OCE 关闭）** 的总 DOM 节点、驻留 `.mes` 楼层、存活 `<iframe>` 沙箱、滑动帧率、主线程长任务阻塞（TBT）、SillyDroid 安卓真实热状态（`thermalStatus`）与发热负载指数对比报告（`latest-ab-report.md` / `.json`）。
+- **云酒馆适用边界明文标注**：在 CLI 输出、中英双语参考指南 `oce-lan-pin-debug.md` 与两个 Skill 入口明文声明 **6 位 PIN 码直连仅支持同一局域网 / 同一 Wi-Fi（或同机 `localhost`）**；云酒馆 / 公网部署暂不支持 PIN 直连配对（无公网穿透中继），统一走 OCE 面板导出的脱敏 `.json` 诊断包离线排查。
+- **验收边界**：本机校验覆盖 `validate-release.ps1`、双语 `check-codex-locales.py`、`build-antigravity-plugin.mjs --check`、DSH 检查，以及本机真实 SillyTavern `v1.19.1`（500 楼存档 + Chrome 模拟 `412×915` SillyDroid 宿主）与 `oce-lan-bridge.mjs` 的 6 位 PIN 端到端截图及 A/B 报告回传实测；真实安卓手机硬件物理温升与跨路由器实机仍保持独立验收边界。
+
 ## TavernWeaveX无限月读 3.1.1 · 开源防重造轮子规范、ST-UniPhone 双向配套挂接与奶人教程全量沙盒预览 - 2026-12-08
 
 > 23 个 Skill 的名称和数量均未变。本版在 3.1.0 基础上新增制卡与内嵌前端施工前先搜索现有开源扩展的主动核对要求，双向挂接开源配套酒馆扩展 `ST-UniPhone`，并在奶人教程页新增 UniPhone 引导与全量 29 APP 交互沙盒在线预览，版本号由 3.1.0 升至 3.1.1。发行资产见 [v3.1.1 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.1)。
