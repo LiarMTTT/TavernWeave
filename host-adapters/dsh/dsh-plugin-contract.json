@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.1.2",
+  "adapterVersion": "3.1.3",
   "status": "plugin-bundle",
   "supportLevel": "plugin-bundle",
   "runtimeAccepted": true,
   "modelQualityClaim": "not-evaluated",
   "package": {
     "name": "liarmttt-tavernweave-dsh",
-    "version": "3.1.2",
+    "version": "3.1.3",
     "presetId": "tavernweave",
     "presetName": "TavernWeave X DSH",
     "pluginRowId": "tavernweave-dsh"
@@ -85,7 +85,7 @@
     "runtimeAcceptedAt": "2026-10-18",
     "acceptedDshVersion": "0.2.1-rc.2",
     "acceptedPackageVersion": "2.1.0",
-    "acceptanceNote": "3.1.1 adds proactive open-source extension discovery guidance in tavern-card-builder and sillytavern-embedded-ui, bidirectional ST-UniPhone companion links and newbie-guide full sandbox preview on top of 3.1.0. No new full DSH Desktop acceptance run was performed on this host; the historical acceptedPackageVersion remains 2.1.0.",
+    "acceptanceNote": "3.1.3 restores an explicit Antigravity 2.40+ native tool allowlist on the bundled tavernweave agent preset (preventing omitted-tools read-only session fallback in AGY 2.40+) on top of 3.1.2 (ST-Overclocking Engine same-Wi-Fi 6-digit PIN live debug bridge) and 3.1.1 (open-source pre-search rule and ST-UniPhone companion links). No new full DSH Desktop acceptance run was performed on this host; the historical acceptedPackageVersion remains 2.1.0.",
     "partialChecks": [
       {
         "kind": "sdk-jsonrpc-runtime",

@@ -6,6 +6,28 @@ subagent: true
 model: inherit
 inheritMcp: true
 inheritCustomizations: true
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+  - manage_task
+  - search_web
+  - ask_question
+  - update_focus
+  - update_steps
+  - invoke_subagent
+  - define_subagent
+  - manage_subagents
+  - send_message
+  - run_workflow
+  - schedule
+  - call_mcp_tool
+  - list_resources
+  - read_resource
+  - list_plugin_accounts
+  - search_marketplace
+  - generate_image
 ---
 
 # TavernWeave 原生代理

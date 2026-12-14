@@ -22,7 +22,7 @@
    - 全局生效：放入 `~/.gemini/config/plugins/tavernweave-agent-skills/`
    - 单项目生效：放入 `<项目根目录>/.agents/plugins/tavernweave-agent-skills/`
 
-在 Antigravity 桌面端可通过侧边栏 **Customizations -> Installed**（或对话内链接 `[tavernweave-agent-skills](customization://tavernweave-agent-skills)`）随时开关管理。
+在 Antigravity 桌面端可通过侧边栏 **Customizations -> Installed**（或对话内链接 `[tavernweave-agent-skills](customization://tavernweave-agent-skills)`）随时开关管理。启用插件后，默认主智能体会话即自动挂载 `rules/AGENTS.md` 常驻前门与全部 23 个 Skill，无需手动切换智能体预设；若手动选择 `tavernweave` 智能体预设（或将其作为后台子代理调用），同样具备完整的文件读写、终端执行、子代理委派与 MCP 工具链。
 
 ### 方式 B：从源码仓库构建
 
@@ -46,7 +46,7 @@ node scripts/build-antigravity-plugin.mjs --language en
 - `assets/logo.svg`：128x128 矢量图标（适配明暗双主题）。
 - `skills/`：叠加对应语言包的 23 个纯净 Skill（已剥离 Codex 专属 `agents/openai.yaml`）。
 - `rules/AGENTS.md`：从 `locales/<语言>/host-adapters/tavernweave-front-door.md` 自动生成的常驻前门规则。
-- `agents/tavernweave.md`：兼容 Antigravity 2.0 App、CLI 1.5+ 与 IDE 的原生代理（默认继承当前宿主表面的全部原生文件/检索/子代理工具与已配置 MCP，避免跨表面工具名差异引发挂起）。
+- `agents/tavernweave.md`：面向 Antigravity 2.0 / 2.40+ 桌面端与 CLI 的原生代理（显式声明 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`search_web`、`ask_question`、`invoke_subagent`、`call_mcp_tool` 等完整原生工具白名单并开启 `inheritMcp: true`，避免 AGY 2.40+ 下省略 `tools` 退化为默认只读工具集）。
 - `build-receipt.json`：离线构建回执。
 
 ---

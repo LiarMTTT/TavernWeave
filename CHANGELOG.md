@@ -1,5 +1,13 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.1.3 · Antigravity 2.40+ 智能体预设完整工具链修复 - 2026-12-14
+
+> 23 个 Skill 的名称和数量均未变。本版在 3.1.2 基础上修复 Antigravity（AGY 2.40+）中手动选择 `tavernweave` 智能体预设时因省略 `tools` 白名单而退化为只读会话的问题，版本号由 3.1.2 升至 3.1.3。发行资产见 [v3.1.3 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3)。
+
+- **修复 AGY 2.40+ `tavernweave` 智能体预设工具链缺失（告别只读会话）**：AGY 2.40+ 对省略 `tools` 的自定义 `agents/*.md` 仅授予极小的默认只读工具集（缺失 `write_file`、`edit_file`、`run_command`、`invoke_subagent` 等）。本版在 `host-adapters/antigravity/tavernweave.zh-CN.md` 与 `host-adapters/antigravity/tavernweave.md` 中显式补齐 AGY 2.x 完整原生工具白名单（`read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`search_web`、`ask_question`、`update_focus`、`update_steps`、`invoke_subagent`、`define_subagent`、`manage_subagents`、`send_message`、`run_workflow`、`schedule`、`call_mcp_tool`、`list_resources`、`read_resource`、`list_plugin_accounts`、`search_marketplace`、`generate_image`），保留 `inheritMcp: true` 与 `inheritCustomizations: true`。
+- **适配文档与防退化单测加固**：更新 `host-adapters/antigravity/README.md` 明确说明插件启用后默认主智能体已自动挂载常驻前门与 23 个 Skill、手动选 `tavernweave` 预设同样拥有完整读写/终端/子代理/MCP 工具链；更新 `tests/antigravity-plugin.test.mjs` 强制断言核心读写、终端、子代理与 MCP 工具均在白名单中显式声明，同时继续拦截旧版 `view_file` / `write_to_file` / Claude 工具名混入。
+- **验收边界**：本机校验覆盖 `validate-release.ps1`、双语核验（`check-codex-locales.py`）、`test_plugin_packages.py`、Antigravity／Claude／DSH／Codex 插件测试、`agy plugin validate --strict`，以及本机 AGY 2.40 全局插件更新后的真实 `tavernweave` 子代理工具调用验证（教程 Q&A 静态编译由 GitHub Actions `Deploy newbie guide` 在推送后自动执行）；跨平台非 Windows 宿主、DSH Desktop 新包实机与真实 SillyTavern 内作品级人工验收仍保持独立门禁。
+
 ## TavernWeaveX无限月读 3.1.2 · ST-Overclocking Engine (OCE) 同网 6 位 PIN 实机联调、截图回传与性能发热 A/B 联动 - 2026-12-13
 
 > 23 个 Skill 的名称和数量均未变。本版在 3.1.1 基础上为 `sillytavern-runtime-debug` 与 `sillytavern-rolecard-performance` 新增与酒馆性能优化扩展 `ST-Overclocking Engine`（`OCE` v0.5.0+）的同一 Wi-Fi / 局域网 6 位数字 PIN 码联调脚本、实机视口截图回传及开启前后性能与机身发热 A/B 对比链路，版本号由 3.1.1 升至 3.1.2。发行资产见 [v3.1.2 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.2)。

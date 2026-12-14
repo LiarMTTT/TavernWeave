@@ -1,4 +1,4 @@
-<!-- tavernweave-host-front-door:begin version=3.1.2 -->
+<!-- tavernweave-host-front-door:begin version=3.1.3 -->
 ## TavernWeave 宿主入口
 
 <!-- tw-guidance-generated:begin -->

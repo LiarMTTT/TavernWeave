@@ -91,8 +91,15 @@ test("AGY package builds clean zh-CN and en standalone bundles with root plugin.
 
     const agent = fs.readFileSync(path.join(output, "agents", "tavernweave.md"), "utf8");
     assert.match(agent, /\ninheritMcp: true\n/u);
-    assert.doesNotMatch(agent, /\ntools:\n/u);
-    assert.doesNotMatch(agent, /\n  - (view_file|write_to_file|replace_file_content|Read|Bash|Skill|AskUserQuestion)\n/u);
+    assert.match(agent, /\ntools:\n/u);
+    for (const requiredTool of [
+      "read_file", "write_file", "edit_file", "run_command", "manage_task", "search_web",
+      "ask_question", "invoke_subagent", "define_subagent", "manage_subagents", "send_message",
+      "call_mcp_tool", "list_resources", "read_resource",
+    ]) {
+      assert.match(agent, new RegExp(`\\n  - ${requiredTool}\\n`, "u"), `missing AGY 2.x tool ${requiredTool} (${language})`);
+    }
+    assert.doesNotMatch(agent, /\n  - (view_file|write_to_file|replace_file_content|multi_replace_file_content|list_dir|find_by_name|grep_search|Read|Bash|Skill|AskUserQuestion)\n/u);
   }
 
   const host = readJson("host-adapters/host-map.json").hosts.antigravity;
