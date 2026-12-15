@@ -21,7 +21,7 @@
 <div class="cards"><article class="card"><h4>工作流程</h4><p class="muted">任务进入条件、执行顺序、阶段门与交接格式。</p></article><article class="card"><h4>专业规则</h4><p class="muted">强制约束、禁止事项、版本边界、参考资料和范式。</p></article><article class="card"><h4>验证能力</h4><p class="muted">检查表、脚本、测试方式、停止条件和回滚要求。</p></article></div>
 <h3>这支施工队，谁负责哪块</h3>
 <div class="table-wrap"><table><thead><tr><th>Skill</th><th>负责什么</th></tr></thead><tbody><tr><td><code>tavern-card-builder</code></td><td>设计文字卡或 MVU 与 Zod 配合的变量卡，处理 schema、初始化、世界观、提示词与开局约定。</td></tr><tr><td><code>worldbook-design-and-writing</code></td><td>独立设计、拆分、合并或写作世界书条目；把场景所需信息、正文与触发配置一起核对。</td></tr><tr><td><code>sillytavern-card-components</code></td><td>把卡片拆成可维护部件，记录依赖，检查拆开再组装后是否保持一致。</td></tr><tr><td><code>sillytavern-card-pipeline</code></td><td>从维护源码组装、验证、构建并打包 JSON/PNG。</td></tr><tr><td><code>sillytavern-api-reference</code></td><td>查证 ST、Tavern Helper、STScript、EJS、宏和 MVU 的版本敏感 API。</td></tr><tr><td><code>sillytavern-runtime-debug</code></td><td>在真实 ST 中复现问题，检查 iframe、DOM、控制台、数据与生命周期。</td></tr><tr><td><code>sillytavern-embedded-ui</code></td><td>设计或审查开局页、状态栏、控制中心、抽屉和弹窗。</td></tr><tr><td><code>code-quality-workflow</code></td><td>全量／架构审查、覆盖记录、重构门控、最小修复和回归验证。</td></tr><tr><td><code>rolecard-workshop-ops</code></td><td>排查角色卡工坊的发布流程，核对正式地址、配置和凭据使用范围。</td></tr></tbody></table></div>
-<div class="callout"><strong>地图技能在 3.3.0 源码候选里</strong>上表与本页安装步骤仍按当前 v3.1.3 正式版的 23 个 Skill 讲解。未发布的 3.3.0 候选源码另增第 24 个 <code>tw-25d-map-builder</code>，处理港镇大地图、建筑贴图和多楼层室内差分；候选入口见功能地图的 <a href="#tw-25d-map-builder">TW.3.2 地图教学</a>。正式下载与 <code>23/23</code> 安装核对不因此改成 24/24。</div>
+<div class="callout"><strong>3.3.0 正式版新增交互地图</strong>第 24 个 <code>tw-25d-map-builder</code> 负责大地图、建筑拆层、全天光照与楼层差分。见 <a href="#tw-25d-map-builder">TW.3.2 地图教学</a>。升级时请完整核对 <code>24/24</code> 个技能。</div>
 <h3>一句需求怎样找到对的 Skill</h3>
 <div class="flow"><div class="flow-node">用户描述任务</div><div class="flow-arrow">→</div><div class="flow-node">读取项目规则与 TW 索引</div><div class="flow-arrow">→</div><div class="flow-node">选择相关 Skill</div><div class="flow-arrow">→</div><div class="flow-node">查询 ST DB</div><div class="flow-arrow">→</div><div class="flow-node">计划、执行、验证、交接</div></div>
 <div class="callout"><strong>别每次都拉全员大会</strong>查世界书时，没必要把 Live2D、工坊发布和无关前端 Skill 全叫来。按需路由，少噪声、少越界，也少烧 Token。</div>
@@ -59,8 +59,8 @@ https://github.com/LiarMTTT/TavernWeave</code></pre></div>
 </section>
 <section class="section" id="tw-v1">
 <div class="section-head"><div class="section-no">05.1</div><div><h2>TW 工作流程：从接到需求到交付结果</h2><p class="section-kicker">全局入口识别需求，按需要整理方案、查资料，再调用制作或检查能力。大白话和你选择的挡位贯穿全程；Soul 人格可以按需启用。</p></div></div>
-<div aria-label="TavernWeave 五层入口" class="flow"><div class="flow-node">Host Front Door · 可选本地入口</div><div class="flow-arrow">→</div><div class="flow-node">Soul · 可选教学/审查模式</div><div class="flow-arrow">→</div><div class="flow-node">脑暴编排 · 总设计案与首版</div><div class="flow-arrow">→</div><div class="flow-node">Library · A0 与最小资料集</div><div class="flow-arrow">→</div><div class="flow-node">23 个 Skill · 真正施工和验收</div></div>
-<div class="cards"><article class="card"><div class="card-icon">魂</div><h3>Soul</h3><p class="muted">调整解释、提问与审查口吻。三席联席是同一个 Agent 分别采用三种视角，不是凭空多出三个独立执行者。</p></article><article class="card"><div class="card-icon">愿</div><h3>许愿工坊</h3><p class="muted">把想法整理成明确决定：作品核心、第一版、后续路线和暂存想法。方案确认后，执行范围不能自行越长越大。</p></article><article class="card"><div class="card-icon">库</div><h3>Library</h3><p class="muted">写入型任务先过 A0，再按意图加载少量 ST 指南、设计、动效或来源 Wiki。</p></article><article class="card"><div class="card-icon">工</div><h3>工程阵列</h3><p class="muted">2.1.0 的 23 个 Skill 按任务分工，覆盖规划、创作、精修、技术实现、检查与交付。相关动作仍按项目约定和你的授权执行。</p></article></div>
+<div aria-label="TavernWeave 五层入口" class="flow"><div class="flow-node">Host Front Door · 可选本地入口</div><div class="flow-arrow">→</div><div class="flow-node">Soul · 可选教学/审查模式</div><div class="flow-arrow">→</div><div class="flow-node">脑暴编排 · 总设计案与首版</div><div class="flow-arrow">→</div><div class="flow-node">Library · A0 与最小资料集</div><div class="flow-arrow">→</div><div class="flow-node">24 个 Skill · 真正施工和验收</div></div>
+<div class="cards"><article class="card"><div class="card-icon">魂</div><h3>Soul</h3><p class="muted">调整解释、提问与审查口吻。三席联席是同一个 Agent 分别采用三种视角，不是凭空多出三个独立执行者。</p></article><article class="card"><div class="card-icon">愿</div><h3>许愿工坊</h3><p class="muted">把想法整理成明确决定：作品核心、第一版、后续路线和暂存想法。方案确认后，执行范围不能自行越长越大。</p></article><article class="card"><div class="card-icon">库</div><h3>Library</h3><p class="muted">写入型任务先过 A0，再按意图加载少量 ST 指南、设计、动效或来源 Wiki。</p></article><article class="card"><div class="card-icon">工</div><h3>工程阵列</h3><p class="muted">3.3.0 的 24 个 Skill 按任务分工，覆盖规划、创作、精修、技术实现、检查与交付。相关动作仍按项目约定和你的授权执行。</p></article></div>
 <div class="callout"><strong>最重要的边界</strong>安装了资料库，不等于 Agent 每轮都读完整个资料库；开了人格，也不等于人格获得文件、Git、联网、发布或生产权限。</div>
 </section>
 <section class="section" id="soul-mode">
@@ -88,16 +88,17 @@ Soul 归位</code></pre></div>
 <section class="section" id="install-gate">
 <div class="section-head"><div class="section-no">05.4</div><div><h2>安装后，检查文件是否齐全、入口是否可用</h2><p class="section-kicker">文件装齐只是第一步，还要确认客户端能发现并实际调用它。</p></div></div>
 <p class="lead">例如旧安装有 16 个 Skill，只覆盖这 16 个目录，会漏掉后来新增的能力。新版文件即使已经引用 Library，调用时也可能找不到它。因此升级要对照新版本的完整清单。</p>
-<div class="steps"><div class="step"><strong>先看所选版本的完整清单</strong>当前 3.1.3 正式版列出 23 个 Skill；历史版本仍按各自的清单核验，不能拿本机旧目录反推来源内容。</div><div class="step"><strong>再比较实际安装位置</strong>使用所选版本的安装器，比较来源应有目录与本机已有目录，创建缺失项，而不是只覆盖旧文件；同时核对已选语言。</div><div class="step"><strong>核验制卡、Soul 与 Library</strong>目录存在还不够，内容必须与所选来源逐文件匹配；3.1.3 还要核对 <code>sillytavern-card-pipeline</code>、<code>worldbook-design-and-writing</code>、Soul、脑暴与 Library picker。</div><div class="step"><strong>明文处理 Host Front Door</strong>先展示 Codex 或 Claude 的目标规则文件和差异，让你选择安装全局入口、先看 diff 或仅安装 Skills；写入只涉及 TW 自己的带版本区块。</div><div class="step"><strong>最后新建任务</strong>目录完整和前门 current 都不证明宿主已调用 Skill；要在新任务或重启后用直接口令另验。</div></div>
-<p>下面的模板适用于本地 Codex／Claude Code；Antigravity 和 DeepSeek Harness 使用各自的原生插件入口。当前下载请认准 <a href="https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3" target="_blank" rel="noopener noreferrer">v3.1.3 正式发布页</a>，3.3.0 仍是未发布源码候选。Codex 与 dots 共用插件包，本地安装不会自动同步 dots 账户；各宿主的安装方法见 <a href="https://github.com/LiarMTTT/TavernWeave/blob/v3.1.3/docs/plugin-guide.md" target="_blank" rel="noopener noreferrer">统一插件指南</a>。</p>
-<div class="code-block"><div class="code-label"><span>完整安装 · 可直接复制</span><button class="copy-btn" type="button">复制</button></div><pre><code>请把 TavernWeave 完整安装或更新到 v3.1.3 正式版：
-https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3
+<div class="steps"><div class="step"><strong>先看所选版本的完整清单</strong>当前 3.3.0 正式版列出 24 个 Skill；历史版本仍按各自的清单核验，不能拿本机旧目录反推来源内容。</div><div class="step"><strong>再比较实际安装位置</strong>使用所选版本的安装器，比较来源应有目录与本机已有目录，创建缺失项，而不是只覆盖旧文件；同时核对已选语言。</div><div class="step"><strong>核验制卡、Soul 与 Library</strong>目录存在还不够，内容必须与所选来源逐文件匹配；3.3.0 还要核对 <code>tw-25d-map-builder</code>、<code>sillytavern-card-pipeline</code>、<code>worldbook-design-and-writing</code>、Soul、脑暴与 Library picker。</div><div class="step"><strong>明文处理 Host Front Door</strong>先展示 Codex 或 Claude 的目标规则文件和差异，让你选择安装全局入口、先看 diff 或仅安装 Skills；写入只涉及 TW 自己的带版本区块。</div><div class="step"><strong>最后新建任务</strong>目录完整和前门 current 都不证明宿主已调用 Skill；要在新任务或重启后用直接口令另验。</div></div>
+<p>下面的模板适用于本地 Codex／Claude Code；Antigravity 和 DeepSeek Harness 使用各自的原生插件入口。当前下载请认准 <a href="https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0" target="_blank" rel="noopener noreferrer">v3.3.0 正式发布页</a>。Codex 与 dots 共用插件包，本地安装不会自动同步 dots 账户；各宿主的安装方法见 <a href="https://github.com/LiarMTTT/TavernWeave/blob/v3.3.0/docs/plugin-guide.md" target="_blank" rel="noopener noreferrer">统一插件指南</a>。</p>
+<div class="code-block"><div class="code-label"><span>完整安装 · 可直接复制</span><button class="copy-btn" type="button">复制</button></div><pre><code>请把 TavernWeave 完整安装或更新到 v3.3.0 正式版：
+https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0
 
 不要只覆盖本机已经存在的 Skill。
 请使用该版本仓库自带的安装器，按我选择的语言核对完整清单；比较来源应有目录与实际安装目录，创建新增 Skill。
 
 安装后必须核对：
-- 23/23 个 TavernWeave Skill 与 v3.1.3 完整匹配，并说明已选语言；
+- 24/24 个 TavernWeave Skill 与 v3.3.0 完整匹配，并说明已选语言；
+- tw-25d-map-builder 存在；
 - sillytavern-card-pipeline 存在；
 - worldbook-design-and-writing 存在；
 - activate-tavernweave-soul 存在；
@@ -107,8 +108,8 @@ https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3
 
 请说明 Host Front Door 是可选本地入口；若我要安装到 Codex 或 Claude Code 的全局规则，先显示目标路径与 diff，确认后只更新 TavernWeave 受控区块。
 请返回 Skill 与前门两份回执。通过后提醒我新建任务，再验证宿主是否真正发现 Soul、脑暴编排与 Library。</code></pre></div>
-<div class="callout warn"><strong>两份回执分别说明什么</strong><code>INSTALLATION VERIFIED: 23/23</code> 只证明实际目录与所选 v3.1.3 来源完整匹配；<code>Host Front Door: current</code> 只证明全局区块匹配。两者都不能冒充 Codex / Claude 已重新扫描、Soul/Library 已调用或真实 SillyTavern 已运行。</div>
-<div class="callout"><strong>DSH 从 2.1.0 起改用插件包</strong>当前请从 v3.1.3 发布页取得 <code>TavernWeave-DSH-v3.1.3.tgz</code>，在 DeepSeek Harness 插件页安装并在新任务选择 <code>TavernWeave X DSH</code> preset。DSH 仍是 Developer Preview；2.1.0 的 Desktop 实机验收是历史证据，不能替代 3.1.3 新包或真实酒馆的单独验证。</div>
+<div class="callout warn"><strong>两份回执分别说明什么</strong><code>INSTALLATION VERIFIED: 24/24</code> 只证明实际目录与所选 v3.3.0 来源完整匹配；<code>Host Front Door: current</code> 只证明全局区块匹配。两者都不能冒充 Codex / Claude 已重新扫描、Soul/Library 已调用或真实 SillyTavern 已运行。</div>
+<div class="callout"><strong>DSH 从 2.1.0 起改用插件包</strong>当前请从 v3.3.0 发布页取得 <code>TavernWeave-DSH-v3.3.0.tgz</code>，在 DeepSeek Harness 插件页安装并在新任务选择 <code>TavernWeave X DSH</code> preset。DSH 仍是 Developer Preview；2.1.0 的 Desktop 实机验收是历史证据，不能替代 3.3.0 新包或真实酒馆的单独验证。</div>
 </section>
 <section class="section" id="brainstorm-blueprint">
 <div class="section-head"><div class="section-no">05.5</div><div><h2>脑暴模式：先想清第一版要做什么</h2><p class="section-kicker">把值得做的核心留下来，其余想法排进后续路线。第一版先让人完整体验一次。</p></div></div>

@@ -87,6 +87,6 @@ node --test tests/antigravity-plugin.test.mjs tests/antigravity-persistence.test
 agy plugin validate "<生成目录或发行ZIP>" --strict --json
 ```
 
-`agy plugin validate --strict --json`（候选版需重新实测）应报告 `24 skills, 1 agent, 1 rule, 0 hooks`，且 `findings: []`（零错误、零警告、零提示）。
+`agy plugin validate --strict --json`（3.3.0 仍需在目标客户端独立核对）应报告 `24 skills, 1 agent, 1 rule, 0 hooks`，且 `findings: []`（零错误、零警告、零提示）。
 
 源仓库保留 `validation-20261104.json` 脱敏交互快照与 `tests/replay/runs/2026-11-04-agy-validation/` 书面复核记录。离线包构建、CLI 严格校验与新会话真实宿主加载、真实 SillyTavern 运行、人类验收（`driver-accepted`）各自独立，不以静态校验冒充实机验收。

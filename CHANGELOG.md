@@ -1,9 +1,9 @@
 # Changelog
 
-## 3.3.0 源码候选 · 2026-12-15 · 尚未发布
+## TavernWeaveX无限月读 3.3.0 · 交互地图、OCE 电脑诊断台与工程指南更新 · 2026-12-15
 
 - 同步 [OCE 0.6.0 电脑诊断台](skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md)。日常统计显示实时性能和手动发送的楼层体检。高级调试接收获准的日志、画面、布局和开关对比。两种功能共用窗口，切换需重新配对。Agent 可读取日常快照和窗口导出物。保留命令行联调，客户端自查增加诊断台文件检查。
-- 合并此前尚未发布的工程知识更新。新增第 24 个技能 [tw-25d-map-builder](skills/tw-25d-map-builder/SKILL.md)，在制卡、沙盒、客户端入口和新人教程中加入地图工作流。正式下载仍为 3.1.3。
+- 合并此前尚未发布的工程知识更新。新增第 24 个技能 [tw-25d-map-builder](skills/tw-25d-map-builder/SKILL.md)，在制卡、沙盒、客户端入口和新人教程中加入地图工作流。[下载 v3.3.0 正式版及校验文件](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)。
 - 地图出图首选 Gemini Nano Banana 3。Gemini 原图保留，用户指定的 GPT Image 样图可用 [gpt-image-restore](https://github.com/hehee9/gpt-image-restore) 在本地轻度去噪。增加高俯视比例检查、时段对位、24 小时光照、建筑抠图与遮挡补绘、按透明轮廓选中浮起及逐栋室内差分流程。无需安装超分模型。
 - 写实与二次元手绘分别定样。按玩家能否找到路口、穿过门厅、上下楼并原路返回来核对地图。保留底图、建筑、时段和室内变化的关系，分开记录比例、对位偏差和人工观感。
 - 新增按实际长宽计算的黑雾、近远视野、队友共享、近期轨迹和楼层头像坐标。地图选点不改变角色位置。提供版本隔离、退出清理和本地状态适配示例，默认不发送遥测。

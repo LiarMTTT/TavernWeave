@@ -3,7 +3,7 @@
 <p class="lead"><strong>v1.7.0：前端沙盒打磨。</strong>提供搭建规范，让 Agent 按你的作品源码建立可选沙盒：单模块或多前端联合模拟，确认注入、状态对照和滑条调 UI。可以跳过，不阻塞原有流程。<a href="#frontend-sandbox">查看用法与提示词</a>。</p>
 <div class="chapter-tier"><span>先看这里</span><strong>TavernWeaveX无限月读 功能地图</strong><span>从你要解决的问题开始</span></div>
 <div class="section-head"><div class="section-no">TW</div><div><h2>TavernWeaveX无限月读 能做什么</h2><p class="section-kicker">从整理想法、制作角色卡，到排查问题、组装发布，TW 帮你把项目一步步做出来。</p></div></div>
-<p class="lead">TavernWeaveX无限月读（沿用 TW 简称）是一套面向角色卡制作与 Vibe Coding 的工作系统。当前 3.1.3 正式版提供 23 个专职 Skill，也就是 Agent 按任务调用的工作方法；Claude Code 插件会自动接入 Host Front Door，DeepSeek Harness 与 Antigravity 另有原生插件包。<a href="#release-v3-1-3">查看本版变化与正式下载入口</a>。</p>
+<p class="lead">TavernWeaveX无限月读（沿用 TW 简称）是一套面向角色卡制作与 Vibe Coding 的工作系统。当前 3.3.0 正式版提供 24 个专职 Skill，也就是 Agent 按任务调用的工作方法；Claude Code 插件会自动接入 Host Front Door，DeepSeek Harness 与 Antigravity 另有原生插件包。<a href="#release-v3-3-0">查看本版变化与正式下载入口</a>。</p>
 <p>你可以用 TW 讨论一个还没想清楚的项目，制作或改进角色卡，搭建界面，精修文字，查找故障，也可以在各部分完成后组装作品、准备发布。想回顾自己一路怎么做项目、积累了哪些经验，可以调用“照镜子”，复盘你的 <strong>Vibe Code 经验与成长历程</strong>。</p>
 <p>开始时不用记住这些 Skill 的英文名。直接告诉 Agent 你想做什么，或者卡在了哪里，它会判断需要调用哪些能力。</p>
 <div class="flow"><div class="flow-node">你说需求</div><div class="flow-arrow">→</div><div class="flow-node">Agent 选择所需能力</div><div class="flow-arrow">→</div><div class="flow-node">查阅相关资料</div><div class="flow-arrow">→</div><div class="flow-node">制作与检查</div><div class="flow-arrow">→</div><div class="flow-node">需要你验收的<br/>面和点</div></div>
@@ -97,26 +97,26 @@
 <p class="muted small uniphone-sandbox-note">证据边界说明：在线沙盒运行在独立静态页（<code>liarmttt.github.io/ST-UniPhone</code>），内置合成示例数据用于体验界面与交互；真实模型回复、世界书联动与旧卡搭桥效果请以 SillyTavern 实机安装为准。</p>
 </div>
 
-<h3 data-subsection="TW.3.2" id="tw-25d-map-builder">港镇大地图与室内装修差分 <span class="new-badge">源码候选 · 3.3.0</span></h3>
-<p>想做港镇全域地图、可进入建筑和多楼层室内时，先把地图作为一项独立工程处理。<code>tw-25d-map-builder</code> 是 3.3.0 未发布源码候选新增的第 24 个 Skill；入口在该候选源码的 <code>skills/tw-25d-map-builder/SKILL.md</code>。它提供制图、切图、像素审计和便携演示编译的流程，不代表当前 v3.1.3 正式包已安装了这个技能，也不替代现有 <code>tw_card.py</code> 的正式角色卡工程封装。</p>
+<h3 data-subsection="TW.3.2" id="tw-25d-map-builder">港镇大地图与室内装修差分 <span class="new-badge">NEW · 3.3.0</span></h3>
+<p>想做港镇全域地图、可进入建筑和多楼层室内时，先把地图作为一项独立工程处理。<code>tw-25d-map-builder</code> 是 3.3.0 正式版新增的第 24 个 Skill；入口在发行包的 <code>skills/tw-25d-map-builder/SKILL.md</code>。它提供制图、切图、像素审计和便携演示编译的流程，正式制卡仍使用现有 <code>tw_card.py</code> 的正式角色卡工程封装。</p>
 <p>出图优先用 Gemini Nano Banana 3，客户端没有入口就先保留参考图和提示词。写实、二次元手绘各用一张高俯视白天母图，拿同尺度的道路和地块检查远近比例。由白天、黄昏、亮灯夜景和停电夜景合成 24 小时光照。先抠出建筑，补画树和邻楼挡住的部分，检查选中浮起时轮廓是否贴合，再逐栋制作各层室内。Gemini 原图直接保留。若指定用 GPT Image 试画，技能内列有本地去噪工具和命令。</p>
 <div class="callout"><strong>问：港镇大地图和室内装修差分，怎样从图做到能玩？</strong>先列出地貌、道路、建筑和各层的对应关系，再用实际生图或绘图工具产出可检查的底图、建筑贴图与同墙体坐标的装修差分图；提示词和示意结构不能当成完成图。逐张核对建筑位置、入口、门窗、室内外朝向和上下楼梯落点，再做全图贴图重叠与接缝检查。黑雾视野、头像坐标和地图点选要在交互预览中操作验证，并在真实目标酒馆及设备上复验。地图点选先形成待确认的坐标或行动，不自动改写原角色卡、旧存档或变量。</div>
-<div class="code-block"><div class="code-label"><span>给 Agent 的地图任务示例</span><button class="copy-btn" type="button">复制</button></div><pre><code>我想做港镇 2.5D 大地图和可进入建筑的 2D 多楼层室内装修差分。请先读当前项目和 3.3.0 候选源码中的 tw-25d-map-builder，列出母图、切图、楼层、坐标与存档边界；使用实际图像工具生成或修复图片，逐项验位置、门、楼梯和重叠。做一个可交互预览，实测黑雾视野、头像坐标和地图选点；选点只给待确认坐标，不写旧存档。先给我改动与验证计划。</code></pre></div>
+<div class="code-block"><div class="code-label"><span>给 Agent 的地图任务示例</span><button class="copy-btn" type="button">复制</button></div><pre><code>我想做港镇 2.5D 大地图和可进入建筑的 2D 多楼层室内装修差分。请先读当前项目和 3.3.0 中的 tw-25d-map-builder，列出母图、切图、楼层、坐标与存档边界；使用实际图像工具生成或修复图片，逐项验位置、门、楼梯和重叠。做一个可交互预览，实测黑雾视野、头像坐标和地图选点；选点只给待确认坐标，不写旧存档。先给我改动与验证计划。</code></pre></div>
 <h3 data-subsection="TW.4" id="tw-system-quality">调试、审计与优化</h3>
 <p>适合“变量明明变了，状态栏没刷新”“按钮在预览页能点，进酒馆就坏”“刷新或切换聊天后功能失效”等真实运行问题。</p>
 <div class="cards capability-cards"><article class="card"><h4>沿链路找最早断点</h4><p class="muted">沿着“数据写入—读取—通知—页面更新”追查，找到最早出错的一步。数值没写进去和页面没刷新，修法完全不同。</p></article><article class="card"><h4>安全与性能审计</h4><p class="muted">检查输入和凭据处理、重复监听、渲染开销，以及页面退出后有没有留下计时器等资源。还要核对旧功能，避免修好一处又坏一处。</p></article><article class="card"><h4>真实酒馆验收</h4><p class="muted">先用离线预览查结构和样式，再用待验收产物进入真实 SillyTavern，检查点击、刷新和切换聊天。两种环境的结果分别记录。</p></article></div>
 <div class="cards capability-cards"><article class="card new-panel"><h4>全量审查 <span class="new-badge">NEW · V1.4.0</span></h4><p class="muted">先确定项目范围，再检查实现、配置、测试和核心流程；报告会说明哪些已看、哪些还没看。</p></article><article class="card new-panel"><h4>架构审查</h4><p class="muted">查清各部分负责什么、依赖谁、数据由谁说了算。既能查软件模块，也能查角色卡的世界书、提示词和变量；要覆盖整个项目，可用全量架构审查。</p></article></div>
 <div class="callout warn"><strong>最有用的输入是现象</strong>把“做了什么、看见什么、本来应该发生什么”告诉 Agent，再附相关卡片或报错。比如“切换聊天后按钮消失，刷新页面才回来”，已经比一句“坏了”多了很有用的线索。</div>
 
-<h3 data-subsection="TW.4.1" id="tw-oce-console">OCE 电脑诊断台 <span class="new-badge">源码候选 · 3.3.0</span></h3>
-<p>角色卡前端卡顿时，酒馆超频引擎（OCE）0.6.0 的「前端体检」可检查楼层里的内嵌页面，再把性能统计发到 TW 电脑诊断台。TW 互联提供日常统计和高级调试，诊断台在同一窗口分别提供入口。此功能属于 3.3.0 未发布源码候选，需要电脑上的 Node.js 和对应源码中的 <code>skills/sillytavern-runtime-debug/scripts/</code>。当前正式下载入口仍指向 v3.1.3。运行前先核对实际加载的 OCE 版本与 TW 文件。</p>
+<h3 data-subsection="TW.4.1" id="tw-oce-console">OCE 电脑诊断台 <span class="new-badge">NEW · 3.3.0</span></h3>
+<p>角色卡前端卡顿时，酒馆超频引擎（OCE）0.6.0 的「前端体检」可检查楼层里的内嵌页面，再把性能统计发到 TW 电脑诊断台。TW 互联提供日常统计和高级调试，诊断台在同一窗口分别提供入口。此功能属于 3.3.0 正式版，需要电脑上的 Node.js 和发行包中的 <code>skills/sillytavern-runtime-debug/scripts/</code>。运行前先核对实际加载的 OCE 版本与 TW 文件。</p>
 <ol><li>Windows 可双击 <code>oce-console.cmd</code>，或让 Agent 在 TW 根目录运行 <code>node skills/sillytavern-runtime-debug/scripts/oce-console.mjs</code>。窗口打开后默认选择「仅本机」，点击「开启接收」。</li><li>同一电脑上的酒馆，在 OCE「TW 互联」输入窗口显示的 6 位配对码。手机上的酒馆还需填写电脑显示的局域网 IPv4 地址，并且手机能直连这台电脑。只有在可信的同一 Wi-Fi 或局域网确有需要时，才手动选择「同一网络」接收。默认端口为 18920。</li><li>把要检查的角色卡楼层滚入酒馆视口，打开 OCE「前端体检」。普通扫描持续 3 秒。要边点边测时选 5 秒操作扫描。对照「代码声明」和「运行观测」，再点「发送至 TW」。电脑窗口可按楼层和提示筛选、查看耗时并导出统计。</li></ol>
 <p>日常统计只收性能数字、楼层编号、计数、时间和固定状态，不接收聊天正文、脚本、日志或截图，也不会向手机发送调试指令。配对码只用于当前会话，勿放进截图或报告。停止接收后仍可查看本轮结果，再次开启会清空窗口上一轮结果。最近一次统计保存在电脑临时目录的 <code>tw-oce-console/latest-telemetry.json</code>，复查时先核对接收时间。扫描未观察到清理或计时器，不足以单独证明泄漏，修复仍需在目标酒馆复测。</p>
 <p>需要深入查日志、截图或 OCE 开关对比时，先得到用户对采集内容和操作的明确同意，再停止日常统计接收。在 OCE「TW 互联 → 高级调试工具」勾选「允许配对旧版日志接收器」，切到电脑窗口的「高级调试」开启接收并重新配对，按需单独选择截图或开关对比。截图和日志可能含聊天内容，开关对比会临时切换 OCE 与原版酒馆，先保存编辑中的内容。云酒馆、公网和浏览器限制可能使跨设备连接失败。可在 OCE「TW 互联 → 本机诊断与日志」导出诊断包，检查内容后再决定是否分享。</p>
-<div class="code-block"><div class="code-label"><span>交给 Agent 的电脑诊断任务</span><button class="copy-btn" type="button">复制</button></div><pre><code>我的角色卡前端在真实酒馆里卡顿。请先核对 TW 3.3.0 候选源码中的 OCE 电脑诊断台和实际加载的 OCE 版本，说明需要的文件与 Node.js。先列操作和验证计划，等我确认后再启动本机诊断台。保持「仅本机」，不要自动开启同网接收。引导我滚到目标楼层，做一次静置体检和一次边操作边测，并在我点击「发送至 TW」后按楼层、耗时和提示分析统计。只保留必要数字，核对接收时间，不要收集正文、凭据或配对码。本次先用日常统计。如需高级调试，请另向我说明要收的日志、截图或开关对比动作，得到我同意后再切换接收并重新配对。最后指出扫描盲区和需要我在真实酒馆复测的动作。</code></pre></div>
+<div class="code-block"><div class="code-label"><span>交给 Agent 的电脑诊断任务</span><button class="copy-btn" type="button">复制</button></div><pre><code>我的角色卡前端在真实酒馆里卡顿。请先核对 TW 3.3.0 中的 OCE 电脑诊断台和实际加载的 OCE 版本，说明需要的文件与 Node.js。先列操作和验证计划，等我确认后再启动本机诊断台。保持「仅本机」，不要自动开启同网接收。引导我滚到目标楼层，做一次静置体检和一次边操作边测，并在我点击「发送至 TW」后按楼层、耗时和提示分析统计。只保留必要数字，核对接收时间，不要收集正文、凭据或配对码。本次先用日常统计。如需高级调试，请另向我说明要收的日志、截图或开关对比动作，得到我同意后再切换接收并重新配对。最后指出扫描盲区和需要我在真实酒馆复测的动作。</code></pre></div>
 
 <h3 data-subsection="TW.5" id="tw-system-library">资料库、安装与发布 <span class="new-badge">NEW · V1.3.0</span></h3>
 <p>适合查 SillyTavern、酒馆助手、MVU、EJS 与 STScript 的真实用法，或者安装、更新、核验和发布 TavernWeave。</p>
-<div class="cards capability-cards"><article class="card new-panel"><h4>Library 按任务取资料</h4><p class="muted">A0、ST 指南与设计资料随 TW 一起分发。Agent 先按问题查资料，只读取用得上的部分；纯文字修改不需要顺手翻一遍动效库。</p></article><article class="card new-panel"><h4>23/23 与全局前门</h4><p class="muted">按当前 3.1.3 正式包的完整清单核对 23 个 Skill；DeepSeek Harness 从 2.1.0 起改用插件包，不需要复制 Skill 目录。你明确同意后，还可以安装客户端全局入口，让 Soul、脑暴、照镜子和 A0 loop 等口令更容易被识别。</p></article><article class="card"><h4>从部件到发布</h4><p class="muted">先交付可导入的部件。组装整卡、提交 Git、推送、打标签和发布 Release，分别以你明确授权的动作与范围为准。</p></article></div>
+<div class="cards capability-cards"><article class="card new-panel"><h4>Library 按任务取资料</h4><p class="muted">A0、ST 指南与设计资料随 TW 一起分发。Agent 先按问题查资料，只读取用得上的部分；纯文字修改不需要顺手翻一遍动效库。</p></article><article class="card new-panel"><h4>24/24 与全局前门</h4><p class="muted">按当前 3.3.0 正式包的完整清单核对 24 个 Skill；DeepSeek Harness 从 2.1.0 起改用插件包，不需要复制 Skill 目录。你明确同意后，还可以安装客户端全局入口，让 Soul、脑暴、照镜子和 A0 loop 等口令更容易被识别。</p></article><article class="card"><h4>从部件到发布</h4><p class="muted">先交付可导入的部件。组装整卡、提交 Git、推送、打标签和发布 Release，分别以你明确授权的动作与范围为准。</p></article></div>
 <div class="callout good"><strong>不知道下一页看什么？</strong>第一次使用 TW，继续读第一章；正在做变量卡，跳到第二章；正在做状态栏和按钮，跳到第三章；只有真实酒馆里会坏，直接看第四章。</div>
 </section>
