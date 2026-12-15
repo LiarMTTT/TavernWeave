@@ -17,6 +17,8 @@
 **首次收集日期**：2026-06-28
 **2026-07-14 双快照**：本地 SillyTavern v1.14.0 继续作为历史源码快照；官方 release 页面当日核验为 v1.18.0。精确 API 以目标安装版本的源码/能力检测为准，不把任何一版写成永久基线。
 
+**2026-12-15 专项核验**：对照 SillyTavern v1.19.1 [固定提交 `82b64a45c34facbc98ff4b9f33c067d3ccab6a17`](https://github.com/SillyTavern/SillyTavern/commit/82b64a45c34facbc98ff4b9f33c067d3ccab6a17)修正下方工具注册返回值、`messageFormatter` 与新旧宏/加载器的版本边界；未在用户实际安装的宿主中运行本册示例。
+
 ---
 
 ## 目录
@@ -866,7 +868,7 @@ const context = SillyTavern.getContext();
 | `generateQuietPrompt(options)` | Promise\<string\> | 安静模式生成（有聊天上下文） |
 | `generateRaw(options)` | Promise\<string\> | 裸 LLM 调用（无角色上下文） |
 | `getPresetManager()` | object | 获取预设管理器 |
-| `registerFunctionTool(config)` | Promise | 注册 function calling 工具 |
+| `registerFunctionTool(config)` | void（v1.19.1 固定源码） | 同步注册 function calling 工具，参数推荐配置对象；旧四位置参数仍有兼容分支。见[固定版实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/tool-calling.js)与[官方用法](https://docs.sillytavern.app/for-contributors/function-calling/) |
 | `registerDataBankScraper(config)` | Promise | 注册数据银行抓取器 |
 | `registerDebugFunction(id, name, desc, fn)` | void | 注册调试函数（出现在 Power User 菜单） |
 
@@ -877,7 +879,7 @@ const context = SillyTavern.getContext();
 | `Popup` | class | Popup 对话框类 |
 | `POPUP_TYPE` | enum | Popup 类型常量 |
 | `POPUP_RESULT` | enum | Popup 结果常量 |
-| `showLoader` / `hideLoader` | function | 加载遮罩控制（草稿误写为 `loader` 对象，实为两个分离函数）[运行时源码] |
+| `showLoader` / `hideLoader` | function | v1.14.0 历史快照中的分离函数；v1.19.1 仍保留但已标 `@deprecated`，新接口为 `loader` 对象。见[固定版上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js) |
 | `callGenericPopup` | function | 新式 Popup 调用（`callPopup` 已 @deprecated）|
 
 **Slash Command 类**
@@ -894,8 +896,8 @@ const context = SillyTavern.getContext();
 
 | 属性 | 说明 |
 |---|---|
-| `messageFormatting` | 消息格式化钩子（草稿误写为 `messageFormatter`，源码实际字段名为 `messageFormatting`）[运行时源码] |
-| `registerMacro` / `unregisterMacro` | 宏注册/注销（草稿误写为 `macros` 对象，实为两个方法；新式 API 为 `macros.register()`，需确认版本）[运行时源码] |
+| `messageFormatting` / `messageFormatter` | 前者是 v1.14.0 已有的消息格式化函数，**不是 hook 注册器**；后者是 v1.19.1 固定版 `getContext()` 暴露的 hook 注册对象，v1.14.0 不提供。见[1.19.1 上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)与[hook 实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js)；使用前仍查目标版本 |
+| `registerMacro` / `unregisterMacro` / `macros` | 前两者为 v1.14.0 已有的旧接口，在 v1.19.1 标为 deprecated；v1.19.1 固定版另暴露 `macros`，新代码按目标版本使用 `macros.register()` 与 `macros.registry.unregisterMacro()`。见[固定版上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)与[官方宏用法](https://docs.sillytavern.app/for-contributors/writing-extensions/) |
 | `swipe` | 对象，含 `left`/`right`/`show`/`hide`/`refresh`/`isAllowed` 方法（源码新增，草稿遗漏） |
 | `variables` | 对象，含 `local.get`/`local.set`/`global.get`/`global.set`（源码新增，草稿遗漏） |
 

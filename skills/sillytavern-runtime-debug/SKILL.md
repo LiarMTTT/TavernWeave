@@ -49,19 +49,17 @@ Before starting, confirm the driver can perform the operations the test needs:
 
 If a capability is absent, adapt the test or state the gap. Never pretend a screenshot proves console state or that top-frame evaluation proves iframe state.
 
-### Same-Wi-Fi 6-digit PIN mobile/SillyDroid bridge (ST-Overclocking Engine / OCE)
+### ST-Overclocking Engine (OCE) desktop console and 6-digit PIN
 
-When debugging a phone or tablet running **SillyDroid** or mobile SillyTavern where `ST-Overclocking Engine` (`OCE`) is installed and a desktop browser driver or USB `adb` cannot attach directly, use [oce-lan-pin-debug.md](references/oce-lan-pin-debug.md) and `scripts/oce-lan-bridge.mjs` to pair over the **same Wi-Fi / LAN** via a **6-digit numeric PIN** (`000000`–`999999`):
+If OCE 0.6.0 is available for the target host, use the [OCE desktop console](references/oce-lan-pin-debug.md) for daily statistics and advanced debugging. Otherwise continue with the runtime driver. Windows users can double-click `scripts/oce-console.cmd`. Replace `<skill-root>` with this skill’s directory. Quote the entire script path if it contains spaces. The first opens the window. Use the second to print its local URL without opening a browser. The last reads the latest saved numbers.
 
 ```powershell
-node <skill-root>/scripts/oce-lan-bridge.mjs serve --out-dir ./oce-debug-out --auto-screenshot --auto-ab
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action screenshot --out-dir ./oce-debug-out
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action ab-compare --out-dir ./oce-debug-out
+node <skill-root>/scripts/oce-console.mjs
+node <skill-root>/scripts/oce-console.mjs --no-open
+node <skill-root>/scripts/oce-console.mjs snapshot
 ```
 
-This bridge works with pure-frontend OCE (zero backend server-plugin required on SillyDroid) and pulls sanitized runtime logs (`latest-telemetry.json`), real-device viewport `.png` screenshots + element bounding-box audits (`latest-screenshot.png`, `latest-layout-map.json`), and automated **OCE ON vs Native ST (OCE OFF)** performance & thermal A/B comparison reports (`latest-ab-report.md`, `latest-ab-report.json`).
-
-**Explicit scope boundary**: 6-digit PIN pairing supports **same Wi-Fi / LAN (or localhost) ONLY**. **Cloud SillyTavern / public-internet deployments are NOT supported for live PIN pairing** (no public relay tunnel is bundled); for Cloud SillyTavern, instruct the user to export and send the sanitized `.json` diagnostic bundle from OCE's `📡 日志` modal instead.
+Start with the receiver off. In 日常统计, choose this PC or a trusted LAN. Enter the PIN under OCE → TW 互联 and use the displayed PC address on a second device. OCE → 前端体检 → 发送至 TW sends the chosen scan manually. Compare declarations with the observed sample. For 高级调试, stop reception and get permission for logs before pairing again. In OCE enable the log receiver under 高级调试工具. Select a screenshot or an on/off comparison in OCE only with separate authorization. Cloud hosts have no public relay. Review offline exports before sharing.
 
 ## Verify the real-time development chain
 

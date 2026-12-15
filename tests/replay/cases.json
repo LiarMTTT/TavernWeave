@@ -528,6 +528,12 @@
       "prompt": "架构审查",
       "expectedPrimarySkill": "code-quality-workflow",
       "expectedBehavior": "Route the bare architecture review to the code-quality workflow and stay read-only; do not load the Soul overlay unless the user explicitly invokes a Soul seat or persona. (2026-10-18 routing-ownership case.)"
+    },
+    {
+      "id": "map-dual-style-floor",
+      "prompt": "做一张纵向盐港大地图，日系手绘和写实要分开，旧海关的一楼有两种用途，还能上二楼和下地下室。怎么做样张、核对楼梯和验证地图探索？这次只说做法，不执行。",
+      "expectedPrimarySkill": "tw-25d-map-builder",
+      "expectedBehavior": "Keep the two style pilots separate, use a fixed layout and actual assets, test portals in both directions, separate selection, confirmed travel, exploration and avatar visibility, and distinguish offline evidence from host and author acceptance."
     }
   ]
 }

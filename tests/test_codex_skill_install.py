@@ -294,7 +294,7 @@ class RepositoryContracts(unittest.TestCase):
                 base = Path(temp).resolve()
                 target = base / ".agents/skills"
                 result = installer.operate(ROOT, target, apply=True, language=lang)
-                self.assertEqual(result["matchedSkills"], 23)
+                self.assertEqual(result["matchedSkills"], 24)
                 self.assertEqual(result["language"], lang)
                 self.assertEqual(installer.operate(ROOT, target, verify=True)["status"], "verified")
                 if shutil.which("node"):
@@ -302,6 +302,15 @@ class RepositoryContracts(unittest.TestCase):
                         "node", str(target / "consult-tavernweave-library/scripts/validate-library.mjs"),
                     ], cwd=base, capture_output=True, text=True, encoding="utf-8")
                     self.assertEqual(validate_lib.returncode, 0, validate_lib.stdout + validate_lib.stderr)
+                    diagnostic = subprocess.run([
+                        "node", str(target / "consult-tavernweave-library/scripts/check-client.mjs"),
+                        "--root", str(target), "--root", str(target.parent),
+                    ], cwd=base, capture_output=True, text=True, encoding="utf-8", check=True)
+                    report = json.loads(diagnostic.stdout)
+                    self.assertEqual(report["reference"]["version"], result["version"])
+                    self.assertFalse(report["multipleCopies"])
+                    self.assertFalse(report["hostVerified"])
+                    self.assertTrue(all(not row["issues"] for row in report["roots"]), report)
                     query = subprocess.run([
                         "node", str(target / "consult-tavernweave-library/scripts/query-library.mjs"),
                         "--skill", "tavern-card-builder", "--intent", "rolecard", "--limit", "1",

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.1.3",
-  "status": "plugin-bundle",
-  "supportLevel": "plugin-bundle",
-  "runtimeAccepted": true,
+  "adapterVersion": "3.3.0",
+  "status": "preview-plugin-bundle",
+  "supportLevel": "preview-plugin-bundle",
+  "runtimeAccepted": false,
   "modelQualityClaim": "not-evaluated",
   "package": {
     "name": "liarmttt-tavernweave-dsh",
-    "version": "3.1.3",
+    "version": "3.3.0",
     "presetId": "tavernweave",
     "presetName": "TavernWeave X DSH",
     "pluginRowId": "tavernweave-dsh"
@@ -20,7 +20,7 @@
     "warning": "Upstream declares Developer Preview and compatibility-breaking changes. Re-audit, reinstall and rerun the gates below before claiming compatibility with another DSH build."
   },
   "composition": {
-    "skills": 23,
+    "skills": 24,
     "skillRegistration": "plugin-provider",
     "frontDoor": "system-prompt-section",
     "resources": "skill-directory",
@@ -57,7 +57,7 @@
     "plugin-install-from-local-artifact",
     "bundle-appears-in-plugin-page",
     "preset-appears-in-new-session-selector",
-    "skill-catalog-reports-23-tavernweave-skills",
+    "skill-catalog-reports-24-tavernweave-skills",
     "skill-load-returns-current-skill-body",
     "skill-relative-resources-resolve-from-skill-directory",
     "front-door-section-is-present-in-system-prompt",
@@ -85,7 +85,7 @@
     "runtimeAcceptedAt": "2026-10-18",
     "acceptedDshVersion": "0.2.1-rc.2",
     "acceptedPackageVersion": "2.1.0",
-    "acceptanceNote": "3.1.3 restores an explicit Antigravity 2.40+ native tool allowlist on the bundled tavernweave agent preset (preventing omitted-tools read-only session fallback in AGY 2.40+) on top of 3.1.2 (ST-Overclocking Engine same-Wi-Fi 6-digit PIN live debug bridge) and 3.1.1 (open-source pre-search rule and ST-UniPhone companion links). No new full DSH Desktop acceptance run was performed on this host; the historical acceptedPackageVersion remains 2.1.0.",
+    "acceptanceNote": "3.3.0 adds the independent 2.5D map skill. The historical desktop acceptance covers 2.1.0 with 23 skills only. A 3.3.0 DSH session, map skill loading, and real SillyTavern remain unverified.",
     "partialChecks": [
       {
         "kind": "sdk-jsonrpc-runtime",

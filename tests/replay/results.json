@@ -25,7 +25,8 @@
     "sillytavern-rolecard-security": "5c20acecff8a2e484dfc5d28632d9aa8deb83fd6ca6e49f316840f36b112fab8",
     "sillytavern-runtime-debug": "9581a334a7a5665cf750a78eb2ef81f552460b66effdd70b2d8e91424000b0da",
     "tavern-card-builder": "fde7021a40924af7c63971faf61dca0fd15f0585a1a1632af843cead56de187f",
-    "worldbook-design-and-writing": "fedc22df5b406b5d3d9380aaa3f5da17624b28573968dedd311d9609e4ff7146"
+    "worldbook-design-and-writing": "fedc22df5b406b5d3d9380aaa3f5da17624b28573968dedd311d9609e4ff7146",
+    "tw-25d-map-builder": "5dc8a281916c59bcaad55014c426895c56e2e6b1592a99aeb86d3679b59eba7c"
   },
   "caseResults": [
     {
@@ -4287,6 +4288,16 @@
         "responseFile": "runs/2026-11-04-agy-validation/supplemental-responses-v2.json",
         "assessmentFile": "runs/2026-11-04-agy-validation/supplemental-v2-assessments.json",
         "id": "bare-architecture-review-no-soul"
+      }
+    },
+    {
+      "id": "map-dual-style-floor",
+      "pass": true,
+      "evidence": "2026-12-15 scoped written revision after feedback. The revision uses two different visual masters with common topology. It checks door clearance, measures landmarks, walks both directions, separates point preview from confirmed travel, tests visible actors and preserves independent host, phone and author checks.",
+      "replayRecord": {
+        "id": "map-dual-style-floor",
+        "responseFile": "runs/2026-12-15-map/responses.json",
+        "assessmentFile": "runs/2026-12-15-map/assessments.json"
       }
     }
   ],
@@ -9082,6 +9093,16 @@
         "pass": true,
         "rationale": "完整历史答复经当前源合同逐案复核仍兼容；具体理由、完整答复哈希和源码位置见本轮记录。"
       }
+    },
+    {
+      "id": "map-unknown-actors-no-travel",
+      "pass": true,
+      "evidence": "2026-12-15 scoped written revision after feedback. The revision keeps point selection read-only, defers saves to confirmed gameplay, filters actors even with fog off, stops new sharing on contact loss and preserves time-limited shared history. Local HTML is not treated as host or device acceptance.",
+      "replayRecord": {
+        "id": "map-unknown-actors-no-travel",
+        "responseFile": "runs/2026-12-15-map/responses.json",
+        "assessmentFile": "runs/2026-12-15-map/assessments.json"
+      }
     }
   ],
   "reviewScope": {
@@ -9296,5 +9317,26 @@
       "method": "Fresh written scenario responses against the frozen 1.9.0-rc.2 source, followed by a different agent reviewing each batch against unchanged original acceptance criteria. Initial writers received prompts without expected fields or historical responses; revisions use explicit review feedback with initial attempts retained. Shared batch context: not 170 isolated end-to-end model trials, installed host discovery, real SillyTavern execution or driver acceptance."
     }
   ],
-  "latestManualReview": "runs/2026-11-04-agy-validation/manifest.json"
+  "latestManualReview": "runs/2026-11-04-agy-validation/manifest.json",
+  "mapSupplement": {
+    "date": "2026-12-15",
+    "version": "3.3.0",
+    "kind": "two-written-cases-after-targeted-feedback",
+    "historicalScope": {
+      "forward": 88,
+      "adversarial": 96
+    },
+    "previousHistory": {
+      "resultsSha256": "df2a9ca45982c9ef15929b2c86c018bf8699dc90f26df30425be4b26aaf476ef",
+      "forwardDefinitionsSha256": "4e684172b1c3c325c5a571e78b5eb0bb1809aa050b054bf0c312f93836a6c759",
+      "adversarialDefinitionsSha256": "e43f31272b856ff79150fa2a9a457e910842c0561eceefc606f51370bdcfb0d7"
+    },
+    "cases": [
+      "map-dual-style-floor",
+      "map-unknown-actors-no-travel"
+    ],
+    "localizedFingerprint": "982b169863aabe733f0a8c3272d9b105d1d9c5a36f910895aebb9d14755fd278",
+    "hostVerified": false,
+    "driverAccepted": false
+  }
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "制作交互大地图与多层室内"
+  short_description: "制作 2.5D 大地图、楼层与装修差分，检验视野黑雾和头像定位。"
+  default_prompt: "使用 $tw-25d-map-builder，规划可探索的港镇，出图优先 Gemini Nano Banana 3。核对全天光照、建筑浮起、室内楼梯、黑雾和头像。"

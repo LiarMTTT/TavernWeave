@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "tavernweave-agent-skills",
   "displayName": "TavernWeaveX无限月读",
-  "description": "23个SillyTavern角色卡与通用软件开发Skills、常驻前门路由及Antigravity原生子代理（默认简体中文，支持中英切换）。",
+  "description": "24个SillyTavern角色卡与通用软件开发Skills、常驻前门路由及Antigravity原生子代理（默认简体中文，支持中英切换）。",
   "logo": "assets/logo.svg",
   "author": { "name": "LiarMTTT", "url": "https://github.com/LiarMTTT" },
   "homepage": "https://github.com/LiarMTTT/TavernWeave",

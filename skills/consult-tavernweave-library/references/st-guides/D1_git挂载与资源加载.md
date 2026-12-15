@@ -95,7 +95,7 @@ https://cdn.jsdelivr.net/gh/<user>/<repo>@main/<path>            ← 分支，12
 
 ---
 
-**避坑**：@main 分支 push 后最多 12 小时才生效于 CDN。版本 tag 一旦 push 即永久固化，连 purge API 都无法改内容（只能发新 tag）。
+**TW 专项复核 · 2026-12-15**　[jsDelivr 缓存规则](https://github.com/jsdelivr/jsdelivr#caching)给出的分支缓存周期是 12 小时，版本别名是 7 天。浏览器缓存、网络和加载失败都可能影响玩家何时看到变化。正式交付用固定提交或精确版本，核对实际取回内容的摘要。已缓存的精确版本修复时换新版本。
 
 ---
 
@@ -224,7 +224,7 @@ await new Promise(resolve => setTimeout(resolve, 250)); // 额外 250ms 缓冲
 
 ### 4.1 三源 fallback git 挂载 loader
 
-**核心结论**：这是卡A 3.0.2 控制中心的生产实现，完整可施工。主体托管在 GitHub @main 分支，push 后 12 小时内热修生效，不回封卡。三源 fallback 确保网络异常时降级可用。
+**历史实现**　卡A 3.0.2 的控制中心使用 GitHub `@main` 与三源回退。分支能在不回封卡的情况下更新，但每个源的可达性、实际版本和回退一致性要分别验证。
 
 ```javascript
 // [卡名] 控制中心 — git 挂载 loader
@@ -373,7 +373,7 @@ import * as l from 'https://testingcf.jsdelivr.net/npm/mathjs/+esm';
 | `launch.json configurations[].port` | `.claude/launch.json` | Claude preview 对接 ST 端口（默认 3000，非 8000） | medium·单源孤证 `[文档·单源]` |
 | `launch.json configurations[].autoPort` | `.claude/launch.json` | false = 强制固定端口，ST 场景必须设为 false | medium·单源孤证 `[文档·单源]` |
 | `/+esm` URL 后缀 | jsdelivr npm URL | 触发 Rollup 打包转 ESM，不支持 SRI | high `[文档·单源]` + `[运行时源码]` |
-| `@main` 分支缓存 TTL | jsdelivr CDN | 12 小时自动更新 | high `[文档·单源]` + `[社区]` |
+| `@main` 分支缓存 TTL | jsDelivr CDN | 12 小时缓存周期，不承诺玩家端生效时间 | 官方缓存说明 |
 | `@<semver-exact>` 缓存 TTL | jsdelivr CDN | 永久，不可改内容 | high `[文档·单源]` + `[社区]` |
 
 ---
@@ -382,7 +382,7 @@ import * as l from 'https://testingcf.jsdelivr.net/npm/mathjs/+esm';
 
 **6.1 @main 分支 12 小时缓存陷阱**
 
-push 后不会立即生效，CDN 最多 12 小时才同步新内容。生产热修需要即时生效时，可用 jsDelivr Purge API（需提前申请权限）。版本 tag 一旦 push 即永久固化，连 purge 都无法改内容，只能发新 tag。
+分支内容更新后，先核对响应版本和浏览器缓存，再评估是否需要刷新 CDN。清除 CDN 缓存不会改写永久存储中的精确版本内容。紧急修正请换新版本并验证引用。
 
 来源：[jsdelivr README](https://cdn.jsdelivr.net/gh/jsdelivr/jsdelivr@master/README.md) `[文档·单源]`、[Issue #18532](https://github.com/jsdelivr/jsdelivr/issues/18532) `[社区]` | **置信度**：high `[文档·单源]` + `[社区]`（同 2.1 节缓存表来源，README 为直接依据）
 

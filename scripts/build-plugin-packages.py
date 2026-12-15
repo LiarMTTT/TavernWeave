@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build and verify the native TavernWeave plugin ZIPs from one Git commit.
 
-Only committed blobs are packaged. The output directory must be new and outside
+Inputs are committed blobs only. The output directory must be new and outside
 the source checkout. This is an offline compatibility check, not host acceptance.
 """
 
@@ -26,6 +26,7 @@ COMMON_FILES = {
     "scripts/manage-host-front-door.ps1", "scripts/sync-guidance.mjs",
 }
 MANIFESTS = {"Codex": ".codex-plugin/plugin.json", "Claude-ZCode": ".claude-plugin/plugin.json"}
+PORTABLE_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 CODEX_ONLY = {"scripts/register-local.ps1"}
 CODEX_LOCALE_FILES = {"scripts/check-codex-locales.py"}
 # Claude Code plugin components discovered at the plugin root; Codex never receives them.
@@ -35,8 +36,10 @@ RUNTIME_PATHS = {
     "skills/consult-tavernweave-library/references/plugin-runtime.md",
 }
 DOCS = [
+    "https://agent-plugins.org/specification",
     "https://developers.openai.com/plugins/build/plugins",
     "https://developers.openai.com/plugins/deploy/submission-errors",
+    "https://zcode.z.ai/cn/docs/plugin",
 ]
 
 
@@ -289,6 +292,25 @@ def validate_source(contents, selected, tracked=None):
     return version, skills
 
 
+def codex_portable_manifest(compat):
+    """Derive the portable root solely from the validated Codex compatibility file."""
+    fields = ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")
+    author = compat["author"]
+    require(set(author) <= {"name", "url", "email"} and all(isinstance(x, str) for x in author.values()),
+            "unsupported portable plugin author")
+    for field in ("homepage", "repository", "license"):
+        require(field not in compat or isinstance(compat[field], str), f"invalid portable plugin {field}")
+    keywords = compat.get("keywords", [])
+    require(isinstance(keywords, list) and all(isinstance(k, str) for k in keywords),
+            "invalid portable plugin keywords")
+    # The inline OpenAI extension replaces the compatibility overlay as a unit.
+    # Include both settings. Portable hosts discover skills/ by convention.
+    settings = compat["extensions"]["com.openai"]
+    require(set(settings) == {"onboardingSkill"}, "unmapped Codex plugin extension setting")
+    return {"$schema": PORTABLE_SCHEMA, **{k: compat[k] for k in fields if k in compat},
+            "extensions": {"com.openai": {**settings, "interface": compat["interface"]}}}
+
+
 def package_names(version):
     return {host: f"TavernWeave-{host}-v{version}.zip" for host in MANIFESTS}
 
@@ -329,9 +351,12 @@ def verify_zip(path, names, contents, selected):
             require(entry.file_size <= 100 * 1024 * 1024, f"oversize archive member: {entry.filename}")
             name = entry.filename[len(ROOT):]
             data = archive.read(entry)
-            require(data == contents[name], f"archive byte mismatch with Git blob: {name}")
-            inventory.append({"path": name, "gitBlob": selected[name][2], "bytes": len(data),
-                              "sha256": hashlib.sha256(data).hexdigest()})
+            require(data == contents[name], f"archive byte mismatch with expected payload: {name}")
+            item = {"path": name, "gitBlob": selected[name][2], "bytes": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest()}
+            if name == "plugin.json":
+                item["derivedFrom"] = MANIFESTS["Codex"]
+            inventory.append(item)
     require(path.stat().st_size <= 100_000_000, f"compressed ZIP exceeds 100 MB: {path.name}")
     return inventory
 
@@ -474,13 +499,19 @@ def build(repo, ref, output_dir):
         artifacts = {}
         for host, manifest_path in MANIFESTS.items():
             chosen = set(selected) - (set(MANIFESTS.values()) - {manifest_path})
+            payload, entries = contents, selected
             if host == "Codex":
                 chosen -= {name for name in chosen if name.startswith(CLAUDE_ONLY_PREFIXES)}
+                portable = codex_portable_manifest(json_object(contents[manifest_path], manifest_path))
+                data = (json.dumps(portable, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+                chosen.add("plugin.json")
+                payload = {**contents, "plugin.json": data}
+                entries = {**selected, "plugin.json": ("100644", "generated", None)}
             else:
                 chosen -= CODEX_ONLY | CODEX_LOCALE_FILES
             target = temp / names[host]
-            write_zip(target, chosen, contents, selected, stamp)
-            inventories[host] = verify_zip(target, chosen, contents, selected)
+            write_zip(target, chosen, payload, entries, stamp)
+            inventories[host] = verify_zip(target, chosen, payload, entries)
             artifacts[host] = {"file": target.name, "bytes": target.stat().st_size,
                                "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
                                "fileCount": len(chosen)}
@@ -491,9 +522,9 @@ def build(repo, ref, output_dir):
             "plugins": [{"name": ROOT.rstrip("/"), "version": version,
                          "description": f"{len(skills)} skills for rolecards, software workflows, research and quality checks.",
                          "description_i18n": {"zh-CN": f"TavernWeaveX无限月读 {version}：完整 {len(skills)} 个 Skills，支持角色卡、软件开发、作品资料库与质量检查。"},
-                         "source": {"source": "url", "type": "zip",
-                                    "url": f"https://github.com/LiarMTTT/TavernWeave/releases/download/v{version}/{names['Claude-ZCode']}",
-                                    "sha256": artifacts["Claude-ZCode"]["sha256"], "path": ROOT.rstrip("/")}}],
+                         # ZCode URL sources resolve JSON. The separate ZIP keeps its own checksum.
+                         "source": {"source": "github", "repo": "LiarMTTT/TavernWeave",
+                                    "ref": f"v{version}"}}],
         }
         write_json(temp / marketplace_name, marketplace)
         sums = [(artifacts[host]["sha256"], names[host]) for host in MANIFESTS]
@@ -517,13 +548,15 @@ def build(repo, ref, output_dir):
         receipt = {
             "status": "offline-package-verified-host-not-run", "sourceCommit": commit,
             "sourceRef": ref, "version": version, "archiveRoot": ROOT, "skillCount": len(skills),
-            "source": "committed Git blobs only", "archives": artifacts,
+            "source": "committed Git inputs, derived Codex root manifest and localized Antigravity payloads",
+            "archives": artifacts,
             "marketplace": marketplace_name, "signatureStatus": "unsigned; SHA-256 checksums supplied",
             "dotVerification": "not-run", "officialSchemaCertification": "not-run",
             "checks": ["single plugin root", "manifest identity, version and declared paths",
-                       f"{len(skills)} native Skills", "documented ZIP limits", "CRC and every archive byte equals its Git blob"],
+                       f"{len(skills)} native Skills", "documented ZIP limits", "CRC and member bytes against source or derived payload"],
             "excludedTrackedFiles": sorted(set(tracked) - set(selected)), "documentation": DOCS,
             "limits": ["Offline schema compatibility checks are not official OpenAI certification",
+                       "Before publishing, verify the ZCode release tag resolves to sourceCommit",
                        "No client install, dot verification, host rediscovery, or real SillyTavern run"],
         }
         write_json(temp / "archive-inventory.json", inventories)

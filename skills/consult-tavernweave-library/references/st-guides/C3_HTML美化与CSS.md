@@ -1,7 +1,7 @@
 # HTML 美化与 CSS 参考手册
 
 > 文档版本：v1.0.0 ｜ 最后更新：2026-07-14
-> TW 本地修订：2026-10-13，仅校正 messageFormatter 适用范围与历史 HUD 缓存示例边界；其余采集日期和项目证据保持原义。
+> TW 本地修订：2026-10-13 校正当时的 messageFormatter 范围与历史 HUD 缓存示例；2026-12-15 仅增补 SillyTavern v1.19.1 固定版接口及安全发布边界。原采集日期和历史项目证据保持原义。
 
 > 面向 SillyTavern 角色卡开发的可检索参考文档
 > 收集日期：2026-06-28 ｜ 回源基于 SillyTavern v1.14.0 + 本地成熟卡（卡A 2.5.0 / 卡B 2.6.0）
@@ -59,14 +59,14 @@
 
 ### 核心结论
 
-本节对照正则扩展和旧资料描述的 messageFormatter 路径。本册 v1.14.0 基准没有证实后者可用，不能据此选择实现路线。消息内容仍须遵守目标渲染管线的净化边界。
+本节对照正则扩展和 `messageFormatter` 路径。本册 v1.14.0 历史基准没有该 hook；2026-12-15 核对的 v1.19.1 固定版已暴露该接口。目标安装版仍须核对能力和实际渲染，消息内容仍须遵守目标渲染管线的净化边界。
 
 ### 路径对比表
 
 | 路径 | 入口 | 触发时机 | DOMPurify 前后 | 来源 | 置信度 |
 |---|---|---|---|---|---|
 | A：正则扩展 | Extensions → Regex，"Replace With" 字段 | afterMarkdown 前 | 产物进入 DOMPurify | 文档·多源 + 运行时 | **high** [文档·多源] |
-| B：旧资料描述的 messageFormatter 钩子 | `beforeRegex` / `afterRegex` / `afterMarkdown` | 不适用于本册 v1.14.0 基准 | 不据此判断渲染位置 | 同包 A5 的源码校准 | **low** [历史孤证]；采用前须查证实际目标能力 |
+| B：`messageFormatter` 钩子 | `beforeRegex` / `afterRegex` / `afterMarkdown` | v1.14.0 无此 API；v1.19.1 固定版有此 API | 三阶段均在 DOMPurify 前，具体效果待目标宿主核验 | [v1.19.1 固定上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)与[实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js) | **high** [固定版源码]（存在与阶段）；运行效果未实测 |
 
 ### 路径 A 使用前提
 
@@ -77,7 +77,7 @@
 
 ### 路径 B 的版本边界
 
-[A5 的校准记录](A5_渲染管线与宏.md#6-messageformatter-hook-api) 已指出：v1.14.0 的 `getContext()` 不提供此字段，不能把旧描述作为该版本的可用接口。2026-10-13 复查固定标签的 [extensions.js](https://github.com/SillyTavern/SillyTavern/blob/1.14.0/public/scripts/extensions.js) 也只转出实际上下文接口；其他版本或第三方扩展是否提供钩子，需要 `sillytavern-api-reference` 核对提供者、签名和调用路径。同步返回、执行阶段和净化位置均随目标实现查证，不继承旧结论。
+[A5 的校准记录](A5_渲染管线与宏.md#6-messageformatter-hook-api) 已指出：v1.14.0 的 `getContext()` 不提供此字段；2026-10-13 复查的[该版 extensions.js](https://github.com/SillyTavern/SillyTavern/blob/1.14.0/public/scripts/extensions.js)也不能证明更高版本的能力。2026-12-15 直读 [v1.19.1 固定版 `st-context.js`](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js) 和 [`message-formatter.js`](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js)，证实核心宿主提供 `messageFormatter.addHook` 与三个 DOMPurify 前阶段；其他安装版仍须用 `sillytavern-api-reference` 按版本核对。官方网页的 `staging` 提示与此固定版源码不一致，不能单凭网页提示否定固定版实现。
 
 ---
 
@@ -88,6 +88,8 @@
 DOMPurify 是消息楼层的安全净化层，多项 HTML 特性在此被拦截或转换。各拦截行为置信度不同，施工前需逐条确认。
 
 > **重要纠错（v1.14.0 运行时源码确认）**：`<style>` 标签经 ST 特有的 `encodeStyleTags()` → DOMPurify → `decodeStyleTags()` 三步管线处理（标签替换为 `<custom-style>`，不是属性替换）；`class` 属性值逐词加 `custom-` 前缀（有豁免规则）；内联 `style=""` 属性**不被**重命名，由 DOMPurify 直接通过。
+
+> **安全版本边界（2026-12-15）**：上述机制描述不是“任意 `<style>` 内容都安全”的保证。SillyTavern [1.19.1 安全修复公告](https://github.com/SillyTavern/SillyTavern/releases/tag/1.19.1)明确修复了聊天消息及创作者注释中 `<style>` 块可能让特制内容执行脚本的问题。处理不受信任的卡、聊天或模型输出时，应核对目标宿主已包含该修复；源码阅读不能代替实际安装版检查。
 
 ### 拦截行为汇总表
 

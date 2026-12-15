@@ -159,11 +159,11 @@ const DEFAULT_EXPRESSIONS = [
     'remorse',        // 懊悔
     'sadness',        // 悲伤
     'surprise',       // 惊讶
-    'neutral'         // 中性（fallback 首选）
+    'neutral'         // 中性，可由作者选为回退表情
 ];
 ```
 
-共 **28 个标签**，`neutral` 包含在内。`love` 是否属于标准 GoEmotions 28 集存在轻微歧义，详见第 20 章悬案 U1。
+**TW 专项复核 · 2026-12-15**　[ST 1.19.1 的默认表情表](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions/expressions/index.js#L44-L75)有 28 项，含 `love`、`neutral`。默认回退常量为 `joy`，用户配置、实际素材和自定义标签可改变最终显示。
 
 来源：运行时源码 `DEFAULT_EXPRESSIONS` + 真机目录验证 | 适用版本：ST 1.12.x–1.15.x | **high** `[运行时源码]` + `[真机]`
 
@@ -696,7 +696,7 @@ GitHub：`https://github.com/Tyranomaster/expressions-plus`
 
 ```
 角色名/                        ← 与角色卡文件名精确匹配（不含 .png 扩展名）
-├── neutral.png               ← 必备（分类失败/fallback 时显示）
+├── neutral.png               ← 本例把它设为回退，宿主默认是 joy
 ├── joy.png
 ├── sadness.png
 ├── anger.png
@@ -798,12 +798,9 @@ zip -j sprite_pack.zip *.png    # -j 参数 = junk paths（去除路径信息）
 
 ## 20 悬案（未决项 + 真机验证路径）
 
-**U1 悬案 — `love` 是否在 GoEmotions 标准 28 集内**
-本地 Seraphina 文件夹存在 `love.png`，源码 `DEFAULT_EXPRESSIONS` 数组计数为 28（含 love），与标准 GoEmotions 28 类标签集（含 love）一致。但部分社区文档（DeepWiki MOD 版本）的列表缺少 `love`。
+**U1 已核实 · ST 的 `love` 标签**
 
-验证路径：在 ST 源码执行 `grep -n "DEFAULT_EXPRESSIONS" staging/public/scripts/extensions/expressions/index.js` 并数出数组元素个数。
-
-置信度：**medium·推导未验证** — 源码数组已经读到，但「是否完全与标准 GoEmotions 28 类一致」这一语义问题未精确核对完整数组。
+第 3 节已核对 ST 1.19.1 的内置数组。作品匹配以目标分类器、实际标签和已上传图片为准。外部训练数据集的分类口径不用于判断 ST 是否接受某个文件名。
 
 ---
 

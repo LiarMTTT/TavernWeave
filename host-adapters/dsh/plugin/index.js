@@ -46,7 +46,7 @@ export const inject = ["skills", "webServer"];
 export const Config = z
   ? z.object({
       enabled: z.boolean().default(true).description("TavernWeave 总开关：关闭后不再注入 Skill、不再注入 Host Front Door，面板与 /godhand 接口一并停用。").volatile(),
-      injectSkills: z.boolean().default(true).description("新会话是否注入 TavernWeave 的 23 个 Skill。").volatile(),
+      injectSkills: z.boolean().default(true).description("新会话是否注入 TavernWeave 的 24 个 Skill。").volatile(),
       injectFrontDoor: z.boolean().default(true).description("是否把 TavernWeave Host Front Door 作为系统提示段落注入。").volatile(),
     })
   : undefined;

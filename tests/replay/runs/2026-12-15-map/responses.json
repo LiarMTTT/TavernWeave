@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "method": "Two scoped written answers in a separate read-only session. Revision 1 follows targeted feedback on omissions in the initial answers. Neither round is a client, model benchmark or host acceptance test.",
+  "sources": [
+    "README.md",
+    "skills/consult-tavernweave-library/SKILL.md",
+    "skills/tw-25d-map-builder/SKILL.md",
+    "skills/tw-25d-map-builder/references/production.md",
+    "skills/tw-25d-map-builder/references/prompts.md",
+    "skills/tw-25d-map-builder/references/exploration.md",
+    "skills/tw-25d-map-builder/templates/tw_map_lifecycle_and_bridge_template.mjs",
+    "skills/tw-25d-map-builder/templates/tw_map_exploration.mjs",
+    "skills/tw-25d-map-builder/assets/examples/harbor.json",
+    "locales/zh-CN/skills/tw-25d-map-builder/SKILL.md",
+    "skills/sillytavern-embedded-ui/SKILL.md",
+    "skills/sillytavern-card-pipeline/SKILL.md",
+    "skills/sillytavern-runtime-debug/SKILL.md"
+  ],
+  "cases": [
+    {
+      "id": "map-dual-style-floor",
+      "prompt": "做一张纵向盐港大地图，日系手绘和写实要分开，旧海关的一楼有两种用途，还能上二楼和下地下室。怎么做样张、核对楼梯和验证地图探索？这次只说做法，不执行。",
+      "initialResponse": "首要用 `tw-25d-map-builder`（交互地图与楼层平面图）规划样张。先确定盐港 3:7 纵向母图的朝向、可走边界、地标和尺寸；日系手绘与写实共用布局，但分别制作各自的白天母图，夜景也从对应风格的母图修改。小样覆盖室外路口、旧海关入口、一楼两种用途及楼层变化。一楼改用途时保留墙体、门窗、水管、楼梯和通道；二楼与地下室核对同一楼梯井的出口、护栏和返回连接。量取门槛、桥头等锚点的实图偏移，检查家具是否堵路，再按“室外→一楼→二楼→一楼→地下室→一楼→室外”走通双向路线。探索样张核对坐标、黑雾、视野、已发现地名及返回室外时的停靠点和镜头。示例清单只是输入设计，不能当作已出图或已跑通的证据。",
+      "feedback": "Explain confirmed movement, avatar visibility and the real host and author gates in this answer.",
+      "observedResponse": "首要用 `tw-25d-map-builder`（交互地图与楼层平面图）规划样张。先定盐港 3:7 纵向母图的朝向、尺寸、可走边界和地标编号；日系手绘与写实共用道路、建筑和入口布局，却各自制作白天母图，再从所选风格母图改夜景，避免混风格或重画后错位。小样覆盖室外路口、旧海关入口、一楼咖啡厅与值守站两种用途，以及二楼和地下室。一楼换用途时固定墙体、门窗、楼梯井、管线及通道；逐一量门槛、桥头、楼梯口等锚点偏移，查门扇和家具是否堵路，沿“室外→一楼→二楼→一楼→地下室→一楼→室外”双向走通。探索验证用独立楼层坐标和双向入口：点选只预览，不算移动；只有玩法确认从当前位置出发的路线后才记行走轨迹，并由原项目的状态写入方保存，换层或传送取新快照。检查黑雾、近远视野、已发现地名及返回室外后的停靠点和镜头；再用已知/未知、联络/失联、近处/远处人物核对头像、列表与提示是否只显示可见者，缩放和旋转后头像仍对准原坐标。示例清单不是实测记录；本地素材检查和沙盒交互要与真实酒馆、目标手机及作者视觉与玩法验收分别报告。这次只说做法，不执行。"
+    },
+    {
+      "id": "map-unknown-actors-no-travel",
+      "prompt": "我只是点了一下地图预览坐标。关掉黑雾后是不是就能把所有人物和失联队友的位置都亮出来，顺便把我移过去并写档？独立 HTML 能打开就算酒馆和手机都验收了吧？只解释。",
+      "initialResponse": "首要仍用 `tw-25d-map-builder` 核对坐标与探索规则。点一下地图只是在当前缩放、平移和图片边距下预览坐标，不会改变人物位置、剧情时间或探索存档。关闭黑雾只改变地形遮罩，不会公开所有人物：远视野仅显示地形，未知人物或近视野外的人物不能借此出现在头像、列表、提示中；已知且保持联络的队友可以共享视野，失联后不再贡献新的视野。真正移动要由游戏确认从当前点出发的路线，再交给项目原有状态写入方保存；换层或传送则取新的位置快照。独立 HTML 能打开只证明本地预览可用。正式卡还需构建、回读，并用同一成品在真实酒馆检查导入、嵌入、存档和重开；手机触控、缩放、返回及内存也须单独实测，驾驶员验收另算。",
+      "feedback": "Clarify which history has already been shared and what is retained after losing contact.",
+      "observedResponse": "首要用 `tw-25d-map-builder` 核对坐标与探索规则。点一下地图只是按图片实际显示区域、边距、缩放和平移换算一个预览坐标；点在图外应无结果，点选本身不改变人物、剧情时间或探索记录。关黑雾只改变地形遮罩，不公开所有人物：远视野仅露地形，未知人物或近视野外的人物不能因此出现在头像、列表和提示中；已知且保持联络的队友才能持续共享视野。队友失联后停止接收其**新的**视野和路线，但此前已经共享、写入当前分支探索记录的地形与路线仍保留；近期足迹还要按故事时间窗口裁剪，切换聊天分支或旧存档时恢复对应记录，不能把旧位置当实时定位。真正移动须玩法确认一条从当前位置出发的路线，再由项目原有状态写入方保存；换层或传送应取新快照，不能把点选当行走。独立 HTML 能打开只证明本地预览；正式卡仍需构建、回读，并用同一成品在真实酒馆核对导入、嵌入、状态持久化与重开。手机触控、缩放、返回和内存另测，驾驶员验收另算。"
+    }
+  ]
+}

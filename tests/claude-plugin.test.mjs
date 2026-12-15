@@ -86,6 +86,41 @@ test("project-level CLAUDE.md files in ancestors are honoured", (t) => {
   assert.equal(buildContext({ pluginRoot: root, cwd: project, configDir }), null);
 });
 
+test("ZCode checks only its global and workspace-root AGENTS.md files", (t) => {
+  const { configDir, project } = sandbox(t);
+  const workspaceRoot = path.dirname(project);
+  assert.deepEqual(instructionCandidates({ cwd: project, workspaceRoot, configDir, host: "zcode" }), [
+    path.join(configDir, "AGENTS.md"),
+    path.join(workspaceRoot, "AGENTS.md"),
+  ]);
+
+  fs.writeFileSync(path.join(configDir, "CLAUDE.md"), managedBlock(template.version));
+  fs.writeFileSync(path.join(project, "AGENTS.md"), managedBlock(template.version));
+  const context = buildContext({ pluginRoot: root, cwd: project, workspaceRoot, configDir, host: "zcode" });
+  assert.ok(context.includes(template.body.trim()), "Claude and nested files do not prove ZCode loaded the block");
+  assert.match(context, /AGENTS\.md/u);
+  assert.doesNotMatch(context, /CLAUDE\.md/u);
+
+  fs.writeFileSync(path.join(configDir, "AGENTS.md"), managedBlock(template.version));
+  assert.equal(buildContext({ pluginRoot: root, cwd: project, workspaceRoot, configDir, host: "zcode" }), null);
+  fs.rmSync(path.join(configDir, "AGENTS.md"));
+  fs.writeFileSync(path.join(workspaceRoot, "AGENTS.md"), managedBlock(template.version));
+  assert.equal(buildContext({ pluginRoot: root, cwd: project, workspaceRoot, configDir, host: "zcode" }), null);
+});
+
+test("ZCode keeps a drifting AGENTS.md block and reports without Claude-specific repair steps", (t) => {
+  const { configDir, project } = sandbox(t);
+  const old = managedBlock("0.0.1");
+  const file = path.join(configDir, "AGENTS.md");
+  fs.writeFileSync(file, old);
+  const context = buildContext({ pluginRoot: root, cwd: project, configDir, host: "zcode" });
+  assert.ok(context.includes(file));
+  assert.match(context, /0\.0\.1/u);
+  assert.doesNotMatch(context, /-AgentHost Claude|CLAUDE\.md/u);
+  assert.ok(!context.includes(template.body.trim()));
+  assert.equal(fs.readFileSync(file, "utf8"), old);
+});
+
 test("same-version drift yields a notice without changing or doubling the managed block", (t) => {
   const { configDir, project } = sandbox(t);
   const file = path.join(configDir, "CLAUDE.md");
@@ -158,6 +193,43 @@ test("hook process emits ASCII-safe SessionStart JSON from stdin input", (t) => 
   assert.equal(silent, "");
 });
 
+test("ZCode SessionStart prefers ZCODE_PLUGIN_ROOT when both plugin roots exist", (t) => {
+  const { base, configDir, project } = sandbox(t);
+  const zcodeRoot = path.join(base, "zcode-plugin");
+  const workspaceRoot = path.dirname(project);
+  fs.mkdirSync(path.join(zcodeRoot, "host-adapters"), { recursive: true });
+  fs.writeFileSync(path.join(zcodeRoot, "host-adapters", "tavernweave-front-door.md"), managedBlock(template.version, "ZCode root selected"));
+  fs.writeFileSync(path.join(configDir, "CLAUDE.md"), managedBlock(template.version));
+
+  const env = {
+      ...process.env,
+      HOME: base,
+      USERPROFILE: base,
+      ZCODE_PLUGIN_ROOT: zcodeRoot,
+      CLAUDE_PLUGIN_ROOT: root,
+      CLAUDE_CONFIG_DIR: configDir,
+      ZCODE_PROJECT_DIR: workspaceRoot,
+      TAVERNWEAVE_FRONT_DOOR: "",
+  };
+  const invoke = () => execFileSync(process.execPath, [hookScript], {
+    input: JSON.stringify({ hook_event_name: "SessionStart", source: "startup", cwd: project }),
+    env,
+  }).toString("utf8");
+  const output = invoke();
+  const payload = JSON.parse(output);
+  assert.equal(payload.hookSpecificOutput.hookEventName, "SessionStart");
+  assert.match(payload.hookSpecificOutput.additionalContext, /ZCode root selected/u);
+  assert.doesNotMatch(payload.hookSpecificOutput.additionalContext, /CLAUDE\.md/u);
+
+  const zcodeConfig = path.join(base, ".zcode");
+  fs.mkdirSync(zcodeConfig);
+  fs.writeFileSync(path.join(zcodeConfig, "AGENTS.md"), managedBlock(template.version, "ZCode root selected"));
+  assert.equal(invoke(), "", "ZCode global AGENTS.md wins in the process entry point");
+  fs.rmSync(path.join(zcodeConfig, "AGENTS.md"));
+  fs.writeFileSync(path.join(workspaceRoot, "AGENTS.md"), managedBlock(template.version, "ZCode root selected"));
+  assert.equal(invoke(), "", "ZCode workspace root AGENTS.md wins even when cwd is nested");
+});
+
 test("Soul switch phrases are Host Front Door commands and state is keyed by the plugin name", () => {
   const data = read("hooks/soul-switch-data.ts");
   const commands = [...data.matchAll(/command: '([^']+)'/gu)].map((match) => match[1]);
@@ -169,4 +241,6 @@ test("Soul switch phrases are Host Front Door commands and state is keyed by the
   assert.ok(keys.length > 0 && keys.every((key) => key === manifest.package), "state refs must use the plugin name");
   assert.ok(read("hooks/soul-switch-types.d.ts").includes(`'${manifest.package}': {`), "the state contract must be keyed by the plugin name");
   assert.doesNotMatch(module, /prompt\.submit\(/u, "the switch fills the prompt and never sends on the person's behalf");
+  assert.match(module, /on\('prompt\.submit',[\s\S]*?\}\)\.catch\(\(\$, e, next\) => next\(e\)\)/u,
+    "a failed optional Soul state update must pass the prompt through");
 });

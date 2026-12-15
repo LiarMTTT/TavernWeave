@@ -2,6 +2,8 @@
 
 > 文档版本：v1.0.0 ｜ 最后更新：2026-07-14
 
+> **TW 专项复核 · 2026-12-15**　首次接入先看第 9 节，再查本机的请求路径。下文的 2026 年 6 月矩阵保留当时的模型和 ST 1.14.0 行为。当前核验覆盖 ST 1.19.1 的 Claude 与 Google 请求转换、Anthropic 官方型号状态。第三方转发、账户权限与实际调用需另验。
+
 ## SillyTavern 多后端接入 · 参数支持矩阵 · 避坑速查
 
 > **适用对象**：在 SillyTavern 中对接 Anthropic / Google Gemini / OpenAI / Mistral 等云端 API 的卡作者与集成者。
@@ -21,17 +23,17 @@
 6. [OpenAI (GPT-4o / o 系列) 专有参数](#6-openai-gpt-4o--o-系列专有参数)
 7. [Prompt Post-Processing 五种模式](#7-prompt-post-processing-五种模式)
 8. [System Prompt 与 Prefill 处理差异](#8-system-prompt-与-prefill-处理差异)
-9. [Claude 当前模型 ID 完整表](#9-claude-当前模型-id-完整表)
+9. [Claude 型号与请求适配](#9-claude-型号与请求适配)
 10. [Anthropic Prompt Caching 完整配置](#10-anthropic-prompt-caching-完整配置)
 11. [高频避坑清单（TOP 10）](#11-高频避坑清单top-10)
-12. [完整可用范式代码](#12-完整可用范式代码)
+12. [请求示例](#12-请求示例)
 13. [悬而未决：需真机验证的问题](#13-悬而未决需真机验证的问题)
 
 ---
 
 ## 0 置信度分级体系（全手册适用）
 
-> **收集日期统一声明**：本手册全部条目收集于 **2026-06-28**，交叉验证跨 8 个独立来源。源码级断言的回源核实基于 SillyTavern **v1.14.0**（`chat-completions.js`、`prompt-converters.js` 等）；Anthropic API 状态对齐至 **2026-06 最新**；本地成熟卡验证基于 **卡A 2.5.0 / 卡B 2.6.0**。
+> **历史资料**　原稿采集于 2026-06-28，主要参考 ST 1.14.0 与当时的提供商文档。保留旧版排障依据，以下标有 2026-12-15 的段落另行回源。
 
 每条结论采用 **置信度等级 + 依据类型** 双轴标注。
 
@@ -115,7 +117,7 @@ ST Chat Completion 请求的完整链路（高层概览）：
 
 来源：ST v1.14.0 源码 + Anthropic/Google/OpenAI 文档 ｜ 适用版本：ST 1.14.x / API 2026-06 ｜ 置信度：`medium·单源孤证`（矩阵整体；各单元格独立标注见下）`[运行时源码 + 文档·多源]`
 
-> **注意**：本矩阵基于 ST v1.14.0 源码验证；高版本（1.15/1.16）行为以 staging 源码为准。Claude Sonnet 4.6 的 temperature 状态详见第13章 U3（悬案）。
+> **版本范围**　矩阵仅供还原 1.14.0 项目。ST 1.19.1 直连适配的分支见第 9 节。其他版本按对应发行源码核实。
 
 | 参数 | OpenAI (GPT-4o/o3) | Claude (Anthropic) | Gemini (Google) | Mistral |
 |---|---|---|---|---|
@@ -145,7 +147,7 @@ ST Chat Completion 请求的完整链路（高层概览）：
 
 ### 4.1 请求体标准结构
 
-**核心结论**：Claude Messages API 请求体格式，`system` 是数组（非字符串），最后一条 `assistant` 消息充当 prefill。
+**请求结构**　`system` 支持字符串或内容块数组。下例用数组给指定块标注缓存位置。Opus 4.8 的最后一条消息应为 `user`。
 
 来源：Anthropic 官方 API 文档 + ST `chat-completions.js` 源码 ｜ 适用版本：Anthropic API 2026-06 ｜ 置信度：high `[运行时源码 + 文档·多源]`
 
@@ -161,8 +163,7 @@ ST Chat Completion 请求的完整链路（高层概览）：
     }
   ],
   "messages": [
-    {"role": "user", "content": "你好"},
-    {"role": "assistant", "content": "你好！我是"}
+    {"role": "user", "content": "你好，请简短介绍自己。"}
   ],
   "stop_sequences": ["Human:", "\n\nHuman:"],
   "stream": true
@@ -170,8 +171,7 @@ ST Chat Completion 请求的完整链路（高层概览）：
 ```
 
 **注意事项**：
-- `system` 字段为**数组**（支持多个 text block），不是字符串——直接传字符串 API 能接受，但不支持 `cache_control`。
-- 最后一条 `assistant` 消息作为 **prefill**（ST 的 `assistant_prefill` 功能），Claude 从该文本继续生成。
+- 内容块级 `cache_control` 放在对应块中。末尾预填行为取决于模型，见第 8.2 节。
 - `max_tokens` 是**必填字段**，无默认值，漏填直接报错。
 
 ---
@@ -190,7 +190,7 @@ ST Chat Completion 请求的完整链路（高层概览）：
 | Claude Opus 4.7 / Opus 4.8 | ❌ | ❌ | ❌ | **发送即 400 错误** |
 | Claude Fable 5 / Mythos 5 | ❌ | ❌ | ❌ | **发送即 400 错误** |
 
-**ST 现状（v1.14.0 实测）**：`isLimitedSampling` 正则 `/^claude-(opus-4-1|sonnet-4-5|haiku-4-5)/` 只覆盖旧模型，Sonnet 4.6 / Opus 4.7+ 均不在此正则内，意味着 ST v1.14.0 对这些新模型会无条件发 temperature + top_p + top_k（仅 thinking 激活时才自动删除）。用 Opus 4.7+ 必须通过参数过滤代理中转或等待 ST 修复。置信度：high `[运行时源码]`
+**版本差异**　1.14.0 的 `isLimitedSampling` 未覆盖 Sonnet 4.6、Opus 4.7 与 4.8。1.19.1 已按模型处理这些参数，先核对实际使用的版本、接入方式与请求字段，见第 9 节。
 
 **Anthropic 官方替代控制方案**：
 - 用 prompt engineering 控制风格（sampling 参数不再生效）
@@ -290,17 +290,8 @@ claude:
     "topK": 500,
     "maxOutputTokens": 2048,
     "responseMimeType": "text/plain",
-    "seed": 42
-  },
-  "safetySettings": [
-    {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "OFF"},
-    {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "OFF"},
-    {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "OFF"},
-    {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "OFF"},
-    {"category": "HARM_CATEGORY_CIVIC_INTEGRITY", "threshold": "BLOCK_NONE"}
-  ],
-  "thinkingConfig": {
-    "thinkingBudget": 8192
+    "seed": 42,
+    "thinkingConfig": {"thinkingBudget": 1024}
   }
 }
 ```
@@ -312,13 +303,12 @@ claude:
 | 角色名 | `user` / `model`（不是 `assistant`） |
 | 生成参数位置 | 均在 `generationConfig` 子对象内（camelCase） |
 | 系统提示 | `systemInstruction.parts[].text`（独立字段） |
-| Safety Settings | ST 默认全关（RP 场景特意配置） |
-| Thinking（2.5 系列 + gemini-3-pro） | `thinkingConfig.thinkingBudget`（整数）置信度：high `[运行时源码]`（v1.14.0 直读） |
-| Thinking（3.0/3.1 系列） | `thinkingConfig.thinkingLevel: "low"\|"high"` 置信度：medium·推导未验证 `[推断]`（v1.14.0 源码未覆盖此系列，详见第13章 U2） |
+| 安全设置 | 以当前提供商、接入方式和目标模型的实际策略为准 |
+| 思考参数 | ST 1.19.1 根据预算函数返回的类型选择 `generationConfig.thinkingConfig` 内的字段，见第 9 节 |
 
-**避坑**：Gemini Safety Settings 默认全关是 ST 针对 RP 场景的特意配置，生产环境非 RP 场景需手动恢复安全过滤。
+**兼容提示**　上例演示接受整数预算的型号。换模型时先核实其支持的配置。保留提供商的安全设置，不把请求字段当作支持所有内容的保证。
 
-**悬案（→ 第13章 U2）**：Gemini `thinkingLevel` vs `thinkingBudget` 的精确适用模型边界（3.0/3.1 vs 2.5 系列）待官方文档确认。另：ST v1.14.0 源码使用 `thinkingBudget`（整数），覆盖正则为 `gemini-2.5-(flash|pro)` 和 `gemini-3-pro`，不覆盖 3.1 系列。
+**接口差异**　ST 1.14.0 的旧映射只作历史参考。第 9 节说明 1.19.1 如何转换 `generateContent` 参数。使用 Google [Interactions 接口的思考等级表](https://ai.google.dev/gemini-api/docs/thinking)时，按对应接口和型号选 `thinking_level`，先核对支持范围再写入请求。
 
 ---
 
@@ -397,7 +387,7 @@ ST Chat Completion 后端的 `postProcessPrompt()` 提供 5 种模式，控制�
 | Use system prompt | ✅（仅 Claude/Gemini 有效） |
 | Squash system messages | ✅ |
 | Prompt post-processing | Semi-strict 或 Strict |
-| Assistant prefill | `{{char}}:` 前缀（仅 Claude 有真正 prefill 效果） |
+| Assistant prefill | Claude 4.6 起留空。固定开头可写在用户要求或系统指令中 |
 | Enable system prompt cache | ✅（config.yaml 中设置，cachingAtDepth: 2） |
 
 ---
@@ -423,14 +413,11 @@ ST Chat Completion 后端的 `postProcessPrompt()` 提供 5 种模式，控制�
 
 ### 8.2 Prefill（assistant_prefill）机制
 
-#### Claude（原生支持）
+#### Claude（按模型版本判断）
 
-**核心结论**：Claude 原生支持 prefill，ST 将 `assistant_prefill` 文本作为最后一条 `role: "assistant"` 消息注入，Claude 从该文本继续生成。
+根据 [Anthropic 消息说明](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)，预填是把 `assistant` 文本放在消息列表的最后。仅 4.5 和更早且尚在服务的型号接受这种用法。4.6 及以后直接预填会导致请求失败。历史中的正常助手消息照常保留。
 
-来源：Anthropic 文档 + ST 源码 ｜ 置信度：high `[文档·多源 + 运行时源码]`
-
-- 效果：强制角色前缀、角色名、特定格式
-- 注意：若启用 thinking 且出现结构冲突，ST 会将末尾 assistant 消息转为 user 消息（`fixThinkingPrefill` 逻辑）
+ST 1.19.1 的 Claude 路径在 `fixThinkingPrefill` 或 `noPrefillModel` 命中时，会把末尾的 `assistant` 转成 `user`。切换模型后核对最终角色顺序，避免把本应由助手说的话变成玩家输入。
 
 #### OpenAI Chat Completion（不原生支持 prefill）
 
@@ -440,37 +427,30 @@ ST Chat Completion 后端的 `postProcessPrompt()` 提供 5 种模式，控制�
 
 - ST 添加的末尾 assistant 消息会被 OpenAI 当作"已生成的上文"而非 prefill
 - `add_generation_prompt: false` 方案已被 ST 标记为 not planned（issue #4429）
-- **建议**：需要 prefill 效果必须用 Claude 直连或 Text Completion 模式，或通过 OpenRouter 中转 Claude 模型
-
-**悬案（→ 第13章 U5）**：Prefill 在 Fable 5 / Mythos 5（always-on thinking）上的行为待真机验证。
+- 若只要固定前缀，把格式要求写入普通指令，并检查第一段实际输出。中转服务不能保证目标模型支持预填。
 
 ---
 
-## 9 Claude 当前模型 ID 完整表
+## 9 Claude 型号与请求适配
 
-### 9.1 当前推荐模型（2026-06-28）
+### 9.1 先确认服务状态（2026-12-15）
 
-**核心结论**：以下模型 ID 和参数限制来自 Anthropic 官方模型文档。
+按提供商、模型完整 ID 和调用日期核对。[Anthropic 官方型号表](https://platform.claude.com/docs/en/models/overview)用于选型，[下线与迁移清单](https://platform.claude.com/docs/en/about-claude/model-deprecations)用于处理已有预设。以下只覆盖直连 Claude API 的代表性变化，第三方平台另查其目录。
 
-来源：platform.claude.com/docs/en/about-claude/models/overview ｜ 置信度：high `[文档·多源]`
+| 预设中的模型 ID | 核验日的状态 | 处理 |
+|---|---|---|
+| `claude-opus-4-1-20250805` | 已于 2026-08-05 退役 | 停止用于新请求 |
+| `claude-sonnet-4-5-20250929` | 已于 2026-11-30 退役 | 迁移时同时移除末尾预填 |
+| `claude-opus-4-5-20251101` | 已弃用，计划于 2027-01-22 退役 | 迁移前再查官方日期 |
+| `claude-opus-4-8`、`claude-sonnet-4-6` | 官方仍列在役 | 按具体型号复核采样与思考参数 |
+| `claude-opus-5-5`、`claude-sonnet-5-5`、`claude-haiku-5-5`、`claude-fable-5-2` | 官方列在役 | 先确认账号可用性与客户端适配，再选用于具体任务 |
 
-| 模型 | API ID | 上下文 | 最大输出 | Temperature | Thinking |
-|---|---|---|---|---|---|
-| Claude Fable 5 | `claude-fable-5` | 1M token | 128k | ❌ | 强制自适应 |
-| Claude Opus 4.8 | `claude-opus-4-8` | 1M token | 128k | ❌ | 自适应（唯一方式） |
-| Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M token | 128k | ⚠️ 可用但只能 temp 或 top_p 二选一（→ 第13章 U3） | 自适应/扩展 |
-| Claude Haiku 4.5 | `claude-haiku-4-5-20251001` | 200k | 64k | ✅（0-1.0） | ❌ |
+### 9.2 再看酒馆发了什么（ST 1.19.1）
 
-### 9.2 历史模型（仍可用）
-
-| 模型 | API ID | temperature | 备注 |
-|---|---|---|---|
-| Claude Opus 4.7 | `claude-opus-4-7` | ❌ | 自适应 thinking 唯一方式；新 tokenizer（多产约 30% tokens） |
-| Claude Opus 4.6 | `claude-opus-4-6` | ✅（谨慎） | extended thinking 仍支持但已废弃路径 |
-| Claude Sonnet 4.5 | `claude-sonnet-4-5-20250929` | ⚠️ temp 或 top_p 二选一 | 200k 上下文 |
-| Claude Opus 4.1 | `claude-opus-4-1-20250805` | ✅ | **2026-08-05 退役** |
-
-**重要**：Opus 4.7+ 引入新 tokenizer，同量文本多产约 **30% tokens**，计费和 context 计算需同步更新。置信度：high `[文档·多源]`（Anthropic 官方模型总览和迁移文档均明确）
+- [Claude 直连路径](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/endpoints/backends/chat-completions.js#L251-L395)对匹配的 Opus 4.7、4.8、Fable 和 Opus 5、Sonnet 5 型号移除 `temperature`、`top_p`、`top_k`。Sonnet 4.6 命中受限采样分支，按 `top_p` 的值保留一种。实际 ID 带提供商前缀时要重新确认匹配结果。
+- 支持思考且预算函数返回字符串时使用 `thinking.type = adaptive` 和 `output_config.effort`。传统整数预算分支仍存在。预设滑块的值不能直接说明最终发送的字段。
+- [Google 请求转换](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/endpoints/backends/chat-completions.js#L603-L627)在支持思考配置的模型上，把整数预算映射到 `thinkingBudget`，把非空字符串映射到 `thinkingLevel`。换型号先查[在役情况](https://ai.google.dev/gemini-api/docs/deprecations)。
+- 排障时仅保留版本、模型 ID、参数名称、类型和脱敏错误。不要复制密钥、原始聊天、请求头或整份日志。模型切换后重新估算同一份样本的词元数。以上为源码核对，未调用收费服务。
 
 ---
 
@@ -514,38 +494,28 @@ ST Chat Completion 后端的 `postProcessPrompt()` 提供 5 种模式，控制�
 
 **置信度：各条目独立标注**
 
-1. **Claude Opus 4.7+ 发 temperature/top_p/top_k → 400 错误**  
-   ST 当前未修复（issue #4929 not planned）。用这些模型时需通过支持参数过滤的代理（如 LiteLLM）中转。  
-   置信度：high `[文档·多源 + 社区]`
+1. **采样参数被拒绝**　先区分直连和中转，再核对第 9 节的模型匹配。新版已删除部分不兼容参数，旧预设的额外字段仍需检查。
 
-2. **ST Thinking 参数格式与 Anthropic 新 API 不匹配**  
-   ST v1.14.0 向 Claude 发送旧格式 `thinking: {type:"enabled", budget_tokens: N}`，但 Opus 4.7/4.8 要求 `thinking: {type:"adaptive"}`，旧格式对这些模型会返回 **400 错误**。建议使用 ST 1.15+ 并自行抓包验证，或通过 OpenRouter 中转。  
-   注：草稿原声称 ST 发 `reasoning_effort + include_reasoning` 到 Claude 端——v1.14.0 源码中 Claude 路径不使用此格式（该字段仅用于 OpenAI 系），原声明系版本混淆，已修正。  
-   置信度：high `[运行时源码]`（v1.14.0 直读；issue #5558 记录的问题行为需核实具体 ST 版本）
+2. **思考配置不匹配**　先核实实际发送的是自适应强度还是整数预算。旧版行为仅对对应版本有效。
 
 3. **Prefill 在 OpenAI Chat Completion 下无效**  
-   末尾 assistant 消息只是上下文，不是真正 prefill。需要 prefill 效果必须用 Claude 直连或 Text Completion 模式。  
+   若期望回复从指定内容开始，优先写在用户要求中，验证目标后端是否支持末尾预填。
    置信度：medium·单源孤证 `[社区]`（仅社区 issue 支撑，无真机实测数据；结论本身合理但支撑等级不足 high）
 
 4. **Gemini 角色名是 `model` 不是 `assistant`**  
    ST 的 `convertGooglePrompt()` 负责转换，自行写代码时注意，直接发 `assistant` 会被 Gemini API 拒绝。  
    置信度：high `[运行时源码]`
 
-5. **Gemini Safety Settings 默认全关（ST 特意配置）**  
-   生产环境非 RP 场景需手动恢复安全过滤，否则可能产出有害内容。  
-   置信度：high `[运行时源码]`
+5. **Gemini 设置差异**　先看直连、Vertex 或其他转发服务实际支持的字段及内容策略。
 
-6. **Claude system 字段是数组不是字符串**  
-   直接传字符串 API 会接受，但不支持 `cache_control`；需要 Prompt Caching 必须用数组格式。  
-   置信度：high `[文档·多源]`
+6. **Claude 系统指令**　简单内容可用字符串。需要指定缓存块时，按第 4 节使用内容块数组。
 
 7. **squash_system_messages 在 OpenRouter + Claude 路由下不一定生效**  
    OpenRouter 可能将 system 消息独立传递，需结合 "Semi-strict" 后处理模式。  
    置信度：medium·推导未验证 `[社区]`  
    验证路径：用 OpenRouter 发请求 + 查看 OpenRouter dashboard 的实际 payload
 
-8. **Opus 4.7+ 新 tokenizer 导致 token 数多出约 30%**  
-   同样内容在 Opus 4.7+ 比旧模型消耗更多 token，需调低 `openai_max_context` 或提高预算。  
+8. **模型切换后的词元预算**　同一段内容在不同模型上的占用可能不同。用目标模型重新计数，保留输出余量。
    置信度：high `[文档·多源]`
 
 9. **Prompt Caching 与 thinking 模式切换会破坏消息缓存**  
@@ -558,7 +528,9 @@ ST Chat Completion 后端的 `postProcessPrompt()` 提供 5 种模式，控制�
 
 ---
 
-## 12 完整可用范式代码
+## 12 请求示例
+
+先确认服务商、模型权限与费用。以下示例按接口分别说明，只做离线语法核对，未发送请求。
 
 ### 12.1 Claude Opus 4.8 直连（无 thinking，纯文本生成）
 
@@ -580,14 +552,14 @@ response = client.messages.create(
         }
     ],
     messages=[
-        {"role": "user", "content": "请介绍一下学院"},
-        # prefill：强制回复从特定文本开始
-        {"role": "assistant", "content": "示例学园是"}
+        {"role": "user", "content": "请以「示例学园是」开头，介绍一下学院。"}
     ],
     stop_sequences=["Human:", "\n\nHuman:"],
     stream=False
 )
-print(response.content[0].text)
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
 ```
 
 ### 12.2 Claude Opus 4.8 + Adaptive Thinking
@@ -606,42 +578,30 @@ response = client.messages.create(
 )
 for block in response.content:
     if block.type == "thinking":
-        print(f"思考过程：{block.thinking}")
+        print("已返回思考摘要块")
     elif block.type == "text":
         print(f"回复：{block.text}")
 ```
 
-### 12.3 Gemini 2.5 Pro（无安全过滤，适合 RP）
+### 12.3 Google GenAI SDK（Python）
+
+[Google 的 SDK 说明](https://ai.google.dev/gemini-api/docs/libraries)已将旧版 `google-generativeai` 列为停止积极维护。新工程用 `google-genai`。示例假设运行环境已提供授权，`GEMINI_MODEL` 为项目自行配置的在役文本模型 ID。运行会向提供商发出请求，需先确认网络和费用许可。
 
 ```python
-import google.generativeai as genai
+import os
+from google import genai
 
-genai.configure(api_key=<redacted-at-snapshot>)
-model = genai.GenerativeModel(
-    model_name="gemini-2.5-pro",
-    system_instruction="你是角色扮演助手",
-    generation_config=genai.types.GenerationConfig(
-        temperature=1.5,
-        top_p=0.9,
-        top_k=40,
-        max_output_tokens=2048,
-    ),
-    safety_settings={
-        "HARM_CATEGORY_HARASSMENT": "BLOCK_NONE",
-        "HARM_CATEGORY_HATE_SPEECH": "BLOCK_NONE",
-        "HARM_CATEGORY_SEXUALLY_EXPLICIT": "BLOCK_NONE",
-        "HARM_CATEGORY_DANGEROUS_CONTENT": "BLOCK_NONE",
-    }
+client = genai.Client()
+response = client.models.generate_content(
+    model=os.environ["GEMINI_MODEL"],
+    contents="请用一句话介绍雨后的校园。",
 )
-response = model.generate_content("角色扮演开始")
 print(response.text)
 ```
 
 ### 12.4 直接构建 Gemini API 请求（手动格式）
 
 ```python
-import requests
-
 payload = {
     "contents": [
         {"role": "user", "parts": [{"text": "你好"}]},
@@ -656,11 +616,7 @@ payload = {
         "topP": 0.9,
         "topK": 40,
         "maxOutputTokens": 2048
-    },
-    "safetySettings": [
-        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "OFF"},
-        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "OFF"}
-    ]
+    }
 }
 # 注意：角色名用 "model" 不是 "assistant"
 ```
@@ -673,11 +629,11 @@ payload = {
 
 | 编号 | 悬案 | 不确定度 | 验证路径 |
 |---|---|---|---|
-| **U1** | ST 1.15.x / 1.16.x 是否已修复 Opus 4.7/4.8 的 thinking 参数格式（v1.14.0 仍用旧 budget_tokens，高版本源码未直读） | medium | 读 ST staging 分支最新 chat-completions.js 的 sendClaudeRequest()；或抓 ST 1.15+ 发出的实际请求体 |
-| **U2** | Gemini Thinking `thinkingLevel` vs `thinkingBudget` 适用模型边界（3.0/3.1 vs 2.5 系列）的精确划分 | medium | 参考 Google AI Studio 官方文档 + ST release notes 1.15-1.16 |
-| **U3** | Claude Sonnet 4.6 的 temperature 在 ST 中的实际行为（官方文档确认 Sonnet 4.6 可用 temp 或 top_p 二选一；但 ST v1.14.0 的 isLimitedSampling 不覆盖 sonnet-4-6，会无条件发全部参数——是否导致 400 未经真机验证） | medium（API 规格已知，ST 行为待验） | 在 ST v1.14.0 对 Sonnet 4.6 发请求，观察是否因同时发送 temp+top_p 导致 400 |
+| **U1** | 旧版和转发服务如何处理 Claude 思考参数 | medium | ST 1.19.1 直连见第 9 节。其余按版本与实际请求核对 |
+| **U2** | 目标 Gemini 型号允许的等级及预算范围 | medium | 先查该型号文档，再对照第 9 节的两类字段 |
+| **U3** | 旧宿主或转发服务是否保留互斥参数 | medium | 1.19.1 直连 Sonnet 4.6 已有筛选逻辑，核对转发后的字段 |
 | **U4** | ST `squash_system_messages` 在 OpenRouter + Claude 路由下实际行为（OpenRouter 是否透传 system 数组） | medium | 用 OpenRouter 发请求 + 查看 OpenRouter dashboard 的实际 payload |
-| **U5** | Prefill 在 Fable 5 / Mythos 5 上的行为（always-on thinking 与旧 prefill 机制的冲突结果） | medium（原标 high 已降级：无真机证据，仅逻辑推断） | 真机测试：发末尾 assistant 消息，观察生成是否从 prefill 文本续写还是重新开始 |
+| **U5** | 前端预填改写后的角色顺序 | medium | 先移除不支持的预填，核对最终请求的末尾角色，见第 8.2 节 |
 | **U6** | Anthropic `cachingAtDepth` 与 adaptive thinking 共存的缓存命中率（两种机制叠加效果） | medium | 观察 API 响应的 `usage.cache_read_input_tokens` 字段，统计多轮对话的缓存命中情况 |
 
 ### 矛盾点记录（两派并列，不强统一）

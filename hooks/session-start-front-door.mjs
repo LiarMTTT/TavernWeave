@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * TavernWeave Host Front Door — Claude Code plugin SessionStart hook.
+ * TavernWeave Host Front Door — Claude Code and ZCode plugin SessionStart hook.
  *
  * Claude Code counterpart of the DSH plugin's system-prompt section: when the
  * plugin is installed, inject the managed Front Door as session context so
  * users no longer need to write it into CLAUDE.md.
  *
- * De-duplication: the managed CLAUDE.md block (installed by
- * scripts/manage-host-front-door.ps1) wins. If any instruction file Claude Code
- * loads for this session already carries the block, the hook stays silent; when
- * that block differs from the bundled instructions it only adds a notice. Set
+ * De-duplication: a managed block in the host's loaded instruction file wins.
+ * Claude Code reads CLAUDE.md; ZCode reads ~/.zcode/AGENTS.md and the workspace
+ * root AGENTS.md. A matching block silences the hook; a differing block gets
+ * a notice only. Set
  * TAVERNWEAVE_FRONT_DOOR=off to disable injection entirely.
  */
 import { existsSync, lstatSync, readFileSync } from "node:fs";
@@ -41,7 +41,12 @@ export function extractFrontDoor(text, label = "front door template") {
   return { version, language, body: `${lines.slice(begin + (language ? 2 : 1), end).join("\n").trim()}\n` };
 }
 
-export function instructionCandidates({ cwd, configDir }) {
+export function instructionCandidates({ cwd, configDir, host = "claude", workspaceRoot }) {
+  if (host === "zcode") {
+    const candidates = [path.join(configDir, "AGENTS.md")];
+    if (workspaceRoot || cwd) candidates.push(path.join(path.resolve(workspaceRoot || cwd), "AGENTS.md"));
+    return [...new Set(candidates)];
+  }
   const candidates = [path.join(configDir, "CLAUDE.md")];
   if (cwd) {
     let current = path.resolve(cwd);
@@ -75,11 +80,11 @@ export function findInstalledBlock(candidates) {
   return null;
 }
 
-export function buildContext({ pluginRoot, cwd, configDir, env = {} }) {
+export function buildContext({ pluginRoot, cwd, configDir, workspaceRoot, host = "claude", env = {} }) {
   if (DISABLED_VALUES.has(String(env.TAVERNWEAVE_FRONT_DOOR ?? "").trim().toLowerCase())) return null;
   const templatePath = path.join(pluginRoot, "host-adapters", "tavernweave-front-door.md");
   const frontDoor = extractFrontDoor(readFileSync(templatePath, "utf8"), templatePath);
-  const installed = findInstalledBlock(instructionCandidates({ cwd, configDir }));
+  const installed = findInstalledBlock(instructionCandidates({ cwd, configDir, workspaceRoot, host }));
   if (installed) {
     let difference;
     if (!installed.body) {
@@ -96,7 +101,13 @@ export function buildContext({ pluginRoot, cwd, configDir, env = {} }) {
       if (!difference && installed.body === expected.body) return null;
       difference ??= `版本均为 ${frontDoor.version}，受控区块正文与模板不同`;
     }
+    if (host === "zcode") {
+      return `TavernWeave 插件提示：${installed.file} 已有 Host Front Door，${difference}。本会话沿用 AGENTS.md 文件区块，插件不重复注入；更新或移除须由用户授权。\n`;
+    }
     return `TavernWeave 插件提示：${installed.file} 已有 Host Front Door，${difference}。本会话沿用文件区块，插件不重复注入。如需核对，可用 manage-host-front-door.ps1 -AgentHost Claude -Action Preview 预览；更新或移除须由用户授权。\n`;
+  }
+  if (host === "zcode") {
+    return `<!-- TavernWeave Host Front Door ${frontDoor.version}：由 tavernweave-agent-skills 插件的 SessionStart hook 注入；与 ZCode 已加载的 AGENTS.md 受控区块等价，二者只保留一处。 -->\n${frontDoor.body}`;
   }
   return `<!-- TavernWeave Host Front Door ${frontDoor.version}：由 tavernweave-agent-skills 插件的 SessionStart hook 注入；与 CLAUDE.md 受控区块等价，二者只保留一处。 -->\n${frontDoor.body}`;
 }
@@ -118,10 +129,12 @@ function asciiJson(value) {
 
 function main() {
   const input = readHookInput();
-  const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT || path.resolve(SCRIPT_DIR, "..");
-  const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+  const host = process.env.ZCODE_PLUGIN_ROOT ? "zcode" : "claude";
+  const pluginRoot = process.env.ZCODE_PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT || path.resolve(SCRIPT_DIR, "..");
+  const configDir = host === "zcode" ? path.join(os.homedir(), ".zcode") : process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
   const cwd = typeof input.cwd === "string" && input.cwd ? input.cwd : process.cwd();
-  const context = buildContext({ pluginRoot, cwd, configDir, env: process.env });
+  const workspaceRoot = host === "zcode" ? process.env.ZCODE_PROJECT_DIR || cwd : undefined;
+  const context = buildContext({ pluginRoot, cwd, configDir, workspaceRoot, host, env: process.env });
   if (context === null) return;
   process.stdout.write(`${asciiJson({
     hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context },

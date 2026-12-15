@@ -1,6 +1,6 @@
 # TavernWeave 统一插件使用指南
 
-> **3.1.3 正式发行**：修复 **Antigravity（AGY 2.40+）手动选择 `tavernweave` 智能体预设时退化为只读会话** 的问题（显式补齐 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`search_web`、`ask_question`、`invoke_subagent`、`call_mcp_tool` 等 AGY 2.x 完整原生工具白名单）；完整继承 3.1.2 与 **ST-Overclocking Engine（酒馆超频引擎）** 的同 Wi-Fi 6 位 PIN 码实机截图、日志与性能发热 A/B 对比联调通道，以及 3.1.1 的开源防重造轮子规范、**ST-UniPhone** 双向配套挂接与 3.1.0 的 DSH 运行时热切换开关。23 个 Skill 的名称和数量不变。发行资产与校验值见 [v3.1.3 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3)。源码安装按本地清单核对 23 个 Skill；完整验证范围见 CHANGELOG 与 DSH 合同。
+> **源码候选 3.3.0** 的清单、入口和检测方式见[客户端兼容性与版本自查](client-compatibility.md)。候选的第 24 个技能支持[2.5D 地图与楼层](../skills/tw-25d-map-builder/SKILL.md)。本页列出的下载文件均来自已发布版本。
 
 > 已发布正式版为 3.1.3，共 23 个 Skill。从 [v3.1.3 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3)获取发行资产；[升级说明](dual-task-upgrade.md)保留历史补丁与修复证据。上一版 3.1.2 新增 ST-Overclocking Engine 同网 6 位 PIN 实机联调；3.1.1 新增开源防重造轮子规范与 ST-UniPhone 配套挂接；3.1.0 新增 DSH 运行时热切换与 Claude Code Soul 单行展开；3.0.0 引入中英双语制卡与 `tw_card.py` 管线；2.4.0 为 Antigravity 初始适配版；2.3.6 与 2.3.5 是 npm 渠道修复版；2.3.0、2.2.0、2.1.0 与 2.0.0 也是 23 个 Skill；1.9.1 为 22 个。
 
@@ -20,7 +20,7 @@ TW 插件是 **skills-only 资源包**，提供说明、参考资料和随包脚
 | `TavernWeave-Claude-ZCode-v3.1.3.zip` | Claude Code／ZCode 分发包（含 `locales/` 与双语安装器） |
 | `TavernWeave-Antigravity-v3.1.3.zip` | Antigravity 原生插件包（简体中文默认版） |
 | `TavernWeave-Antigravity-en-v3.1.3.zip` | Antigravity 原生插件包（English 英文版） |
-| `TavernWeave-ZCode-marketplace-v3.1.3.json` | ZCode 市场清单 |
+| `TavernWeave-ZCode-marketplace-v3.1.3.json` | 历史市场清单，使用 ZIP 地址。当前 ZCode 文档对 URL 来源要求 JSON，详见[兼容性说明](client-compatibility.md) |
 | `TavernWeave-DSH-v3.1.3.tgz` | DeepSeek Harness 插件包（TavernWeave X DSH） |
 | `TavernWeave-DSH-v3.1.3.zip` | DeepSeek Harness 插件包 ZIP |
 | `SHA256SUMS.txt` | 已发布文件的 SHA-256 校验值 |

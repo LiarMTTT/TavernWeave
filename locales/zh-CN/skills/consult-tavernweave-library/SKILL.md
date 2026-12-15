@@ -21,6 +21,7 @@ description: "按需将 TavernWeave 任务路由至随包开发指南、常设 A
 
 ## 1. 任务前置分流与确定性检索
 
+- **交互地图** 由 `$tw-25d-map-builder` 负责户外大地图、室内差分、昼夜、黑雾视野和头像坐标。剧情有向图仍交 `$orchestrate-project-blueprint`。地图选点只预览，不代替实际移动。
 - **外部领域分流**：原作小说/网页/图像转二创设定库交 `$build-work-library`（与本随包开发设计库严格分离；估算模型上下文 Token 时不返回 UI 设计令牌条目；卡内 MVU 多表模型归 `$sillytavern-database-rolecards`）；独立世界书规划与条目写作交 `$worldbook-design-and-writing`，整卡创作归 `$tavern-card-builder`；通用提示词规格与样例归纳交 `$orchestrate-project-blueprint`；精确接口签名交 `$sillytavern-api-reference`。
 - **酒馆运行基础与引导挡位**：制卡、世界书或蓝图任务若缺酒馆运行背景，从[共享运行基础](references/sillytavern-runtime-foundations.md)的纯文本回合按需读起（纯文本改动不额外加测模板/MVU/UI）；查询或更改引导挡位按[通用沟通与引导规范](references/communication-and-guidance.md)执行只读预览或获批持久化，不检索设计目录。
 
@@ -36,6 +37,8 @@ description: "按需将 TavernWeave 任务路由至随包开发指南、常设 A
    无终端时直接按需查阅 [route-map.json](references/route-map.json) 与 [library-manifest.json](references/library-manifest.json)（写任务核对 A0），不盲扫整座馆藏；
 4. 仅读取相关的指南路径及有界 `candidates` 列表（仅在用户明确评估实验路线时传 `--include-experimental` 调取 C8）；
 5. 保持内部路由静默清爽：日常制卡不要向用户刷“路由 ID / 快照版本”等内部调试回执；仅在向用户推荐视觉设计或动效方案时，标明候选参考（`proposed`）供用户点选。
+
+查到工程指南时先看回执的 `engineeringReview`，按本次命中的结论、版本和出处核对目标环境。[复核索引](references/engineering-review.json)覆盖 31 册正式指南的选定问题，保留原采集日期。怀疑多份 TW 并存或版本偏旧时，如有 Node 可运行 `node "<skill-root>/scripts/check-client.mjs"`。只比较已定位的副本，文件检查与新任务加载分开报告。
 
 ## 2. 证据定位、离线选择器与排除红线
 

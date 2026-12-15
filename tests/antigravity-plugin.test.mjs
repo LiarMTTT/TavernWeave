@@ -30,6 +30,33 @@ function files(directory, relative = "") {
   }).sort();
 }
 
+test("zh-CN and en agent declarations keep the same main/subagent tool contract", () => {
+  const i18n = readJson("host-adapters/antigravity/i18n.json");
+  const agents = ["zh-CN", "en"].map(language => {
+    const meta = i18n[language];
+    assert.ok(meta?.displayName && meta?.description);
+    assert.ok(Array.isArray(meta.suggestedPrompts) && meta.suggestedPrompts.length > 0 && meta.suggestedPrompts.length <= 3);
+    const source = fs.readFileSync(path.join(root, meta.presetAgent), "utf8");
+    const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/u)?.[1];
+    assert.ok(frontmatter, `${language} agent needs frontmatter`);
+    for (const field of ["mainAgent", "subagent", "inheritMcp", "inheritCustomizations"]) {
+      assert.match(frontmatter, new RegExp(`^${field}: true$`, "mu"), `${language} must support both roles and inherited customizations`);
+    }
+    assert.match(frontmatter, /^name: tavernweave$/mu);
+    const tools = [...frontmatter.matchAll(/^  - ([a-z_]+)$/gmu)].map(match => match[1]);
+    assert.equal(tools.length, new Set(tools).size, `${language} has duplicate tool names`);
+    return { language, tools, source };
+  });
+  assert.deepEqual(agents[0].tools, agents[1].tools, "language choice must not alter the agent's tool permissions");
+  for (const { language, tools } of agents) {
+    for (const required of ["read_file", "write_file", "edit_file", "run_command", "invoke_subagent", "send_message"]) {
+      assert.ok(tools.includes(required), `${language} missing ${required}`);
+    }
+  }
+  assert.match(agents[0].source, /[\u3400-\u9fff]/u);
+  assert.doesNotMatch(agents[1].source, /[\u3400-\u9fff]/u);
+});
+
 test("AGY package builds clean zh-CN and en standalone bundles with root plugin.json, logo, and surface-safe agent", t => {
   const base = temporary(t);
   const install = readJson("tavernweave-install-manifest.json");
@@ -135,7 +162,7 @@ test("AGY package builds clean zh-CN and en standalone bundles with root plugin.
     const trimmed = agyProbe.stdout.trim();
     if (trimmed.startsWith("{")) {
       const report = JSON.parse(trimmed);
-      assert.equal(report.components.skills, 23);
+      assert.equal(report.components.skills, 24);
       assert.equal(report.components.agents, 1);
       assert.equal(report.components.rules, 1);
       assert.deepEqual(report.findings, [], `agy plugin validate reported findings (${language})`);
@@ -146,7 +173,7 @@ test("AGY package builds clean zh-CN and en standalone bundles with root plugin.
   }
 });
 
-test("diagnoseEnvironment detects side-by-side ~/.agents/skills shadowing non-destructively", t => {
+test("diagnoseEnvironment detects duplicate global skills without touching the client", t => {
   const fakeHome = temporary(t);
   const clean = diagnoseEnvironment(fakeHome, root);
   assert.equal(clean.pluginInstalled, false);
@@ -155,15 +182,38 @@ test("diagnoseEnvironment detects side-by-side ~/.agents/skills shadowing non-de
   const pluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "tavernweave-agent-skills");
   const homeSkill = path.join(fakeHome, ".agents", "skills", "tavern-card-builder");
   fs.mkdirSync(pluginDir, { recursive: true });
-  fs.writeFileSync(path.join(pluginDir, "plugin.json"), '{"name":"tavernweave-agent-skills"}\n');
   fs.mkdirSync(homeSkill, { recursive: true });
   fs.writeFileSync(path.join(homeSkill, "SKILL.md"), "---\nname: tavern-card-builder\ndescription: x\n---\n");
 
+  const orphan = diagnoseEnvironment(fakeHome, root);
+  assert.equal(orphan.pluginInstalled, false, "a bare directory is not a discovered plugin");
+  assert.equal(orphan.shadowingRisk, false);
+
+  fs.writeFileSync(path.join(pluginDir, "plugin.json"), '{"name":"tavernweave-agent-skills"}\n');
+
+  assert.equal(diagnoseEnvironment(fakeHome, root).shadowingRisk, false, "the plugin needs the same Skill");
+  const bundled = path.join(pluginDir, "skills", "tavern-card-builder");
+  fs.mkdirSync(bundled, { recursive: true });
+  fs.copyFileSync(path.join(homeSkill, "SKILL.md"), path.join(bundled, "SKILL.md"));
   const diag = diagnoseEnvironment(fakeHome, root);
   assert.equal(diag.pluginInstalled, true);
   assert.equal(diag.pluginManifest, "plugin.json");
   assert.equal(diag.shadowingRisk, true);
   assert.deepEqual(diag.duplicateHomeAgentSkills, ["tavern-card-builder"]);
+
+  const nativeManifestDir = path.join(pluginDir, ".antigravity-plugin");
+  fs.mkdirSync(nativeManifestDir);
+  fs.writeFileSync(path.join(nativeManifestDir, "plugin.json"), '{"name":"tavernweave-agent-skills"}\n');
+  assert.equal(diagnoseEnvironment(fakeHome, root).pluginManifest, ".antigravity-plugin/plugin.json",
+    "the native manifest takes precedence over a root plugin.json");
+  for (const [text, issue] of [['{', 'unreadable-manifest'], ['{"name":"other"}', 'unexpected-name']]) {
+    fs.writeFileSync(path.join(nativeManifestDir, "plugin.json"), text);
+    const invalid = diagnoseEnvironment(fakeHome, root);
+    assert.equal(invalid.pluginInstalled, false);
+    assert.equal(invalid.manifestIssue, issue);
+    assert.equal(invalid.hostLoading, "not-verified");
+    assert.equal(invalid.shadowingRisk, false);
+  }
 });
 
 test("building never replaces an existing package or follows linked output", t => {

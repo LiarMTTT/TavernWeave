@@ -16,6 +16,7 @@ const packageTemplate = JSON.parse(read("host-adapters/dsh/plugin/package.templa
 const sourcePackage = JSON.parse(read("host-adapters/dsh/plugin/package.json"));
 const patch = read("host-adapters/dsh/plugin/cordis.patch.yml");
 const frontDoor = read("host-adapters/tavernweave-front-door.md");
+const client = read("host-adapters/dsh/plugin/client.js");
 
 function frontDoorVersion() {
   const marker = frontDoor.split("\n").find((line) => line.startsWith("<!-- tavernweave-host-front-door:begin"));
@@ -34,8 +35,13 @@ test("manifest, host map and contract agree on the DSH plugin bundle", () => {
   assert.equal(contract.package.version, manifest.version);
   assert.match(contract.package.name, /liarmttt/u);
   assert.equal(contract.package.presetId, "tavernweave");
-  assert.equal(contract.status, "plugin-bundle");
-  assert.equal(contract.runtimeAccepted, true);
+  assert.equal(contract.status, "preview-plugin-bundle");
+  assert.equal(contract.supportLevel, contract.status);
+  assert.equal(contract.runtimeAccepted, false, "the 3.3.0 candidate has no DSH runtime acceptance");
+  assert.equal(contract.evidence.acceptedPackageVersion, "2.1.0", "preserve historical runtime evidence");
+  assert.equal(contract.composition.skills, 24);
+  assert.equal(manifest.skillCount, 24);
+  assert.ok(manifest.skills.includes("tw-25d-map-builder"));
   assert.equal(manifest.hostFrontDoor.dshSupport, contract.status);
   assert.equal(hostMap.hosts.dsh.support, contract.status);
   assert.equal(hostMap.hosts.dsh.instructionFileName, null);
@@ -60,7 +66,7 @@ test("bundle patch declares the selectable TavernWeave preset and plugin row", (
   assert.match(patch, /catalogDescriptionMaxLength: 1200/u);
   assert.match(patch, /id: tool-present/u);
   const presetSummary = /^\s*description: (.+)$/mu.exec(patch)?.[1] ?? "";
-  assert.match(presetSummary, /23 个角色卡工程 Skill/u, "preset summary must name the 23 skills");
+  assert.match(presetSummary, /24 个角色卡与地图工程 Skill/u, "preset summary must name the 24 skills");
   assert.match(presetSummary, /Host Front Door/u, "preset summary must name the Host Front Door");
   assert.match(presetSummary, /精简工具组合/u, "preset summary must describe the trimmed tool set");
   assert.doesNotMatch(patch, /tool-result-pruner/u, "compaction must not prune TavernWeave skill bodies");
@@ -68,7 +74,20 @@ test("bundle patch declares the selectable TavernWeave preset and plugin row", (
   assert.ok(packageTemplate.files.some((entry) => entry.startsWith("skills")));
 });
 
-test("plugin registers the 23 skills and the host front door on a mock context", async () => {
+test("client wheel names and describes the new map skill", () => {
+  const wheelList = /const TW_SKILLS = new Set\(\[([\s\S]*?)\]\);/u.exec(client)?.[1] ?? "";
+  const wheelNames = [...wheelList.matchAll(/'([a-z0-9-]+)'/gu)].map((match) => match[1]);
+  assert.equal(wheelNames.length, 24);
+  assert.deepEqual(wheelNames.sort(), [...manifest.skills].sort());
+  assert.match(client, /'tw-25d-map-builder':\s*\{/u);
+  assert.match(client, /🗺️ 地图构建/u);
+  assert.match(client, /黑雾近远视野/u);
+  assert.match(client, /注入 24 个 Skill/u);
+  assert.equal(packageTemplate.exports["./icon"], "./icon.png");
+  assert.ok(fs.existsSync(path.join(root, "host-adapters/dsh/plugin/icon.png")));
+});
+
+test("plugin registers the 24 skills and the host front door on a mock context", async () => {
   const sections = [];
   const logs = [];
   let provider;
@@ -227,11 +246,25 @@ test("runtime switches toggle skills, front door, and /godhand routes in place",
   assert.equal(invalidations, 4);
   assert.equal((await provider.list()).length, manifest.skillCount);
   assert.equal(currentText(), "");
+
+  // A host may update volatile references before forwarding its loader event.
+  // The current provider and prompt callback must still observe the next value.
+  state.injectFrontDoor = true;
+  assert.ok(currentText().includes("TavernWeave Host Front Door"));
+  assert.equal(invalidations, 4, "a prompt-only change must not invalidate skills");
+  state.injectSkills = false;
+  assert.deepEqual(await provider.list(), []);
+  assert.equal(invalidations, 5);
+  state.injectSkills = true;
+  assert.equal((await provider.list()).length, manifest.skillCount);
+  assert.equal(invalidations, 6);
 });
 
 test("packaged build validates and carries the skill bundle", () => {
   const script = path.join(root, "scripts/build-dsh-plugin.mjs");
-  const output = execFileSync(process.execPath, [script, "--check"], {
+  const args = [script, "--check"];
+  if (process.env.TW_DSH_TEST_TEMP_ROOT) args.push("--temp-root", process.env.TW_DSH_TEST_TEMP_ROOT);
+  const output = execFileSync(process.execPath, args, {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,

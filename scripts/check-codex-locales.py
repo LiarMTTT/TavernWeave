@@ -237,8 +237,8 @@ def check():
     names = manifest["skills"]
     errors = []
     actual = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()}
-    if set(names) != actual or len(names) != manifest["skillCount"] or len(names) != 23:
-        errors.append("expected 23 distinct installed Skill IDs matching the source directories")
+    if set(names) != actual or len(names) != manifest["skillCount"] or len(names) != 24:
+        errors.append("expected 24 distinct installed Skill IDs matching the source directories")
     revisions = {}
     for language in manifest["codexSkillLanguages"]:
         directory = ROOT / "locales" / language

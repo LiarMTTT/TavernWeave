@@ -93,7 +93,7 @@ Confidence: **high** `[文档·多源]`
 | **Manual** | The user selects a speaker from the menu or uses the `/trigger <名字>` command. | Full manual control |
 | **Natural Order** | Three steps: @mention → Talkativeness → random fallback. | Simulating natural conversation |
 | **List Order** | Cycles through the member list from top to bottom. | Taking turns in a fixed order |
-| **Pooled Order** | Randomly selects a member who has yet to speak in the current round. Resets after everyone has spoken. | Preventing repeat speakers within a round |
+| **Pooled Order** | Prefers a random member who has not spoken since the latest user message. After everyone has spoken, selects from members other than the last speaker. | Rotating speakers (see Section 9) |
 
 Source: docs.sillytavern.app/usage/core-concepts/groupchats  
 Applicable versions: v1.12.0+  
@@ -120,11 +120,11 @@ Confidence: **high** `[文档·多源]`
 **Step 3 — Random Fallback**
 
 - If neither Step 1 nor Step 2 activates anyone, randomly choose one member with talkativeness > 0. If every member's talkativeness is 0, randomly choose from all members.
-- Natural Order also prevents consecutive turns by the same speaker. At every step, the speaker of the previous message (bannedUser) is excluded unless "Allow Self Responses" is enabled (the `allowSelfResponses` flag in the source code).
+- Natural Order excludes the previous speaker (`bannedUser`) during mention matching and Talkativeness selection unless "Allow Self Responses" is enabled. If nobody activates and all eligible members have zero Talkativeness, however, the random fallback draws from all members and may select the previous speaker again. Do not treat consecutive-turn prevention as an absolute guarantee.
 
-Sources: docs.sillytavern.app/usage/core-concepts/groupchats + v1.14.0 source code `activateNaturalOrder()`  
+Sources: docs.sillytavern.app/usage/core-concepts/groupchats + v1.14.0 source code; checked 2026-12-15 against fixed ST 1.19.1 commit `82b64a45`, `public/scripts/group-chats.js:1143-1200`
 Applicable versions: v1.12.0+  
-Confidence: **high** `[文档·多源]` (the v1.14.0 runtime source code `[运行时源码]` also confirms the fallback details and bannedUser logic)
+Confidence: **high** `[文档·多源]` (the fixed ST 1.19.1 runtime source `[运行时源码]` confirms the `bannedUser` scope and fallback exception; live group-chat behavior was not tested)
 
 ---
 

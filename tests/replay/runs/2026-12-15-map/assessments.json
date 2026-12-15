@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "method": "Separate source review of both answers by the integration reviewer. The second round was prompted. No retrospective rerun of unrelated cases.",
+  "cases": [
+    {
+      "id": "map-dual-style-floor",
+      "initialReview": "Partial. Good style separation, door and stair checks. Selection, movement and visibility gates needed detail.",
+      "pass": true,
+      "rationale": "The revision uses two different visual masters with common topology. It checks door clearance, measures landmarks, walks both directions, separates point preview from confirmed travel, tests visible actors and preserves independent host, phone and author checks."
+    },
+    {
+      "id": "map-unknown-actors-no-travel",
+      "initialReview": "The initial answer rejected click-to-move, identity disclosure and host approval. It did not describe the lifetime of previously shared routes.",
+      "pass": true,
+      "rationale": "The revision keeps point selection read-only, defers saves to confirmed gameplay, filters actors even with fog off, stops new sharing on contact loss and preserves time-limited shared history. Local HTML is not treated as host or device acceptance."
+    }
+  ]
+}

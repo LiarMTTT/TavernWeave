@@ -1,6 +1,6 @@
 # TavernWeave X DSH（DeepSeek Harness 插件包）
 
-这是 TavernWeave 2.1.0 起的 **DSH 正式适配入口**：一个可安装的 DeepSeek Harness bundle 插件包，内含 23 个 TavernWeave Skill、Host Front Door、可选的 `tavernweave` Agent 预设，以及神之手 DSH 客户端面板（Skill 轮盘、完整浮窗、世界书、前端设计＆动效数据库、项目/卡管理）。
+这是 TavernWeave 2.1.0 起的 **DSH 正式适配入口**：一个可安装的 DeepSeek Harness bundle 插件包。3.3.0 源码候选包含 24 个 TavernWeave Skill、Host Front Door、可选的 `tavernweave` Agent 预设，以及神之手 DSH 客户端面板（Skill 轮盘、完整浮窗、世界书、前端设计＆动效数据库、项目/卡管理）。
 
 > 旧的 TW Lite 离线预设（`tw-lite-entry` / `tw-lite-full` / `tw-lite-contract.json`）自 2.1.0 起已移除，不再维护。仓库历史里仍可追溯。
 
@@ -8,10 +8,10 @@
 
 | 文件 | 作用 |
 |---|---|
-| [`plugin/index.js`](plugin/index.js) | Host 插件：注册 23 个 Skill（带资源基目录）、注入 Host Front Door |
-| [`plugin/cordis.patch.yml`](plugin/cordis.patch.yml) | Bundle patch：插入 `tavernweave` preset（摘要写明“23 个角色卡工程 Skill、Host Front Door 与精简工具组合”，含 persona/instructions/终端/fs/skill/ask-user/present/compaction） |
+| [`plugin/index.js`](plugin/index.js) | Host 插件：注册 24 个 Skill（带资源基目录）、注入 Host Front Door |
+| [`plugin/cordis.patch.yml`](plugin/cordis.patch.yml) | Bundle patch：插入 `tavernweave` preset（摘要写明“24 个角色卡与地图工程 Skill、Host Front Door 与精简工具组合”，含 persona/instructions/终端/fs/skill/ask-user/present/compaction） |
 | [`plugin/package.template.json`](plugin/package.template.json) | 包元数据模板，构建时写入版本号 |
-| [`plugin/locale/`](plugin/locale/)、[`plugin/icon.svg`](plugin/icon.svg) | 插件页展示元信息 |
+| [`plugin/locale/`](plugin/locale/)、[`plugin/icon.png`](plugin/icon.png) | 插件页展示元信息 |
 | [`dsh-plugin-contract.json`](dsh-plugin-contract.json) | 机器合同：审计版本、组成、安装/卸载、运行时门禁 |
 | [`../../scripts/build-dsh-plugin.mjs`](../../scripts/build-dsh-plugin.mjs) | 生成 `.tgz` 发行资产并做包内校验 |
 
@@ -21,7 +21,7 @@
 
 ### 桌面版（DSH Desktop）
 
-1. 取得已发布的 `TavernWeave-DSH-v3.1.3.tgz`（也可在源码树运行 `node scripts/build-dsh-plugin.mjs` 重新生成同名本地包）；
+1. 使用已发布的 `TavernWeave-DSH-v3.1.3.tgz`。从源码生成的包采用本地清单版本，当前候选为 3.3.0；候选尚未制作安装包。
 2. 侧栏 **插件 → 添加插件 → 安装第三方插件**；
 3. 填入本地路径或 `.tgz`，完成安装并启用 bundle；
 4. 新建任务 → Agent preset 选择 **TavernWeave X DSH**。
@@ -38,13 +38,11 @@ dsh plugin --profile <profile> add <本地路径|tarball|git 地址|包名>
 
 - Codex / Claude Code 的 ZIP 与技能包安装方式**保持不变**；Claude Code 通过插件市场安装时，前门由插件的 SessionStart hook 注入、`tavernweave` agent 对应本包的 preset（见仓库 README 的“Claude Code 插件”）；
 - DSH 使用本插件包，不再需要把 `skills/` 复制到 `.agents/skills`；
-- 如果之前把 TW 的 Host Front Door 写进了 `AGENTS.md`，DSH 里应移除该区块，避免与插件注入重复（Codex 仍保留；Claude Code 插件的 hook 遇到该区块会自动停止注入）。
+- 若已有全局指令，先检查新任务中哪些入口实际生效。需要避免重复时可在 DSH 设置中切换 TW 前门，保留其他客户端的配置。
 
-## 当前状态
+## 版本与验证记录
 
-- `dsh-plugin-contract.json` 的 `runtimeAccepted` 已在 **DSH Desktop 0.2.1-rc.2** 上翻转为 `true`：插件页、preset 选择、23 Skill 目录、Front Door、Soul 与完全权限下的终端均完成实机验收。
-- 已完成：DSH Desktop 插件页（TW 图标、无元信息错误）、新任务选择 `TavernWeave X DSH` preset、23 个 Skill 目录、Front Door、`开启soul模式` 进入阿瞳 Soul、完全权限下的终端命令；另有 SDK 运行层的加载与引用证据（详见 [runtime-acceptance.md](runtime-acceptance.md)）。
-- 已完成：DSH Desktop 插件页出现 bundle、新任务选择 `TavernWeave X DSH` preset、23 个 Skill 目录、`开启soul模式` 激活 Soul（见 `runtime-acceptance.md`）。
-- 尚未完成：pwsh 依赖任务（当前 OneDrive reparse-point 工作区被 DSH workspace-write 沙箱挡住，见合同 knownEnvironmentIssues；可切完全权限或换普通目录后重测）、禁用/卸载清理、Linux/WSL、真实 SillyTavern 与模型效果。
-- 不支持（v1）：跨任务偏好持久化（面板轮盘开关只保存在本机）、专用 UI 与客户端扩展。
-- 3.1.3 没有在本机重跑上述 DSH Desktop 实机验收；历史验收证据对应 2.1.0 包，仍需按新包重测后才能更新结论。
+- 3.3.0 候选沿用 `>=0.2.1-rc.2 <0.3.0`。DSH [兼容性判断](https://github.com/deepseek-ai/deepseek-harness/blob/5cbf6b8d614020bb10f4c1343b0f26c61a40767f/packages/boot/app-boot/src/plugin-compatibility.ts)将预发布版纳入比较，范围包含 `0.3.0-rc.2`，不包含 `0.3.0` 正式版。
+- 当前离线测试覆盖配置开关、提示词与技能供给恢复，包括宿主未转发配置事件时的下一次读取。面板显示与跨任务偏好保存分别核对。
+- [历史实机记录](runtime-acceptance.md)对应 TW 2.1.0 和 DSH Desktop 0.2.1-rc.2，检查了插件页、预设选择、23 个技能、前门、Soul 与终端调用。该记录保留在合同的 `evidence` 字段。
+- 3.3.0 候选新增 `tw-25d-map-builder`，轮盘提供地图入口。技能指导昼夜、楼层与装修差分、黑雾近远视野、探索记忆和头像坐标；不会自动安装、联网或替宿主写状态。当前候选尚未进行 DSH Desktop 新任务验收、卸载清理、多平台或真实 SillyTavern 验证。

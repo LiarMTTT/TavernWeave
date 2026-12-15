@@ -228,32 +228,41 @@ export function diagnoseEnvironment(home = os.homedir(), root = repository) {
   const install = JSON.parse(read(root, "tavernweave-install-manifest.json"));
   const pluginDir = path.join(home, ".gemini", "config", "plugins", install.package);
   const homeSkillsDir = path.join(home, ".agents", "skills");
-  const pluginExists = fs.existsSync(pluginDir);
+  const pluginDirectoryExists = fs.existsSync(pluginDir);
   let pluginManifest = null;
-  if (pluginExists) {
-    for (const candidate of ["plugin.json", path.join(".antigravity-plugin", "plugin.json")]) {
-      if (fs.existsSync(path.join(pluginDir, candidate))) {
-        pluginManifest = candidate.replace(/\\/gu, "/");
-        break;
+  let manifestIssue = null;
+  if (pluginDirectoryExists) {
+    for (const candidate of [path.join(".antigravity-plugin", "plugin.json"), "plugin.json"]) {
+      if (!fs.existsSync(path.join(pluginDir, candidate))) continue;
+      pluginManifest = candidate.replace(/\\/gu, "/");
+      try {
+        if (JSON.parse(read(pluginDir, candidate))?.name !== install.package) manifestIssue = "unexpected-name";
+      } catch {
+        manifestIssue = "unreadable-manifest";
       }
+      break;
     }
   }
-  const duplicateHomeAgentSkills = fs.existsSync(homeSkillsDir)
-    ? install.skills.filter(skill => fs.existsSync(path.join(homeSkillsDir, skill, "SKILL.md")))
+  const pluginInstalled = pluginManifest !== null && !manifestIssue;
+  const duplicateHomeAgentSkills = pluginInstalled && fs.existsSync(homeSkillsDir)
+    ? install.skills.filter(skill => fs.existsSync(path.join(homeSkillsDir, skill, "SKILL.md")) &&
+        fs.existsSync(path.join(pluginDir, "skills", skill, "SKILL.md")))
     : [];
-  const shadowingRisk = pluginExists && duplicateHomeAgentSkills.length > 0;
+  const shadowingRisk = pluginInstalled && duplicateHomeAgentSkills.length > 0;
   return {
     host: "antigravity",
     pluginDir,
-    pluginInstalled: pluginExists,
+    pluginInstalled,
     pluginManifest,
+    manifestIssue,
+    hostLoading: "not-verified",
     homeAgentsSkillsDir: homeSkillsDir,
     duplicateHomeAgentSkillsCount: duplicateHomeAgentSkills.length,
     duplicateHomeAgentSkills,
     shadowingRisk,
-    recommendation: shadowingRisk
-      ? "检测到 ~/.agents/skills 与 ~/.gemini/config/plugins/tavernweave-agent-skills 同时存在同名 TavernWeave Skills。Antigravity 会同时注入两份技能描述且 ~/.agents/skills 优先级更高；若无需全局 Codex 共享该目录，可将 Codex 迁至专用 CODEX_HOME，或在升级本插件时同步更新 ~/.agents/skills。"
-      : "未检测到同机 ~/.agents/skills 与 Antigravity 插件的同名重复加载。",
+    recommendation: manifestIssue ? "插件清单无法读取或名称不匹配。请先核对所选插件目录和来源。" : shadowingRisk
+      ? "检测到 ~/.agents/skills 与 ~/.gemini/config/plugins/tavernweave-agent-skills 同时存在同名 TavernWeave Skills。请按当前会话的技能清单核对实际路径，并在升级本插件时同步检查 ~/.agents/skills 的副本。"
+      : "在已检查的两个目录中未发现同名 TW 技能副本。新会话实际加载情况待验证。",
   };
 }
 

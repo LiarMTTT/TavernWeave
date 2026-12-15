@@ -262,7 +262,9 @@ data/
 | `backups.chat.checkIntegrity` | `true` | 保存前校验聊天文件完整性 |
 | `backups.chat.throttleInterval` | `10000` | 备份节流间隔（毫秒）|
 | `backups.chat.maxTotalBackups` | `-1` | 最大备份总数（-1=不限）|
-| `backups.allowFullDataBackup` | — | **v1.14.0 不存在此字段**，为后续版本新增 |
+| `backups.allowFullDataBackup` | `true`（1.19.1） | 允许用户创建整份数据归档，1.14.0 样本无此项。它与自动聊天备份相互独立 |
+
+**TW 专项复核 · 2026-12-15**　对照 [ST 1.19.1 备份默认值](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/default/config.yaml#L214-L229)。迁移前核对当前生效的 `dataRoot` 和用户目录，保留旧副本。只有在隔离目录成功恢复并抽查角色、世界书和聊天记录，才能确认备份可用。
 
 ### 3.7 性能与缓存
 
@@ -271,7 +273,7 @@ data/
 | `performance.lazyLoadCharacters` | `false` | 懒加载角色列表（v1.14.0 源码实测默认值为 `false`，非 `true`）[运行时源码] |
 | `performance.useDiskCache` | `true` | 磁盘缓存角色卡（→ `data/_cache/characters`）|
 | `performance.memoryCacheCapacity` | `100mb` | 内存缓存上限 |
-| `performance.requestCompression.*` | — | **v1.14.0 不存在此字段组**，为后续版本新增 |
+| `performance.requestCompression.*` | 1.19.1 默认关闭 | 1.14.0 样本无此组。大小阈值、超时和适用范围见 [D2 第 3 节](D2_大卡性能优化.md) |
 
 ### 3.8 缩略图
 
@@ -829,10 +831,10 @@ docker compose up -d
 | 类型 | 触发条件 | 配置项 | 存放位置 |
 |---|---|---|---|
 | 聊天自动备份 | 每次修改后 throttle（默认 10000ms）| `backups.chat.*` | `data/{handle}/backups/` |
-| 全量数据备份 | 用户手动在 UI 触发 | `backups.allowFullDataBackup: true`（**v1.14.0 config.yaml 中无此字段，为后续版本新增**）| 下载为 zip |
+| 全量数据备份 | 用户手动触发 | ST 1.19.1 默认 `backups.allowFullDataBackup: true`，1.14.0 样本无此项 | 下载为 zip |
 | 迁移备份 | v1.12.0 升级时首次启动 | 自动 | `backups/_migration/YYYY-MM-DD/` |
 
-来源：docs.sillytavern.app + 本地 v1.14.0 `default/config.yaml` 直读 ｜ 适用版本：v1.12.0+ ｜ 置信度：medium·推导未验证 `[文档·多源]` `[运行时源码]`（聊天自动备份字段 v1.14.0 直读确认；全量备份字段为后续版本新增；节级降自 high）
+聊天自动备份沿用历史样本的核查范围。全量数据备份的默认开关见第 3.6 节，实际导出和恢复结果需要在目标环境验证。
 
 ---
 

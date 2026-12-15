@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101117">
+<title>OCE 电脑诊断台 · TavernWeave</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUYXZlcm5XZWF2ZSI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InR3YmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGEzNDg2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE5MTEyOSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idHdmZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZDdjOGZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIxMDQiIGhlaWdodD0iMTA0IiByeD0iMjQiIGZpbGw9InVybCgjdHdiZykiIHN0cm9rZT0iIzhmNzRkOSIgc3Ryb2tlLW9wYWNpdHk9IjAuNjUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCN0d2ZnKSIgc3Ryb2tlLXdpZHRoPSI4LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMzEgNDYgSDU3Ii8+CiAgICA8cGF0aCBkPSJNNDQgNDYgVjgzIi8+CiAgICA8cGF0aCBkPSJNNjQgNDYgTDcxIDgzIEw3OSA1OSBMODcgODMgTDk0IDQ2Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiNiOWE0ZjIiPgogICAgPGNpcmNsZSBjeD0iNTEiIGN5PSI5NyIgcj0iMy41Ii8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9Ijk3IiByPSIzLjUiLz4KICAgIDxjaXJjbGUgY3g9Ijc3IiBjeT0iOTciIHI9IjMuNSIvPgogIDwvZz4KPC9zdmc+Cg==">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#101117;--side:#15161f;--surface:#1b1c27;--lift:#232431;--line:#30313e;--ink:#f1f1f8;
+  --sub:#a3a6bb;--purple:#c1a9ff;--mint:#76e6c5;--amber:#ffca8d;
+  font:14px/1.55 "Segoe UI Variable","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,ol,fieldset{margin:0}
+body{min-height:100dvh}
+button,select,input{font:inherit;color:inherit}
+button,select,summary,label{cursor:pointer}
+button,select,.search{
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:38px;
+  padding:7px 13px;border:1px solid #393a49;background:var(--lift);border-radius:9px;
+  font-weight:550;white-space:nowrap;transition:background .15s,border-color .15s
+}
+button:not(:disabled):hover,select:hover,.search:focus-within{border-color:#73688f;background:#302d42}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible,.search:focus-within{outline:2px solid var(--purple);outline-offset:3px}
+i{font:normal 16px/1 "Segoe Fluent Icons","Segoe MDL2 Assets";speak:none;vertical-align:-2px}
+h1{font-size:15px;font-weight:550;color:#d4d4e3}
+h2{font-size:18px;line-height:1.4;font-weight:650;letter-spacing:.015em}
+h3{font-size:15px;line-height:1.45;font-weight:600}
+.caption,.reading small,legend,#lastSeen,.privacy,li span,.welcome p,.faq p{color:var(--sub);font-weight:400;font-size:13px}
+.appbar,.brand,.tools,.section-head,.status,.pairlabel,.pairline,.filters,.chart-label,.floor-title,.metric-head{
+  display:flex;align-items:center;gap:10px
+}
+.appbar,.section-head,.pairlabel,.chart-label,.metric-head{justify-content:space-between}
+.appbar{
+  position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line);
+  padding:0 clamp(18px,2.4vw,40px);height:68px;
+  background:rgb(18 19 27 /.95);backdrop-filter:blur(12px)
+}
+.brand{gap:11px}
+.brand b{font-size:19px;letter-spacing:-.025em;font-weight:650}
+.slash{color:#505263;font-size:20px;margin-inline:4px}
+.tools{gap:8px}
+#lastSeen{margin-right:10px;font-size:12px}
+#refresh,#exit,#copy{width:38px;padding:5px;background:none;border-color:transparent;color:var(--sub)}
+#exit:hover,#refresh:hover,#copy:hover{background:var(--lift);color:#fff}
+#exit:hover{color:#ff9b96}
+.workspace{display:grid;grid-template-columns:clamp(275px,22vw,330px) minmax(0,1fr);min-height:calc(100dvh - 68px)}
+aside{display:flex;flex-direction:column;padding:28px clamp(19px,2vw,32px);border-right:1px solid var(--line);background:var(--side)}
+.status{gap:7px;color:var(--sub);font-size:12px;font-weight:500}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.running,.good{color:var(--mint)}
+.stale,.warn{color:var(--amber)}
+.running .dot{box-shadow:0 0 0 4px #6ce1c119}
+.error,#error{color:#ffaaa7}
+#error:empty,#copyStatus:empty{display:none}
+#error{margin-top:10px;font-size:13px}
+fieldset{margin:22px 0 9px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#0e0f16}
+legend{float:left;width:100%;display:none}
+label input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+label input+span{display:flex;align-items:center;justify-content:center;gap:6px;padding-block:8px;border-radius:8px;color:var(--sub);font-size:13px;font-weight:500}
+label input:checked+span{background:#342b4c;color:#d8c6ff;box-shadow:inset 0 0 0 1px #534369}
+label input:disabled+span{cursor:default}
+label input:focus-visible+span{outline:2px solid var(--mint)}
+#scope{min-height:40px}
+#start,#stop{margin-top:17px;width:100%;min-height:44px}
+.primary{background:var(--purple);color:#201333;font-weight:650;border-color:transparent}
+.primary:hover:not(:disabled){color:#241643;background:#d1bdff}
+#stop{color:#ffbab6;border-color:#57343e;background:#30212a}
+#stop:hover{background:#452834}
+.paircode{padding:12px 15px 15px;border-radius:14px;margin-top:14px;background:#211f30;border:1px solid #433855}
+.pairlabel{font-size:13px;color:#cbc5df}
+.pairline{justify-content:space-between;gap:4px;margin:2px 0 8px}
+#pin{font-size:clamp(24px,2vw,32px);letter-spacing:.1em;font-weight:600;font-family:"Cascadia Mono",Consolas,monospace;color:#e9e0ff}
+#reveal{border:0;background:none;color:var(--purple);min-height:32px;padding:0;font-size:12px}
+#address{font-size:12px;overflow-wrap:anywhere;white-space:pre-line;color:#bcb7d3}
+.steps{border-top:1px solid var(--line);margin:26px 0 24px;padding-top:22px}
+.steps h3{font-size:13px;color:var(--sub)}
+ol{display:grid;gap:22px;padding:0;margin-top:20px;list-style:none;counter-reset:steps}
+li{position:relative;display:grid;gap:3px;counter-increment:steps;padding-left:40px}
+li::before{
+  content:counter(steps);display:grid;place-items:center;position:absolute;top:0;left:0;
+  width:25px;height:25px;border-radius:50%;border:1px solid #464854;color:#999bae;font-size:12px;font-weight:600
+}
+li:not(:last-child)::after{position:absolute;content:"";left:13px;top:31px;bottom:-17px;border-left:1px solid #3b3b49}
+li.done::before{content:"\e73e";font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--mint);background:#1b332f;border-color:#31524a}
+li.active::before{color:#221539;background:var(--purple);border-color:transparent}
+li b{font-size:14px;font-weight:550;color:#c9cad7}
+li.active b{color:var(--ink)}
+li span{font-size:12px}
+.privacy{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.privacy h3{font-size:13px;color:#d2d1e0}
+.privacy i{font-size:14px;margin-right:7px;color:var(--mint)}
+.privacy p{margin-top:7px;font-size:12px;line-height:1.75}
+main{width:100%;max-width:1330px;margin:0 auto;padding:28px clamp(22px,3vw,50px) 36px}
+.welcome{max-width:860px;margin:clamp(40px,10vh,110px) auto 0}
+.intro{padding:clamp(24px,3.5vw,55px) 0}
+.eyebrow{font-size:12px;color:var(--purple);font-weight:600;letter-spacing:.13em}
+.welcome h2{font-weight:600;font-size:clamp(26px,2.6vw,38px);letter-spacing:.01em;margin:9px 0 14px}
+.welcome p{line-height:1.8;font-size:15px}
+.guide{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.guide>div{border-top:1px solid var(--line);padding:25px 12px 24px 0}
+.guide i{display:grid;place-items:center;width:42px;height:42px;color:var(--mint);background:#1b322e;border-radius:12px;font-size:21px}
+.guide>div+div i{color:var(--purple);background:#2f2546}
+.guide h3{font-size:17px;margin:17px 0 7px}
+.guide p{font-size:14px;max-width:340px}
+.monitor{display:grid;grid-template-columns:minmax(200px,1fr) 1.8fr;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface);margin-top:16px}
+.fps{background:linear-gradient(130deg,#222a30,#1a1d29);display:flex;flex-direction:column;padding:18px 21px;gap:2px;border-right:1px solid var(--line)}
+.chart-label{font-size:13px;color:#d2d8e5}
+#trendLabel{font-size:11px;color:#b5c4ca}
+.reading{display:flex;align-items:baseline;gap:6px}
+.reading strong{font-size:27px;font-weight:600;line-height:1.25;letter-spacing:-.02em}
+.fps .reading strong{font-size:40px;line-height:1.3;color:var(--mint)}
+#trend{display:block;width:100%;height:57px;margin-top:auto}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;padding:19px 22px}
+.metric-head{color:var(--sub);font-size:13px;margin-bottom:4px}
+#inspect{margin-top:27px}
+#count{font-size:12px;font-weight:500;color:var(--sub);margin-left:5px}
+.search{width:154px;padding-inline:10px;gap:7px;cursor:text;background:#161721}
+.search :focus{outline:0}
+.search i{font-size:14px;color:var(--sub)}
+input[type=search]{width:100%;padding:0;background:transparent;border:none;font-weight:400}
+input::placeholder{color:#999caf}
+.filters button{font-size:13px}
+#filter[aria-expanded=true]{background:#352a4e;color:var(--purple)}
+#filterBar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+select{font-weight:400;max-width:100%}
+#meta{display:flex;gap:2px 14px;flex-wrap:wrap;line-height:1.65;margin-top:6px}#meta span{white-space:nowrap}
+#empty{margin-top:16px;padding:48px 12px;text-align:center;background:var(--side);border-radius:14px;color:var(--sub)}
+#inspect :is(table,tbody,tr,td){display:block;margin:0;padding:0;border:none;width:100%}
+#inspect tr{margin:13px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#inspect td{padding:16px 20px}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.floor-title b{font-weight:600;font-size:17px}
+.tag,.badge{font-size:12px;font-weight:500}
+.tag{color:var(--sub)}
+.badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.badge{background:#3b3026;color:#ffd09b;border-radius:6px;padding:3px 8px}
+.badge.neutral{color:var(--sub);background:#2a2a38}
+.chevron{margin-left:8px;font-size:12px;color:var(--sub)}
+details[open] .chevron{transform:rotate(180deg)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.side{background:#12131c;border:1px solid #2a2c3a;border-radius:12px;padding:15px 17px}
+.side h3{font-size:14px;color:var(--purple);margin-bottom:8px}
+.side h3 i{margin-right:8px;font-size:15px}
+.side.live h3{color:var(--mint)}
+.side .reading{gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.side .reading strong{font-size:24px}
+.pairs{display:grid;gap:4px;margin-top:5px}
+.pairs div{display:flex;justify-content:space-between;gap:7px;font-size:13px}
+.pairs span{color:var(--sub)}
+.pairs b{font-weight:500}
+.advice{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:13px;line-height:1.7;color:#d8d7e3}
+.advice i{margin-top:3px;color:var(--amber);font-size:15px}
+.advice strong{font-weight:600;color:#ffcf96;white-space:nowrap}
+.faq{border-top:1px solid var(--line);margin-top:19px;padding:13px 2px}
+.faq summary{font-size:13px;color:var(--sub);padding:7px 0}
+.faq summary::before{content:"\e76c";display:inline-block;margin-right:9px;font:11px "Segoe Fluent Icons","Segoe MDL2 Assets"}
+.faq[open] summary::before{transform:rotate(90deg)}
+.faq p{font-size:13px;margin:7px 0;line-height:1.8}
+@media (min-width:1000px){
+  aside{position:sticky;top:68px;max-height:calc(100dvh - 68px);height:calc(100dvh - 68px);overflow:auto;scrollbar-width:thin}
+}
+@media (max-width:1100px){
+  .workspace{grid-template-columns:258px minmax(0,1fr)}
+  main{padding:23px 21px}aside{padding:23px 18px}
+  .metrics{gap:15px 8px;padding:18px 15px}.fps{padding:16px 15px}
+  .reading strong{font-size:23px}
+  #pin{letter-spacing:.06em}
+  .side{padding:13px}.dual{gap:10px}
+  .pairs div{font-size:12px}#inspect td{padding:15px}
+}
+@media (max-width:930px){
+  .workspace{grid-template-columns:1fr}
+  aside{padding:17px 20px;border-right:0;border-bottom:1px solid var(--line)}
+  .steps,.privacy,#lastSeen{display:none}
+  #link{display:grid;grid-template-columns:1fr 1fr auto;gap:8px 16px;align-items:center;margin-top:10px}
+  .paircode{grid-area:1/2/3/3;margin:0;padding:6px 12px}
+  #scope{grid-area:2/1/3/2;min-height:0}
+  fieldset,#stop,#start{margin:0}
+  #start,#stop{grid-area:1/3/3/4}
+  #error{grid-column:1/-1}
+  .welcome{margin:10px auto}
+  .pairline{margin:0}
+  .appbar{height:60px}
+}
+@media(max-width:660px){
+  .appbar{padding:0 12px}.brand{gap:5px}.brand b,.slash{display:none}
+  .brand img{width:36px;height:36px}
+  h1{font-size:14px}h2{font-size:16px}
+  .tools{gap:2px}
+  #export{padding:7px 10px;font-size:12px}
+  #export i{display:none}
+  aside{padding:15px}
+  #link{grid-template-columns:1fr auto;gap:6px 10px}
+  #scope{grid-column:1/-1}
+  #start,#stop{grid-area:1/2/2/3}
+  .paircode{grid-area:3/1/4/-1}
+  .pairline,.pairlabel{display:inline-flex;vertical-align:middle;gap:8px}
+  .pairline{margin-left:12px}
+  #pin{font-size:20px}
+  .monitor{grid-template-columns:1fr}
+  main{padding:18px 14px}
+  .fps{border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:12px 16px}
+  .chart-label{grid-column:1/-1}
+  .fps .reading strong{font-size:34px}
+  .metrics{gap:10px 6px;padding:12px 15px}
+  .metric-head{font-size:12px}.reading strong{font-size:22px}
+  .section-head{flex-wrap:wrap;gap:10px}
+  .filters{width:100%}.search{flex:1}
+  #filterBar{display:grid;grid-template-columns:1fr 1fr}
+  .dual,.guide{grid-template-columns:1fr}
+  .advice{flex-wrap:wrap;gap:4px}
+  .guide{gap:4px}
+  #inspect{margin-top:18px}
+  .guide>div{padding:15px 0}
+  .guide h3{margin-top:8px}
+  .welcome p{font-size:13px}
+  .intro{padding:12px 0 19px}
+  .pairline{gap:0}
+  button,select,label input+span,.search{min-height:44px}
+}
+@media(max-width:379px){
+  #refresh,#exit{width:31px}#link{display:flex;flex-direction:column;align-items:stretch}
+  .pairline{margin-left:5px}#pin{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#profile{margin:16px 0 0}
+#profile+.caption{margin-top:7px}
+#consent{display:flex;gap:9px;align-items:start;color:var(--amber);font-size:13px;margin-top:10px}
+#consent input{accent-color:var(--purple);flex:none;width:17px;height:17px;margin:2px 0 0}
+#mode{margin-top:12px}
+#debug{margin-bottom:26px}
+#debug h2{margin-bottom:7px}
+#debug p{line-height:1.7}
+#debug .guide{margin-top:20px}
+#debug .guide>div{padding-block:18px}
+#debug .guide h3{margin:0 0 8px}
+#debug .guide p{max-width:45ch}
+#debug .advice{flex-wrap:wrap;align-items:baseline}
+#debug code{font-size:12px;word-break:break-all;color:var(--mint);user-select:all}
+#debug .receipt{margin-top:12px;color:var(--mint);font-size:13px}
+#debug .compare{width:100%;table-layout:fixed;border-collapse:collapse;margin-block:16px 7px;background:var(--surface);border-radius:12px;overflow:hidden}
+#debug .compare td,#debug .compare th{border:0;border-bottom:1px solid var(--line);padding:10px 14px;font-size:14px;text-align:right;border-radius:0}
+#debug .compare th:first-child,#debug .compare td:first-child{text-align:left;width:43%}
+#debug .compare th{color:var(--sub);font-weight:500}
+#debug .compare td:last-child{color:var(--mint)}
+#debugBanner{font-size:13px;color:var(--amber);margin:10px 0}
+@media(max-width:930px){#profile{max-width:420px;margin-top:10px}#mode{margin:0}#consent{margin:7px 0}}
+@media(max-width:660px){#debug .compare th,#debug .compare td{font-size:13px;padding:8px 6px}#debug .guide{margin-top:8px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><img id="logo" alt="" width="42" height="42"><b>TavernWeave</b><span class="slash">/</span><h1>OCE 电脑诊断台</h1></div>
+  <div class="tools">
+    <span id="lastSeen"></span>
+    <button id="refresh" title="刷新统计" aria-label="刷新统计"><i aria-hidden="true">&#xe72c;</i></button>
+    <button id="export" disabled><i aria-hidden="true">&#xe896;</i>导出统计</button>
+    <button id="exit" title="停止接收并退出" aria-label="停止接收并退出"><i aria-hidden="true">&#xe7e8;</i></button>
+  </div>
+</header>
+<div class="workspace">
+  <aside>
+    <div class="section-head">
+      <h2>设备连接</h2>
+      <span class="status" id="status" role="status"><span class="dot"></span><span id="statusText">未开启</span></span>
+    </div>
+    <fieldset id="profile" aria-label="联动功能"><legend>联动功能</legend>
+      <label><input type="radio" name="profile" value="stats" checked><span>日常统计</span></label>
+      <label><input type="radio" name="profile" value="advanced"><span>高级调试</span></label>
+    </fieldset>
+    <p class="caption" id="switchHint">选择功能后再开启接收。</p>
+    <label id="consent" hidden><input id="confirmLogs" type="checkbox"><span>同意本次接收调试日志并保存在电脑上。日志可能含私人内容。</span></label>
+    <div id="link">
+      <fieldset id="mode"><legend>接收范围</legend>
+        <label><input type="radio" name="channel" value="local" checked><span><i aria-hidden="true">&#xe7f4;</i>仅本机</span></label>
+        <label><input type="radio" name="channel" value="lan"><span><i aria-hidden="true">&#xe701;</i>同一网络</span></label>
+      </fieldset>
+      <p class="caption" id="scope"></p>
+      <div class="paircode" id="pairbox" hidden>
+        <div class="pairlabel">配对码<button id="reveal" aria-pressed="false">隐藏</button></div>
+        <div class="pairline"><strong id="pin"></strong><button id="copy" aria-label="复制配对码" title="复制配对码"><i aria-hidden="true">&#xe8c8;</i></button></div>
+        <div id="address"></div>
+        <p class="caption" id="copyStatus" role="status"></p>
+      </div>
+      <button id="start" class="primary"><i aria-hidden="true">&#xe768;</i>开启接收</button>
+      <button id="stop" disabled hidden><i aria-hidden="true">&#xe71a;</i>停止接收</button>
+      <p role="alert" id="error"></p>
+    </div>
+    <section class="steps">
+      <h3>连接进度</h3>
+      <ol>
+        <li id="step1"><b>开启接收</b><span>选择这台电脑或同一网络</span></li>
+        <li id="step2"><b>在酒馆中配对</b><span>OCE → TW 互联</span></li>
+        <li id="step3"><b>发送体检结果</b><span>前端体检 → 扫描 → 发送至 TW</span></li>
+      </ol>
+    </section>
+    <div id="privacy" class="privacy"><h3><i aria-hidden="true">&#xe72e;</i>仅接收统计</h3><p>不接收聊天、脚本、截图或日志。最新统计保存在此电脑，配对码不会写入文件。</p></div>
+  </aside>
+  <main>
+    <section id="debug" hidden>
+      <div class="section-head"><h2>高级调试</h2><span class="caption" id="logCount"></span></div>
+      <p class="caption">先在酒馆的「TW 互联 → 高级调试工具」勾选「允许配对旧版日志接收器」，再输入本次配对码。配对后同步日志。两项采集均由你在酒馆端点选。</p>
+      <div class="guide">
+        <div><h3>抓取当前画面</h3><p>在酒馆里复现遮挡或错位，再点同名按钮。截图可能包含聊天内容。</p><p class="receipt" id="screenReceipt"></p></div>
+        <div><h3>对比开关前后性能</h3><p>先保存编辑和页面进度。在同一楼层点同名按钮，OCE 会短暂切换加速并采集两组画面。</p><p class="receipt" id="abReceipt"></p></div>
+      </div>
+      <div id="comparison" hidden>
+        <table class="compare" aria-label="原生与开启超频的性能对照"><thead><tr><th>同次采样</th><th>原生</th><th>开启超频</th></tr></thead><tbody id="compareBody"></tbody></table>
+        <p class="caption">负载分数为估算值。实际温度与热状态需查看设备读数。</p>
+      </div>
+      <div id="savedIn" hidden><p class="caption" id="debugBanner"></p><code id="folder"></code></div>
+    </section>
+    <section id="welcome" class="welcome">
+      <div class="intro"><span class="eyebrow">OCE &nbsp; / &nbsp; TAVERNWEAVE</span>
+        <h2 id="welcomeTitle">连接酒馆，查看运行表现</h2>
+        <p id="welcomeText">同一台电脑上打开酒馆，选择「仅本机」。从手机发送时，选择「同一网络」。</p>
+      </div>
+      <div class="guide">
+        <div><i aria-hidden="true">&#xe9d9;</i><h3>实时性能</h3><p>配对后自动更新帧率、已加载楼层和长任务。</p></div>
+        <div><i aria-hidden="true">&#xe8ef;</i><h3>前端生命周期</h3><p>按楼层对照代码声明和运行观测，查看短周期与清理提示。</p></div>
+      </div>
+      <details class="faq">
+        <summary>找不到 OCE 或配对失败？</summary>
+        <p>从酒馆的「扩展」打开「OCE · 酒馆超频引擎」，进入「TW 互联」。同机可以留空地址，手机需填写本窗口显示的局域网地址。配对码在每次开启接收后更新。</p>
+        <p>若酒馆通过 HTTPS 访问，浏览器可能阻止连接本机 HTTP 接收器。可在 OCE 的本机诊断中导出数据，再确认分享范围。</p>
+      </details>
+    </section>
+    <section id="monitor" hidden>
+      <div class="section-head"><h2>性能概览</h2><div id="connection" class="caption" role="status"></div></div>
+      <div class="monitor">
+        <div class="fps">
+          <div class="chart-label"><span>实时帧率</span><span class="caption" id="trendLabel">等待新样本</span></div>
+          <div class="reading"><strong id="fps">—</strong><small>fps</small></div>
+          <canvas id="trend" role="img" aria-label="最近一分钟的帧率走势"></canvas>
+        </div>
+        <div class="metrics" id="metrics"></div>
+      </div>
+    </section>
+    <section id="inspect" hidden>
+      <div class="section-head">
+        <h2>前端生命周期 <span id="count"></span></h2>
+        <div class="filters" id="filters">
+          <label class="search"><i aria-hidden="true">&#xe721;</i><input id="floor" type="search" placeholder="搜索楼层" aria-label="搜索楼层" inputmode="numeric"></label>
+          <button id="filter" aria-expanded="false" aria-controls="filterBar"><i aria-hidden="true">&#xe71c;</i>筛选</button>
+        </div>
+      </div>
+      <div id="meta" class="caption"></div>
+      <div id="filterBar" hidden>
+        <select id="access" aria-label="访问情况"><option value="">全部访问情况</option><option value="observed">可观测</option><option value="static">仅代码可读</option><option value="unavailable">不可读</option></select>
+        <select id="state" aria-label="页面状态"><option value="">全部状态</option><option value="active">活动</option><option value="frozen">缓冲</option><option value="detached">已卸载</option></select>
+        <select id="flag" aria-label="体检提示"><option value="">全部提示</option><option value="busy-callback">长任务</option><option value="short-period">运行短周期</option><option value="declared-short">代码短周期</option><option value="offscreen-work">缓冲区仍活跃</option><option value="multiple-loops">多组循环</option><option value="no-cleanup-seen">未见清理调用</option><option value="limited">观测有限</option></select>
+        <button id="clear">重置</button>
+      </div>
+      <div id="empty" role="status"></div>
+      <table aria-label="楼层体检结果"><tbody id="rows"></tbody></table>
+      <details class="faq" id="limits"><summary>如何解读体检结果？</summary>
+        <p>代码声明只反映内联脚本中的写法。运行观测记录采样时新建的任务和可归属的长任务。短周期指不超过 100 ms，长任务指至少 50 ms。</p>
+        <p>长帧回调数为 0 时仍可能有活动。看到清理代码也不能证明每个循环都已停止。报告按单次手动发送保留，后续性能数据可独立更新。</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script>
+const TOKEN = '__OCE_CONTROL_TOKEN__';
+const $ = id => document.getElementById(id);
+$('logo').src = document.querySelector('link[rel=icon]').href;
+function watchWindow() {
+  const close = new AbortController();
+  window.addEventListener('pagehide', () => close.abort(), { once:true });
+  fetch('/api/window', { method:'POST', headers:{ 'X-OCE-Control':TOKEN }, signal:close.signal })
+    .then(response => response.text()).catch(() => {});
+}
+window.addEventListener('pageshow', watchWindow);
+const post = async (route, payload = {}) => {
+  const response = await fetch('/api/' + route, { method:'POST', headers:{'Content-Type':'application/json','X-OCE-Control':TOKEN}, body:JSON.stringify(payload) });
+  if (route === 'export' && response.ok) return response.blob();
+  const data = await response.json();
+  if (!response.ok || !data.ok) throw new Error(data.error || '操作失败');
+  return data;
+};
+const el = (tag, cls, text = '') => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
+};
+const time = value => value ? new Date(value).toLocaleTimeString('zh-CN', { hour12:false }) : '';
+const fmt = value => Number.isFinite(value) ? String(Math.round(value * 10) / 10) : '—';
+const ms = value => Number.isFinite(value) ? fmt(value) + ' ms' : '—';
+const mode = () => document.querySelector('[name=channel]:checked').value;
+const samples = [];
+let current, hiddenPin = false, sessionPin = '', busy = false, request = 0;
+const labels = { observed:'可观测',static:'仅代码',unavailable:'不可读',active:'活动',frozen:'缓冲',detached:'已卸载' };
+const recommendations = {
+  'limited':['观测有限','外链、跨域或浏览器接口限制会影响观测范围。'],
+  'busy-callback':['长任务','把耗时计算拆开执行，优先响应输入。'],
+  'offscreen-work':['缓冲区活跃','检查页面离屏时能否暂停刷新。'],
+  'short-period':['短周期','检查能否延长周期，或用事件替代轮询。'],
+  'multiple-loops':['多组循环','检查页面是否重复初始化。'],
+  'declared-short':['代码短周期','先核对这段调用是否实际运行。'],
+  'no-cleanup-seen':['未见清理','核对外部脚本及页面卸载时的清理逻辑。'],
+};
+const hints = row => Object.keys(recommendations).filter(key =>
+  row.flags.includes(key) && !(key==='declared-short' && row.flags.includes('short-period')));
+
+const isAdvanced = () => document.querySelector('[name=profile]:checked').value === 'advanced';
+function renderProfile() {
+  const debug = isAdvanced();
+  const running = current?.receiver === 'running';
+  const file = debug ? current?.advanced : null;
+  $('profile').disabled = running || busy;
+  $('switchHint').textContent = running ? '先停止接收，再切换功能并重新配对。' : '选择功能后再开启接收。';
+  $('consent').hidden = !debug || running;
+  $('privacy').hidden = debug;
+  $('start').disabled = running || busy || (debug && !$('confirmLogs').checked);
+  $('debug').hidden = !debug;
+  const relevant = Boolean(current?.updatedAt) && Boolean(current?.advanced) === debug;
+  $('monitor').hidden = $('inspect').hidden = $('export').disabled = !relevant;
+  $('welcome').hidden = debug || relevant;
+  $('lastSeen').hidden = !relevant;
+  $('step3').querySelector('b').textContent = debug ? '在酒馆中采集' : '发送体检结果';
+  $('step3').querySelector('span').textContent = debug ? '高级调试工具 → 选择截图或开关对比' : '前端体检 → 扫描 → 发送至 TW';
+  $('savedIn').hidden = !file;
+  $('logCount').textContent = file ? '已接收 ' + file.logCount + ' 条日志' : '';
+  $('debugBanner').textContent = running ? '本次调试目录 · 请先检查文件再分享。顶部导出仅包含统计。' : '上次接收已停止 · 文件留在本次调试目录。';
+  $('folder').textContent = file?.folder || '';
+  $('screenReceipt').textContent = [file?.screenshotAt && ('截图已保存 ' + time(file.screenshotAt)),file?.layoutAt && ('布局已保存 ' + time(file.layoutAt))].filter(Boolean).join(' · ') || '尚未收到画面或布局';
+  $('abReceipt').textContent = file?.reportAt ? '报告已保存 ' + time(file.reportAt) : '尚未收到开关对比';
+  const values = file?.comparison;
+  $('comparison').hidden = !values;
+  if (values) {
+    const metrics = [['avgFps','平均帧率 (fps)'],['totalDomNodes','页面节点'],['liveIframes','内嵌页面'],['thermalLoadScore','负载估算']];
+    $('compareBody').replaceChildren(...metrics.map(([key,label])=>{
+      const tr=el('tr','');
+      tr.append(el('td','',label),el('td','',fmt(values.nativeOff[key])),el('td','',fmt(values.oceOn[key])));
+      return tr;
+    }));
+  }
+}
+function showScope() {
+  $('scope').textContent = mode()==='local' ? '只接收这台电脑上的酒馆数据。' : '允许同网设备配对。只在信任的局域网中开启。';
+}
+function showCode() {
+  $('pin').textContent = !sessionPin ? '' : hiddenPin ? '••• •••' : sessionPin.slice(0,3) + ' ' + sessionPin.slice(3);
+  $('reveal').textContent = hiddenPin ? '显示' : '隐藏';
+  $('reveal').setAttribute('aria-pressed', String(hiddenPin));
+}
+function drawTrend() {
+  const box = $('trend');
+  if (!box.clientWidth || !box.clientHeight) return;
+  const width = box.clientWidth, height = box.clientHeight;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  box.width = Math.round(width*dpr);
+  box.height = Math.round(height*dpr);
+  const ctx = box.getContext('2d');
+  ctx.scale(dpr,dpr);
+  ctx.strokeStyle = '#343b46';
+  ctx.lineWidth = 1;
+  for (let y of [4, Math.round(height/2), height-4]) {
+    ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(width,y+.5);ctx.stroke();
+  }
+  if (!samples.length) return;
+  const end = samples.at(-1).time;
+  const max = Math.max(60,...samples.map(d=>d.value));
+  const points = samples.map(p=>[width-4-(end-p.time)/60000*(width-8),height-5-(p.value/max)*(height-10)]);
+  const path = new Path2D();
+  points.forEach(([x,y],i)=>{
+    if (!i || samples[i].time-samples[i-1].time>8500) path.moveTo(x,y);
+    else path.lineTo(x,y);
+  });
+  ctx.strokeStyle = '#76e6c5'; ctx.lineWidth = 2.3; ctx.lineJoin = 'round'; ctx.stroke(path);
+  ctx.fillStyle = '#76e6c5'; ctx.beginPath();ctx.arc(...points.at(-1),3,0,Math.PI*2);ctx.fill();
+  box.setAttribute('aria-label','帧率历史，' + samples.length + ' 个样本，最低 ' + fmt(Math.min(...samples.map(x=>x.value))) + ' fps');
+}
+function renderPerformance(data) {
+  const p = data.performance;
+  $('fps').textContent=fmt(p.fps);
+  const at = Date.parse(data.fpsAt);
+  if (Number.isFinite(at) && Number.isFinite(p.fps) && (!samples.length || samples.at(-1).time < at)) {
+    samples.push({time:at,value:p.fps});
+  }
+  const latest = Date.parse(data.updatedAt);
+  while(samples.length && latest-samples[0].time>60000) samples.shift();
+  $('trendLabel').textContent = samples.length > 1 ? '近 60 秒 · ' + samples.length + ' 次采样' : '等待更多样本';
+  const defs = [['domMesCount','已加载楼层','楼'],['activeIframes','内嵌页面','个'],['longTaskCount','长任务','次'],['maxLongTaskMs','最长任务','ms'],['lastTtftMs','首字延迟','ms'],['skippedStreamReflows','延后渲染','次']];
+  $('metrics').replaceChildren(...defs.map(([key,name,unit])=>{
+    const cell = el('div','');
+    const value = el('div','reading');
+    value.append(el('strong', key==='maxLongTaskMs'&&p[key]>=50?'warn':'',fmt(p[key])),el('small','',unit));
+    cell.append(el('div','metric-head',name),value);
+    return cell;
+  }));
+  drawTrend();
+}
+function render(data) {
+  const prev = current;
+  current = data;
+  const running = data.receiver==='running';
+  const hasData = Boolean(data.updatedAt);
+  const stale = running && hasData && Date.now()-Date.parse(data.updatedAt)>14000;
+  const ready = running && hasData && !stale;
+  if (sessionPin!==(data.pin || '')) {
+    sessionPin=data.pin || '';
+    hiddenPin = false;
+    $('copyStatus').textContent='';
+    if (sessionPin) { samples.length = 0; resetFilters(); }
+  }
+  if (ready && (!prev?.updatedAt || !prev?.pin)) hiddenPin=true;
+  if (running) document.querySelector('[name=channel][value="'+data.mode+'"]').checked = true;
+  $('status').className = 'status' + (stale ? ' stale' : running ? ' running' : '');
+  $('statusText').textContent = !running ? '未开启' : stale ? '等待重连' : ready ? '已连接' : '等待配对';
+  $('start').disabled = running || busy;
+  $('stop').disabled = !running || busy;
+  $('start').hidden = running;
+  $('stop').hidden = !running;
+  $('mode').disabled = running || busy;
+  $('pairbox').hidden = !running;
+  $('export').disabled = !hasData;
+  $('address').textContent = data.mode==='local' ? '同机地址可留空' :
+    '电脑地址\n'+(data.addresses || []).map(host=>host+(data.port===18920?'':':'+data.port)).join('\n');
+  $('lastSeen').textContent = hasData ? (running?'更新于 ':'上次接收 ')+time(data.updatedAt) : '';
+  $('error').textContent = data.error || '';
+  if (running) {
+    document.querySelector('[name=profile][value="'+(data.advanced?'advanced':'stats')+'"]').checked = true;
+    $('confirmLogs').checked = false;
+  }
+  const sent = data.advanced ? data.advanced.reportAt || data.advanced.screenshotAt || data.advanced.layoutAt : data.lifecycle;
+  const step = !running ? 0 : !ready ? 1 : !sent ? 2 : 3;
+  ['step1','step2','step3'].forEach((id,i)=>{
+    $(id).className = i<step?'done':i===step?'active':'';
+    if (i===step) $(id).setAttribute('aria-current','step');
+    else $(id).removeAttribute('aria-current');
+  });
+  showCode();
+  showScope();
+  renderProfile();
+  if ($('monitor').hidden) {
+    $('welcomeTitle').textContent = running ? '在 OCE 中输入配对码' : '连接酒馆，查看运行表现';
+    $('welcomeText').textContent = running ? '打开酒馆扩展里的「酒馆超频引擎」，进入「TW 互联」完成配对。' :
+      '同一台电脑上打开酒馆，选择「仅本机」。从手机发送时，选择「同一网络」。';
+    return;
+  }
+  $('connection').textContent = !running ? '已停止接收 · 保留上次结果' : stale ? '数据已中断 · 显示上次接收值' : '自动刷新 · ' + time(data.updatedAt);
+  renderPerformance(data);
+  const life=data.lifecycle;
+  $('filters').hidden = $('limits').hidden = !life;
+  $('count').textContent = life ? life.rows.length+' 个页面' : '';
+  $('meta').replaceChildren(...(life ? [
+    '采样于 ' + (time(life.sampledAt) || '未知时间'),
+    life.durationMs == null ? '时长未知' : fmt(life.durationMs / 1000) + ' 秒',
+    '可观测 ' + life.totals.observed,'不可读 ' + life.totals.unavailable,'有提示 ' + life.totals.flagged,
+  ].map(item=>el('span','',item)) : []));
+  if (!prev?.updatedAt || !life || JSON.stringify(prev.lifecycle) !== JSON.stringify(life)) drawRows();
+}
+function factColumn(r,live) {
+  const info = live ? (r.access==='observed'?r:null) : r.access==='unavailable'?null:r.declared;
+  const box=el('div',live?'side live':'side');
+  const name=el('h3','');
+  const ic=el('i','',live?'\ue9d9':'\ue943');
+  ic.setAttribute('aria-hidden','true');
+  name.append(ic,live?'运行观测':'代码声明');
+  box.append(name);
+  if (!info) {
+    box.append(el('p','caption',live?'此页面当前无法观测。':'没有可读的内联脚本。'));
+    return box;
+  }
+  const reading=el('div','reading');
+  reading.append(el('strong','',ms(info.minPeriodMs)),el('small','',live?'新定时最短周期':'声明最短周期'));
+  const clean = live ? {observed:'已见清理',pending:'仍有定时器',unknown:'未观测到'}[r.cleanup] :
+    info.hasCleanup===true?'有清理调用':info.hasCleanup===false?'未见清理调用':'未知';
+  const pairs = [
+    [live?'新定时器':'定时器',info.intervals+' 个'],
+    ['动画循环',info.rafLoops+' 组'],
+    [live?'新延时任务':'递归延时',info.timeouts+' 个'],
+    ['清理',clean],
+  ];
+  const dl=el('div','pairs');
+  for (const [k,v] of pairs) {
+    const pair=el('div','');pair.append(el('span','',k),el('b','',v));dl.append(pair);
+  }
+  box.append(reading,dl);
+  return box;
+}
+function drawRows() {
+  const all=current?.lifecycle?.rows || [];
+  const matches=all.filter(r=>(!$('floor').value || String(r.floor).includes($('floor').value.trim().replace(/^#/,''))) &&
+    (!$('access').value || r.access===$('access').value) && (!$('state').value || r.state===$('state').value) &&
+    (!$('flag').value || r.flags.includes($('flag').value)));
+  matches.sort((a,b)=>hints(b).length-hints(a).length || (b.maxTaskMs||0)-(a.maxTaskMs||0));
+  $('rows').replaceChildren(...matches.map((r,index)=>{
+    const tr=el('tr',''),td=el('td',''),detail=el('details','');
+    detail.open=index===0;
+    const head=el('summary','summary');
+    const title=el('div','floor-title');
+    title.append(el('b','','#'+r.floor+' 楼'),el('span','tag','页面 '+(r.frame+1)+' · '+labels[r.state]+' · '+labels[r.access]));
+    const tips=hints(r);
+    const tags=el('div','badges');
+    if(!tips.length) tags.append(el('span','badge neutral',r.access==='unavailable'?'信息不足':r.access==='static'?'仅检查代码':'本次未见异常'));
+    for (const key of tips) tags.append(el('span','badge',recommendations[key][0]));
+    const arrow=el('i','chevron','\ue70d');arrow.setAttribute('aria-hidden','true');tags.append(arrow);
+    head.append(title,tags);
+    const dual=el('div','dual');
+    dual.append(factColumn(r,false),factColumn(r,true));
+    detail.append(head,dual);
+    if (r.access==='observed') {
+      const task=el('div','advice');
+      task.append(el('span','caption','最长任务'),el('b',r.maxTaskMs>=50?'warn':'',ms(r.maxTaskMs)),
+        el('span','caption','长帧回调'),el('b','',r.calls+' 次'));
+      detail.append(task);
+    }
+    if (tips.length) {
+      const advice=el('div','advice');
+      const ic=el('i','','\ue946');ic.setAttribute('aria-hidden','true');
+      advice.append(ic,el('strong','','建议'),el('span','',tips.map(key=>recommendations[key][1]).join(' ')));
+      detail.append(advice);
+    }
+    td.append(detail);tr.append(td);return tr;
+  }));
+  $('empty').hidden=matches.length>0;
+  $('empty').textContent=all.length ? '没有匹配的楼层。请修改楼层号或重置筛选。' :
+    current?.lifecycle ? '本次体检未找到内嵌页面。把目标楼层滚入视口后重新扫描。' :
+    '在 OCE「前端体检」中完成扫描，点击「发送至 TW」查看结果。';
+  const n=['access','state','flag'].filter(id=>$(id).value).length;
+  $('filter').lastChild.textContent=n?'筛选 · '+n:'筛选';
+}
+function resetFilters() {
+  for (const id of ['floor','access','state','flag']) $(id).value='';
+  drawRows();
+}
+async function refresh() {
+  const id=++request;
+  try {
+    const data=await post('state');
+    if (id===request) render(data);
+  } catch {
+    if(id!==request)return;
+    $('status').className='status error';
+    $('statusText').textContent='窗口离线';
+    $('error').textContent='控制服务已关闭，请重新启动电脑诊断台。';
+  }
+}
+async function changeReceiver(start) {
+  if(busy)return;
+  busy=true;
+  $('start').disabled=$('stop').disabled=$('mode').disabled=$('profile').disabled=true;
+  try {
+    await post(start?'start':'stop', start?{mode:mode(),profile:isAdvanced()?'advanced':'stats',confirmLogs:$('confirmLogs').checked}:{});
+  } catch(error) { $('error').textContent=error.message; }
+  finally { busy=false;await refresh(); }
+}
+$('profile').onchange=()=>{ $('confirmLogs').checked=false;if(current)render(current);else renderProfile(); };
+$('confirmLogs').onchange=renderProfile;
+$('mode').onchange=showScope;
+$('refresh').onclick=refresh;
+$('start').onclick=()=>changeReceiver(true);
+$('stop').onclick=()=>changeReceiver(false);
+$('reveal').onclick=()=>{hiddenPin=!hiddenPin;showCode();};
+$('copy').onclick=async()=>{
+  try {await navigator.clipboard.writeText(sessionPin);$('copyStatus').textContent='已复制配对码';}
+  catch {$('copyStatus').textContent='请手动复制配对码';}
+};
+$('exit').onclick=async()=>{
+  try {
+    await post('exit');
+    clearInterval(ticker);
+    window.close();
+    document.body.textContent='已停止接收，可以关闭此窗口。';
+  } catch(error) { $('error').textContent=error.message; }
+};
+$('export').onclick=async()=>{
+  try {
+    const blob=await post('export');
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download='oce-lifecycle-snapshot.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  } catch(error) { $('error').textContent=error.message; }
+};
+$('filter').onclick=()=>{
+  $('filterBar').hidden=!$('filterBar').hidden;
+  $('filter').setAttribute('aria-expanded',String(!$('filterBar').hidden));
+};
+$('clear').onclick=resetFilters;
+for(const id of ['floor','access','state','flag']) $(id).addEventListener(id==='floor'?'input':'change',drawRows);
+window.addEventListener('resize',drawTrend);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+refresh();
+const ticker=setInterval(refresh,2500);
+</script>
+</body></html>

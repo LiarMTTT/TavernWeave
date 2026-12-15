@@ -197,6 +197,13 @@ export async function startTwOceReceiverHub({
   abPhaseDurationMs = 1500,
   onArtifactSaved = null,
   quiet = false,
+  host = '0.0.0.0',
+  persistSessionFile = true,
+  persistTelemetrySnapshot = true,
+  statsOnly = false,
+  allowArtifacts = true,
+  allowCommands = true,
+  sanitizePerfMetrics = null,
 } = {}) {
   const cleanPin = String(pin).trim();
   if (!/^\d{6}$/.test(cleanPin)) {
@@ -260,6 +267,7 @@ export async function startTwOceReceiverHub({
       sendJson(res, 200, {
         ok: true,
         service: 'tw-oce-hub',
+        ...(statsOnly ? { statsOnly: true } : {}),
         scopeNotice: CLOUD_ST_BOUNDARY_NOTE,
       });
       return;
@@ -268,28 +276,47 @@ export async function startTwOceReceiverHub({
     if (req.method === 'POST' && p === '/oce-hub/ingest') {
       try {
         const body = await readJsonBody(req);
+        if (statsOnly) {
+          const metrics = sanitizePerfMetrics?.(body.perfMetrics) || {};
+          if (!Object.keys(metrics).length) {
+            sendJson(res, 400, { ok: false, error: 'No supported metrics' });
+            return;
+          }
+          // A heartbeat without an FPS reading means the tab is hidden or still warming up.
+          if ('domMesCount' in metrics && !('fps' in metrics)) delete hubState.perfMetrics.fps;
+          Object.assign(hubState.perfMetrics, metrics);
+        } else {
+          if (body.environment) Object.assign(hubState.environment, body.environment);
+          if (body.perfMetrics) Object.assign(hubState.perfMetrics, body.perfMetrics);
+        }
         hubState.lastSeenAt = new Date().toISOString();
-        if (body.environment) Object.assign(hubState.environment, body.environment);
-        if (body.perfMetrics) Object.assign(hubState.perfMetrics, body.perfMetrics);
-        if (body.hookHealth) Object.assign(hubState.hookHealth, body.hookHealth);
-        if (Array.isArray(body.events)) {
+        // Sending a floor report is independent of frame-rate sampling.
+        if (Number.isFinite(body.perfMetrics?.fps) && body.perfMetrics.fps >= 0) {
+          hubState.fpsAt = hubState.lastSeenAt;
+        } else if (Number.isFinite(body.perfMetrics?.domMesCount)) {
+          hubState.fpsAt = null;
+        }
+        if (!statsOnly && body.hookHealth) Object.assign(hubState.hookHealth, body.hookHealth);
+        if (!statsOnly && Array.isArray(body.events)) {
           hubState.logs.push(...body.events);
           if (hubState.logs.length > 2000) {
             hubState.logs.splice(0, hubState.logs.length - 2000);
           }
         }
 
-        // Write live snapshot to outDir
-        fs.writeFileSync(
+        // Persist only the allowlisted snapshot in the desktop console.
+        if (persistTelemetrySnapshot) fs.writeFileSync(
           path.join(outDir, 'latest-telemetry.json'),
-          JSON.stringify({
-            updatedAt: hubState.lastSeenAt,
-            scopeNotice: CLOUD_ST_BOUNDARY_NOTE,
-            environment: hubState.environment,
-            perfMetrics: hubState.perfMetrics,
-            hookHealth: hubState.hookHealth,
-            recentLogs: hubState.logs.slice(-120),
-          }, null, 2),
+          JSON.stringify(statsOnly
+            ? { updatedAt: hubState.lastSeenAt, perfMetrics: hubState.perfMetrics }
+            : {
+              updatedAt: hubState.lastSeenAt,
+              scopeNotice: CLOUD_ST_BOUNDARY_NOTE,
+              environment: hubState.environment,
+              perfMetrics: hubState.perfMetrics,
+              hookHealth: hubState.hookHealth,
+              recentLogs: hubState.logs.slice(-120),
+            }, null, 2),
           'utf8',
         );
 
@@ -298,11 +325,11 @@ export async function startTwOceReceiverHub({
           if (!quiet) {
             console.log(`\n🟢 [TW-OCE] 已成功配对实机设备: ${hubState.environment.platform || ''} | ${hubState.environment.viewport || ''} | SillyDroid=${Boolean(hubState.environment.sillyDroidDetected)}`);
           }
-          if (autoScreenshot) enqueueCommand('capture_screenshot');
-          if (autoAb) enqueueCommand('run_ab_compare', { phaseDurationMs: abPhaseDurationMs });
+          if (allowCommands && !statsOnly && autoScreenshot) enqueueCommand('capture_screenshot');
+          if (allowCommands && !statsOnly && autoAb) enqueueCommand('run_ab_compare', { phaseDurationMs: abPhaseDurationMs });
         }
 
-        const cmds = hubState.commandQueue.splice(0, hubState.commandQueue.length);
+        const cmds = statsOnly || !allowCommands ? [] : hubState.commandQueue.splice(0, hubState.commandQueue.length);
         sendJson(res, 200, { ok: true, commands: cmds });
       } catch (err) {
         sendJson(res, 400, { ok: false, error: err.message });
@@ -311,6 +338,7 @@ export async function startTwOceReceiverHub({
     }
 
     if (req.method === 'POST' && p === '/oce-hub/artifact') {
+      if (statsOnly || !allowArtifacts) { sendJson(res, 403, { ok: false, error: 'Artifacts disabled' }); return; }
       try {
         const body = await readJsonBody(req);
         const kind = String(body.kind || 'unknown');
@@ -336,7 +364,7 @@ export async function startTwOceReceiverHub({
       sendJson(res, 200, {
         ok: true,
         scopeNotice: CLOUD_ST_BOUNDARY_NOTE,
-        pin: cleanPin,
+        ...(statsOnly || !persistSessionFile ? {} : { pin: cleanPin }),
         port: hubState.port,
         outDir,
         lastSeenAt: hubState.lastSeenAt,
@@ -349,6 +377,7 @@ export async function startTwOceReceiverHub({
     }
 
     if (req.method === 'POST' && p === '/oce-hub/command') {
+      if (statsOnly || !allowCommands) { sendJson(res, 403, { ok: false, error: 'Commands disabled' }); return; }
       try {
         const body = await readJsonBody(req);
         const entry = enqueueCommand(String(body.command || ''), body.args || {});
@@ -364,7 +393,7 @@ export async function startTwOceReceiverHub({
 
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(port, '0.0.0.0', () => {
+    server.listen(port, host, () => {
       const addr = server.address();
       hubState.port = typeof addr === 'object' && addr ? addr.port : port;
       resolve();
@@ -372,16 +401,18 @@ export async function startTwOceReceiverHub({
   });
 
   const lanNets = listLocalLanIpv4Subnets();
-  fs.writeFileSync(
-    path.join(outDir, 'active-hub-session.json'),
-    JSON.stringify({
-      pin: cleanPin,
-      port: hubState.port,
-      lanIps: lanNets.map((n) => n.address),
-      startedAt: new Date().toISOString(),
-    }, null, 2),
-    'utf8',
-  );
+  if (persistSessionFile) {
+    fs.writeFileSync(
+      path.join(outDir, 'active-hub-session.json'),
+      JSON.stringify({
+        pin: cleanPin,
+        port: hubState.port,
+        lanIps: lanNets.map((n) => n.address),
+        startedAt: new Date().toISOString(),
+      }, null, 2),
+      'utf8',
+    );
+  }
 
   if (!quiet) {
     console.log('======================================================================');
@@ -391,7 +422,7 @@ export async function startTwOceReceiverHub({
     console.log(`🔢 6 位数字配对 PIN 码 :  ${cleanPin}`);
     console.log(`📶 本机局域网 IP       :  ${lanNets.map((n) => `${n.address}:${hubState.port}`).join(' , ') || `127.0.0.1:${hubState.port}`}`);
     console.log(`📂 截图与诊断输出目录  :  ${outDir}`);
-    console.log('👉 在手机酒馆点开右上角「📡 日志」填入上方 6 位 PIN 码即可直连（免装后端插件）');
+    console.log('👉 在 OCE 的「TW 互联 → 高级调试工具」允许配对日志接收器，按提示输入配对码。跨设备还需填电脑地址。');
     console.log('======================================================================');
   }
 

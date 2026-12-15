@@ -75,7 +75,7 @@ environment. Keep first render, swipe/edit rerender, chat switch, control-center
 and media activation as separate scenarios. Never manufacture samples from static
 file size or Node execution time.
 
-When evaluating live multi-hundred-floor DOM bloat, scrolling FPS, main-thread blocking (TBT), or Android thermal throttling (`thermalStatus`) on a real phone/SillyDroid or local PC with `ST-Overclocking Engine` (`OCE`), use `$sillytavern-runtime-debug` and its [OCE 6-digit PIN LAN debug & thermal A/B guide](../sillytavern-runtime-debug/references/oce-lan-pin-debug.md) to capture before/after **OCE ON vs Native ST (OCE OFF)** A/B reports (`latest-ab-report.json` / `.md`) over the **same Wi-Fi / LAN** (note: Cloud SillyTavern does not support live PIN pairing; use OCE's exported sanitized `.json` bundle instead).
+For ST-Overclocking Engine (OCE) 0.6.0 use [$sillytavern-runtime-debug](../sillytavern-runtime-debug/SKILL.md) and the [desktop console](../sillytavern-runtime-debug/references/oce-lan-pin-debug.md). Daily statistics pair live frame rates with manually sent floor reports. Separate declared loops from observed work. Advanced debugging can receive logs, layout screenshots and OCE on/off reports. Obtain consent for each collection, save edits and compare the same scenario on the same device. Treat a thermal load score as an estimate. Only a real device reading can establish thermal state. Record missing measurements as unknown.
 
 ## Diagnose ownership before optimization
 

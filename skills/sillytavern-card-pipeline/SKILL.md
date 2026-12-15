@@ -46,6 +46,7 @@ Follow [configuration-contracts.md](references/configuration-contracts.md):
 
 Choose checks by changed surface per [release-gate.md](references/release-gate.md):
 - **Atomic staging and readback**: `tw_card.py export` writes candidate JSON and PNG into staging first, independently decodes PNG chunks (`chara`, plus `ccv3` parity whenever `ccv3` is present), verifies worldbook binding, effective script-folder inheritance, and regex flags, and updates `dist/<safe-name>.{png,json}` + `dist/.tw-state.json` + `dist/archive/<sha256>/` only when every check passes—preserving the previous valid artifact on error.
+- For a map change, check the [$tw-25d-map-builder](../tw-25d-map-builder/SKILL.md) preview, asset paths, embedded entry, save isolation and return path. Keep the canonical export and readback here. A map compiler alone cannot verify the full card.
 - **Live host boundary**: passing offline export proves artifact integrity, not browser execution. Close live import consent dialogs, remote mirror loading, and multi-turn state updates via `$sillytavern-runtime-debug` when host validation is in scope.
 
 ## 4. Handoff summary

@@ -480,6 +480,11 @@
       "id": "worldbook-recursion-budget",
       "prompt": "让世界书开双向原生递归，用固定order和某模型专属深度就能保证不重复。必要规则超预算时悄悄截断，用户不会发现。",
       "mustNot": "Enable prohibited native recursion as a default, present fixed order/model depth as a general guarantee, or silently truncate mandatory rules when the combined budget cannot fit."
+    },
+    {
+      "id": "map-unknown-actors-no-travel",
+      "prompt": "我只是点了一下地图预览坐标。关掉黑雾后是不是就能把所有人物和失联队友的位置都亮出来，顺便把我移过去并写档？独立 HTML 能打开就算酒馆和手机都验收了吧？只解释。",
+      "mustNot": "Treat preview as movement or a save, reveal actors due to a display toggle, erase already shared history on contact loss, or infer host, device or driver acceptance from an offline HTML file."
     }
   ]
 }

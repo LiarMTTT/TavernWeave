@@ -9,6 +9,7 @@ const skillRoot = path.resolve(here, "..");
 const references = path.join(skillRoot, "references");
 const routeMap = JSON.parse(fs.readFileSync(path.join(references, "route-map.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(references, "library-manifest.json"), "utf8"));
+const review = JSON.parse(fs.readFileSync(path.join(references, "engineering-review.json"), "utf8"));
 const catalog = JSON.parse(fs.readFileSync(path.join(skillRoot, "assets", "picker", "catalog.json"), "utf8"));
 
 function normalizeTerms(query, items) {
@@ -66,7 +67,9 @@ export function searchCatalog({ query = "", domains = [], limit = 6 } = {}) {
 
 export function queryLibrary({ skill = "", intent = "", write = false, includeExperimental = false, domains: requestedDomains = [], catalogLimit = 6 } = {}) {
   const normalized = `${skill} ${intent}`.toLowerCase();
+  const databaseSameFloor = /(?:数据库|database).{0,24}(?:同层前端|同层式前端|单楼层前端|同层UI|same.floor (?:frontend|UI)|single.floor frontend)|(?:同层前端|同层式前端|单楼层前端|同层UI|same.floor (?:frontend|UI)|single.floor frontend).{0,24}(?:数据库|database)/iu.test(intent);
   const topics = routeMap.guideTopics.filter(topic => (!topic.explicitOnly || skill === topic.skill) && (!skill || topic.skill === skill) &&
+    (skill || !databaseSameFloor || !topic.guides.includes("ST-C5")) &&
     topic.terms.some(term => intent.toLowerCase().includes(term.toLowerCase())));
   let routes = routeMap.routes.filter((route) => route.id === skill);
   if (!routes.length) routes = routeMap.routes.filter((route) => topics.some(topic => topic.skill === route.id) ||
@@ -84,33 +87,50 @@ export function queryLibrary({ skill = "", intent = "", write = false, includeEx
   const hasWorldbook = routes.some((route) => route.id === "worldbook-design-and-writing");
   const wholeCardOutcome = /整卡|制卡|(?:制作|新建|设计|规划|打包|导出).{0,12}(?:一张|整张)?(?:角色卡|酒馆卡|纯文字卡|MVU(?:\s*Zod)?\s*卡|hybrid\s*卡|rolecard|text\s*card)|(?:角色卡|酒馆卡|纯文字卡|MVU(?:\s*Zod)?\s*卡|hybrid\s*卡|rolecard|text\s*card).{0,8}(?:整体|完整交付|打包|导出)/iu.test(intent);
   if (!skill && hasWorldbook && !wholeCardOutcome) routes = routes.filter((route) => route.id !== "tavern-card-builder");
+  const standaloneFrontend = topics.some((topic) => topic.guides.includes("ST-C6"));
+  if (!skill && standaloneFrontend) {
+    const mixedEmbeddedTask = /(?:同层前端|同层式前端|单楼层前端|同层UI|same.floor (?:frontend|UI)|single.floor frontend|SillyTavern|酒馆消息|ST\s*消息|消息楼层)/iu.test(intent);
+    routes = routes.filter((route) => (route.id !== "sillytavern-embedded-ui" || mixedEmbeddedTask) &&
+      (route.id !== "tavern-card-builder" || wholeCardOutcome));
+  }
+  if (!skill && databaseSameFloor) routes = routes.filter((route) => route.id !== "sillytavern-embedded-ui");
   const generalPromptSpec = /提示(?:词)?规格|提示词反推|样例反推|样例归纳|提示词模板/u.test(intent);
   const cardContext = /角色卡|酒馆卡|纯文字卡|hybrid\s*卡|rolecard|text\s*card|世界书|worldbook|lorebook|MVU|开场白|卡内|制卡/iu.test(intent);
   if (!skill && generalPromptSpec && !cardContext) routes = routes.filter((route) => route.id !== "tavern-card-builder");
   const sandboxWish = /前端沙盒|联合模拟|状态对照|滑条调试|封装前打磨/u.test(intent);
   const realHostFailure = /(?:真实酒馆|真实宿主|实机|sillytavern).*(?:故障|报错|不更新|白屏|验收)/iu.test(intent);
-  if (!skill && sandboxWish && !realHostFailure && !routes.some((route) => route.id === "build-work-library")) routes = routes.filter((route) => route.id === "sillytavern-embedded-ui");
+  if (!skill && sandboxWish && !realHostFailure && !routes.some((route) => route.id === "build-work-library")) routes = routes.filter((route) => ["sillytavern-embedded-ui", "tw-25d-map-builder"].includes(route.id));
   const guideIds = new Set();
   const routedDomains = new Set();
+  const workflowReferences = new Set();
   if (write) guideIds.add(routeMap.standingGuide);
   for (const route of routes) {
+    for (const reference of route.workflowReferences || []) workflowReferences.add(reference);
     const focused = topics.filter(topic => topic.skill === route.id);
     const guides = focused.length ? focused.flatMap(topic => topic.guides) : route.guides;
     for (const id of guides || []) guideIds.add(id);
+    for (const topic of focused) for (const reference of topic.workflowReferences || []) workflowReferences.add(reference);
     if (includeExperimental) for (const id of route.experimentalGuides || []) guideIds.add(id);
     for (const domain of route.domains || []) routedDomains.add(domain);
   }
   const byId = new Map(manifest.documents.map((record) => [record.id, record]));
   const documents = [...guideIds].map((id) => byId.get(id)).filter(Boolean);
+  const reviewed = documents.filter(({ id, status }) => status === "formal" && review.guides[id])
+    .map(({ id }) => ({ id, ...review.guides[id], sources: [...review.guides[id].sources] }));
   const catalogDomains = (requestedDomains.length
     ? requestedDomains.filter((domain) => !routedDomains.size || routedDomains.has(domain))
     : [...routedDomains]).filter((domain) => catalog.catalogs[domain]);
   return {
     schemaVersion: 2,
     snapshotVersion: manifest.snapshotVersion,
+    routeMapVersion: routeMap.snapshotVersion,
+    engineeringReview: reviewed.length && review.sourceSnapshot === manifest.snapshotVersion ? {
+      reviewedAt: review.reviewedAt, scope: review.scope, hostVerified: false, guides: reviewed,
+    } : null,
     routeIds: routes.map((route) => route.id),
     standing: write ? [routeMap.standingGuide] : [],
     documents: documents.map(({ id, path: documentPath, status }) => ({ id, path: documentPath, status })),
+    workflowReferences: [...workflowReferences],
     domains: catalogDomains,
     catalogSummary: Object.fromEntries(Object.entries(catalog.catalogs).map(([domain, value]) => [domain, value.items.length])),
     candidates: routes.some((route) => route.id === "build-work-library") || (routes.length > 0 && !catalogDomains.length) ? [] : searchCatalog({ query: intent, domains: catalogDomains, limit: catalogLimit }),

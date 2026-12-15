@@ -16,6 +16,14 @@ SPEC = importlib.util.spec_from_file_location("build_plugin_packages", SCRIPT)
 packager = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(packager)
 
+OCE_FILES = {
+    "skills/sillytavern-runtime-debug/scripts/oce-console.mjs": b"// OCE console fixture\n",
+    "skills/sillytavern-runtime-debug/scripts/oce-console.cmd": b"@echo off\nrem OCE console fixture\n",
+    "skills/sillytavern-runtime-debug/scripts/oce-console.html": b"<!doctype html><title>OCE fixture</title>\n",
+    "skills/sillytavern-runtime-debug/scripts/oce-lan-bridge.mjs": b"// OCE LAN bridge fixture\n",
+    "skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md": b"# OCE LAN PIN fixture\n",
+}
+
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -79,6 +87,19 @@ class PackageTests(unittest.TestCase):
         git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "fixture")
         return git(self.repo, "rev-parse", "HEAD")
 
+    def add_oce_fixture(self):
+        skill = "sillytavern-runtime-debug"
+        target = self.repo / "skills" / skill / "SKILL.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f"# {skill}\n", encoding="utf-8")
+        self.install["skills"] = sorted([*self.install["skills"], skill])
+        self.install["skillCount"] = len(self.install["skills"])
+        for relative, data in OCE_FILES.items():
+            target = self.repo / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        self.install["requiredPaths"].extend(OCE_FILES)
+
     def test_build_uses_committed_bytes_and_separate_manifests(self):
         commit = git(self.repo, "rev-parse", "HEAD")
         (self.repo / "README.md").write_text("uncommitted replacement\n", encoding="utf-8")
@@ -96,13 +117,50 @@ class PackageTests(unittest.TestCase):
             self.assertIn(packager.ROOT + packager.MANIFESTS["Codex"], codex.namelist())
             self.assertNotIn(packager.ROOT + packager.MANIFESTS["Claude-ZCode"], codex.namelist())
             self.assertIn(packager.ROOT + packager.MANIFESTS["Claude-ZCode"], claude.namelist())
+            self.assertNotIn(packager.ROOT + "plugin.json", claude.namelist())
+            portable = json.loads(codex.read(packager.ROOT + "plugin.json"))
+            legacy = json.loads(codex.read(packager.ROOT + packager.MANIFESTS["Codex"]))
+            self.assertEqual(portable["$schema"], "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
+            self.assertEqual(set(portable), {"$schema", "name", "version", "description", "author", "extensions"})
+            for field in ("name", "version", "description", "author"):
+                self.assertEqual(portable[field], legacy[field])
+            self.assertEqual(portable["extensions"], {"com.openai": {
+                "interface": legacy["interface"],
+                "onboardingSkill": legacy["extensions"]["com.openai"]["onboardingSkill"],
+            }})
+        inventory = json.loads((self.output / "archive-inventory.json").read_text(encoding="utf-8"))
+        generated = [item for item in inventory["Codex"] if item["gitBlob"] is None]
+        self.assertEqual([item["path"] for item in generated], ["plugin.json"])
+        self.assertEqual(generated[0]["derivedFrom"], packager.MANIFESTS["Codex"])
         marketplace = json.loads((self.output / "TavernWeave-ZCode-marketplace-v1.9.1.json").read_text(encoding="utf-8"))
-        self.assertEqual(marketplace["plugins"][0]["source"]["sha256"],
-                         receipt["archives"]["Claude-ZCode"]["sha256"])
-        self.assertIn("/v1.9.1/", marketplace["plugins"][0]["source"]["url"])
+        self.assertEqual(marketplace["plugins"][0]["source"], {
+            "source": "github", "repo": "LiarMTTT/TavernWeave", "ref": "v1.9.1",
+        })
+        self.assertIn(receipt["archives"]["Claude-ZCode"]["sha256"] + "  " + claude_zip.name,
+                      (self.output / "SHA256SUMS.txt").read_text(encoding="utf-8"))
         self.assertEqual(len((self.output / "SHA256SUMS.txt").read_text().splitlines()), 3)
         with self.assertRaisesRegex(ValueError, "already exists"):
             packager.build(self.repo, commit, self.output)
+
+    def test_oce_debug_payload_uses_declared_committed_bytes(self):
+        self.add_oce_fixture()
+        self.save_manifests()
+        commit = self.commit()
+        # A candidate edit after the fixture commit must not leak into either ZIP.
+        (self.repo / "skills/sillytavern-runtime-debug/scripts/oce-console.mjs").write_bytes(b"uncommitted edit\n")
+        packager.build(self.repo, commit, self.output)
+        for host in ("Codex", "Claude-ZCode"):
+            archive = self.output / f"TavernWeave-{host}-v1.9.1.zip"
+            with self.subTest(host=host), zipfile.ZipFile(archive) as bundle:
+                manifest = json.loads(bundle.read(packager.ROOT + "tavernweave-install-manifest.json"))
+                self.assertTrue(OCE_FILES.keys() <= set(manifest["requiredPaths"]))
+                for relative, expected in OCE_FILES.items():
+                    self.assertEqual(bundle.read(packager.ROOT + relative), expected, relative)
+
+    def test_portable_manifest_never_silently_loses_host_settings(self):
+        self.codex["extensions"]["com.openai"]["hooks"] = "./hooks/hooks.json"
+        with self.assertRaisesRegex(ValueError, "unmapped Codex"):
+            packager.codex_portable_manifest(self.codex)
 
     def test_claude_plugin_components_ship_only_in_claude_zip(self):
         for name in ("hooks/hooks.json", "hooks/session-start-front-door.mjs", "agents/tavernweave.md"):
@@ -189,6 +247,7 @@ class PackageTests(unittest.TestCase):
             packager.build(self.repo, commit, self.base / "stale-package")
 
     def test_antigravity_plugin_zips_are_built_and_localized(self):
+        self.add_oce_fixture()
         self.install["codexSkillLanguages"] = ["zh-CN", "en"]
         for script in packager.CODEX_LOCALE_FILES:
             (self.repo / script).write_bytes(b"# validator\n")
@@ -271,6 +330,10 @@ class PackageTests(unittest.TestCase):
         self.assertIn("Antigravity-en", receipt["archives"])
         with zipfile.ZipFile(self.output / "TavernWeave-Antigravity-v1.9.1.zip") as zh_zip, \
                 zipfile.ZipFile(self.output / "TavernWeave-Antigravity-en-v1.9.1.zip") as en_zip:
+            for language, bundle in (("zh-CN", zh_zip), ("en", en_zip)):
+                for relative, expected in OCE_FILES.items():
+                    with self.subTest(language=language, path=relative):
+                        self.assertEqual(bundle.read(packager.ROOT + relative), expected)
             self.assertIn(packager.ROOT + "plugin.json", zh_zip.namelist())
             self.assertIn(packager.ROOT + "build-receipt.json", zh_zip.namelist())
             self.assertIn(packager.ROOT + "build-receipt.json", en_zip.namelist())

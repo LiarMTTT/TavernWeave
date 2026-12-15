@@ -93,7 +93,7 @@ SillyTavern 群聊（Group Chat）是在普通单聊基础上扩展的多角色�
 | **Manual（手动）** | 用户从菜单选择或 `/trigger <名字>` 命令 | 完全人工控制 |
 | **Natural Order（自然顺序）** | 三步算法：@提及 → Talkativeness → 随机兜底 | 模拟真实对话 |
 | **List Order（列表顺序）** | 按成员列表从上到下依次轮换 | 有序轮转 |
-| **Pooled Order（池化顺序）** | 从本轮未发言成员中随机选一；全员发言后重置 | 确保每轮不重复 |
+| **Pooled Order（池化顺序）** | 优先从最近一条用户消息后尚未发言的成员中随机选一；若全员已发言，则从排除上一位发言者的成员中随机选 | 多角色轮流发言（详见第 9 节） |
 
 来源：docs.sillytavern.app/usage/core-concepts/groupchats
 适用版本：v1.12.0+
@@ -120,11 +120,11 @@ SillyTavern 群聊（Group Chat）是在普通单聊基础上扩展的多角色�
 **Step 3 — 随机兜底**
 
 - 若 Step 1 和 Step 2 均未激活任何成员，优先从 talkativeness > 0 的成员中随机选一位；若所有成员 talkativeness 均为 0，则从全部成员中随机选一位。
-- 注意：Natural Order 还有"防连续"机制：无论哪一步，上一条消息的发言者（bannedUser）均被排除，除非启用 "Allow Self Responses"（源码 `allowSelfResponses` 标志）。
+- 注意：Natural Order 的提及与 Talkativeness 两步会排除上一条消息的发言者（`bannedUser`），除非启用 "Allow Self Responses"。但若没有成员被激活，且可选成员的 Talkativeness 都为 0，随机兜底会从全部成员中抽取，可能再次选中上一位发言者；不要把“防连续”当作绝对保证。
 
-来源：docs.sillytavern.app/usage/core-concepts/groupchats + v1.14.0 源码 `activateNaturalOrder()`
+来源：docs.sillytavern.app/usage/core-concepts/groupchats + v1.14.0 源码；2026-12-15 复核 ST 1.19.1 固定提交 `82b64a45` 的 `public/scripts/group-chats.js:1143-1200`
 适用版本：v1.12.0+
-置信度：**high** `[文档·多源]` （兜底细节及 bannedUser 逻辑由 v1.14.0 运行时源码 `[运行时源码]` 补充确认）
+置信度：**high** `[文档·多源]` （`bannedUser` 排除范围与兜底例外由 ST 1.19.1 固定源码 `[运行时源码]` 确认；未做真机群聊复现）
 
 ---
 

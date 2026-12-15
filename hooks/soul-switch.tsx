@@ -21,7 +21,7 @@ export const register: Register = on => {
     const id = typeof e.text === 'string' ? soulOf(e.text) : null
     if (id) await update($, soul, () => id)
     return next(e)
-  })
+  }).catch(($, e, next) => next(e))
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)

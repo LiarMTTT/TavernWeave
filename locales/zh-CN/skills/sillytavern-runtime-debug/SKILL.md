@@ -25,19 +25,17 @@ description: "通过任意可用浏览器驱动，在真实 SillyTavern 运行�
 
 不绑定单一浏览器工具（内置浏览器、已连接用户浏览器、Playwright、WebDriver、CDP 均可），开工前先核实驱动支持本次所需能力：打开或连接目标酒馆页、枚举顶层文档与子框架、带框架归属采集控制台报错/警告、在顶层及同源 iframe 内执行只读 JS、读取属性/几何尺寸/计算样式、真实点击输入按键、切换窄屏视口及必要截图。缺某项能力时如实声明缺口，不用截图充当控制台无错证明，也不用顶层求值充当子 iframe 状态证明。
 
-### 同 Wi-Fi 6 位 PIN 码实机联调通道（联动 ST-Overclocking Engine / OCE）
+### ST-Overclocking Engine（OCE）电脑诊断台与 6 位配对码
 
-当目标环境位于手机或平板（尤其是 **SillyDroid** 安卓一体包或移动端浏览器）且已安装 `ST-Overclocking Engine`（`OCE`），不便直连桌面浏览器驱动或 USB `adb` 时，按 [OCE 同网 6 位 PIN 码实机联调与性能发热对比指南](references/oce-lan-pin-debug.md) 使用 `scripts/oce-lan-bridge.mjs` 在**同一 Wi-Fi / 局域网**下通过 **6 位数字 PIN 码**配对取证：
+目标已加载 OCE 0.6.0 时，可用 [OCE 电脑诊断台](references/oce-lan-pin-debug.md) 做日常统计和高级调试。没有 OCE 时继续用现有浏览器驱动排查。Windows 用户双击 `scripts/oce-console.cmd`。执行前把 `<skill-root>` 换成本技能目录，路径含空格时用引号括住完整脚本路径。第一条打开窗口，第二条仅输出本机入口，第三条读取最近一次保存的统计。
 
 ```powershell
-node <skill-root>/scripts/oce-lan-bridge.mjs serve --out-dir ./oce-debug-out --auto-screenshot --auto-ab
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action screenshot --out-dir ./oce-debug-out
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action ab-compare --out-dir ./oce-debug-out
+node <skill-root>/scripts/oce-console.mjs
+node <skill-root>/scripts/oce-console.mjs --no-open
+node <skill-root>/scripts/oce-console.mjs snapshot
 ```
 
-手机端无需安装后端插件，输 6 位 PIN 码即可回传脱敏运行日志（`latest-telemetry.json`）、实机视口 `.png` 画面截图与组件遮挡坐标表（`latest-screenshot.png`、`latest-layout-map.json`），以及 **OCE 开启 vs 原版酒馆** 的性能占用与安卓机身发热控制（`thermalStatus`）A/B 对比报告（`latest-ab-report.md`、`latest-ab-report.json`）。
-
-**适用范围硬边界**：6 位 PIN 码直连配对**仅支持同一局域网 / 同一 Wi-Fi（或同机 `localhost`）**；**云酒馆 / 公网远程部署暂不支持 PIN 码直连配对**（未内置公网穿透中继），遇到云酒馆排障请直接引导用户在 OCE 的 `📡 日志` 面板点击 **`📥 下载脱敏诊断包 (.json)`** 离线发送排查。
+窗口初始不接收数据。日常统计可选仅本机或可信同网，在 OCE → TW 互联输入配对码，跨设备另填电脑地址。由用户在「前端体检」点「发送至 TW」，分开看代码声明和实际观测。高级调试先停止当前接收，获准接收日志后重新配对，在 OCE 的「高级调试工具」允许配对日志接收器。截图和开关对比分别征得同意，在酒馆端点选。云酒馆没有公网中继，离线导出物先检查再分享。
 
 ## 2. 实时开发监听链路核验
 

@@ -77,6 +77,7 @@
   </div>
 </header>
 <div class="callout tip guide-editor-note"><b class="tag">教程收录说明 · 2026-09-24</b><p>Soul 是当前任务的可选教学／审查层。当前宿主能发现并实际调用 <code>activate-tavernweave-soul</code> 时才可用；全局 Front Door 属于可选配置，可帮助路由，不能代替调用证据。若仅在 TW 项目级安装，另一个工作根不保证可用。Soul 不改变所选主干、写入权限和验收要求。</p><p>以下 A 主干流程是从零且需要完整规划时的示例；接手续更、局部修改和排错可按已有项目直接进入对应 Skill。跨套检查按本文的只读示例开始；需要真实 ST 调试、媒体等其他能力时，逐项说清负责人和允许修改的范围。</p></div>
+<div class="callout tip guide-editor-note"><b class="tag">2026-12-15 · TW 3.x 同步核验</b><p>页首的 v1.3.0 是这份混搭指南的原始取样版本，保留用于识别历史方案；当前 TW 新建/接手卡以已安装的 <code>tavern-card-builder</code>、<code>sillytavern-card-pipeline</code> 与实际 <code>tw_card.py</code> 为准。下文 <code>forge</code>、<code>schema.ts</code>、<code>.cardrc.json</code> 属于外部 tavern-cards 的 B 主干，不能当作 TW 命令或文件布局。A 主干现在可用 <code>tw_card.py inspect</code> 先只读盘点裸卡，获批后 <code>unpack</code> 到新目录；只有要建可复用组件库时才转 <code>sillytavern-card-components</code>。宿主是否实际装好两套 Skill 与旧 B 工程是否兼容，仍须分别核实。</p></div>
 
 <div class="toc">
   <b>目录</b>
@@ -97,17 +98,17 @@
 <h2 id="s1">1. 三分钟上手：三条铁律 + 贴身模板</h2>
 
 <div class="callout danger"><b class="tag">铁律 1</b>
-<b>开工先报主干。</b>两套 skill 都监听「角色卡 / 世界书」关键词。每个项目开工的第一句话必须是「项目主干声明」（模板见 §7），否则 Agent 只能靠描述猜，猜错一次就会混账。
+<b>开工先核对主干。</b>先看是否已有工程、卡包和明确选定的主干；有就沿用。初次混搭或来路不明时，可以用§7的「项目主干声明」讲清谁改源码、谁打包；普通 TW 制卡愿望也可直接描述目标，由当前 Skill 判断入口，不要求背口令。
 </div>
 <div class="callout danger"><b class="tag">铁律 2</b>
-<b>一项目一事实来源。</b>B 主干记在 <code>design-spec.md + 创作规划.yaml + tavern-cards-state.json</code>；A 主干记在「创作权威」文档。同一张卡绝不双记账——想换体系就单向迁移，不做并行维护。
+<b>一项目一套维护来源。</b>B 主干沿用它的 <code>design-spec.md + 创作规划.yaml + tavern-cards-state.json</code>；当前 A 主干用 <code>card.json</code> 管卡配置、<code>worldbook/manifest.json</code> 管条目配置、<code>NEXT.md</code> 记创作决定和续接。不要为同一张卡另建一份互相冲突的规划；要换主干先明确迁移范围。
 </div>
 <div class="callout danger"><b class="tag">铁律 3</b>
 <b>验收只能你亲口说。</b>无论哪套管线，「验收通过 / driver-accepted / 授权打包」永远由你本人说出，Agent 只能递交证据和等待。
 </div>
 
 <div class="callout tip"><b class="tag">贴身模板</b>
-每次开工把这段话发给 Agent（按实际选择改 3 行），可以挡掉 90% 的路由冲突：
+初次混搭或主干不明时可把这段话发给 Agent（按实际项目改写）；已有明确主干的项目直接续接：
 <div class="prompt"><span class="who">你说</span>【项目主干声明】本项目《XX》：
 1) 主干：B 管线（tavern-design → tavern-cards → tavern-ui + forge CLI）。
 2) 唯一事实来源：cards/XX/ 下的 design-spec.md、创作规划.yaml、tavern-cards-state.json。
@@ -169,9 +170,10 @@ flowchart TD
   Q3 -- "TavernWeave 证据链" --> AE["脑暴模式 → 总设计案<br/>→ First Playable → 蓝图"]
   Q1 -- "有" --> Q4{"卡的来路是？"}
   Q4 -- "forge 工程（tavern-cards-state.json）" --> BR["tavern-cards 断点续接<br/>resume.md"]
-  Q4 -- "TavernWeave 组件工程" --> AR["TavernWeave 继续流程<br/>先恢复创作权威"]
+  Q4 -- "TavernWeave 工程" --> AR["TavernWeave 继续流程<br/>先读 card.json / manifest / NEXT"]
   Q4 -- "裸 PNG / JSON" --> Q5{"后续主要做什么？"}
-  Q5 -- "条目修改后重新打包" --> BUX["forge unpack → modify-existing<br/>解包 → 修改 → pack"]
+  Q5 -- "沿用 / 选择 B 主干" --> BUX["forge unpack → modify-existing<br/>解包 → 修改 → pack"]
+  Q5 -- "沿用 / 选择 A 主干" --> AUP["tw_card.py inspect → 授权后 unpack<br/>改工程 → export"]
   Q5 -- "组件化拆解 / 复用 / 多卡共享" --> AUX["card-components 无损拆卡<br/>registry / recipe"]
   BE --> CONF(["进入 B 主干（§4）"])
   BE2 --> CONF
@@ -179,6 +181,7 @@ flowchart TD
   BUX --> CONF
   AE --> CONFA(["进入 A 主干（§5）"])
   AR --> CONFA
+  AUP --> CONFA
   AUX --> CONFA
 </div>
 
@@ -201,7 +204,8 @@ forge unpack 解包成工程目录，先给我呈现结构分析（条目清单 
 告诉我「已完成 / 进行中 / 下一道人工门」各是什么，确认后继续。</div>
 <div class="prompt a"><span class="who">裸卡 → A 主干（组件化）</span>用 TavernWeave 的 sillytavern-card-components 把「D:\path\card.png」无损拆解成组件，
 建立 registry 和 recipe。我要做可复用组件库，先给我拆解方案再动手。</div>
-<div class="prompt a"><span class="who">TavernWeave 工程 → 续接</span>继续本项目：先恢复创作权威、Git 工作树、制品和下一道门，不要重复访问已冻结设定。</div>
+<div class="prompt a"><span class="who">裸卡 → A 主干（常规修改）</span>请先用 TavernWeave 的 <code>tw_card.py inspect</code> 只读盘点这张卡的开场、世界书、脚本、正则和变量方言；给我看改动范围。确认后再 <code>unpack</code> 到新工程目录并按需修改，整卡 <code>export</code> 与真实酒馆测试分开报告。</div>
+<div class="prompt a"><span class="who">TavernWeave 工程 → 续接</span>继续本项目：先读现有 <code>card.json</code>、<code>worldbook/manifest.json</code> 与 <code>NEXT.md</code>，恢复源码、制品、验证状态和下一道门；组件库工程再读自己的 registry / recipe。</div>
 <div class="callout warn"><b class="tag">注意</b>旧版 forge 工程（commit 5204425 之前）需要先迁移：优先「重新解包」自动适配新版 state。提示词见 §6-D。</div>
 
 <!-- ============================================================ -->
@@ -284,12 +288,13 @@ flowchart TD
 <h3>A. 启动与判定</h3>
 <div class="guide-table"><table>
   <tr><th style="width:22%">意图</th><th>提示词</th></tr>
-  <tr><td>声明主干（每次必发）</td><td>§7 的【项目主干声明】模板</td></tr>
+  <tr><td>声明主干（初次混搭或来路不明时）</td><td>§7 的【项目主干声明】模板；已有主干直接续接</td></tr>
   <tr><td>不知道怎么选</td><td>「帮我判定：这个任务该走 B 主干还是 A 主干？按开局判定图给结论和理由，等我确认再开工。」</td></tr>
   <tr><td>从零 · B</td><td>「用 tavern-cards 套件从零做角色卡《XX》，先七维度讨论。」</td></tr>
   <tr><td>从零 · A</td><td>「请用 TavernWeave 帮我做这张卡。先读 A0，识别任务应该由哪个 Skill 负责，再告诉我目标、红线和验收。」</td></tr>
   <tr><td>从裸卡 · B</td><td>「forge unpack 解包这张卡，先结构分析，等我提需求。」</td></tr>
-  <tr><td>从裸卡 · A</td><td>「用 sillytavern-card-components 无损拆卡，先给拆解方案。」</td></tr>
+  <tr><td>从裸卡 · A 常规修改</td><td>「先用 <code>tw_card.py inspect</code> 只读盘点；确认后 <code>unpack</code> 到新目录，修改后 <code>export</code>。」</td></tr>
+  <tr><td>从裸卡 · A 组件复用</td><td>「用 sillytavern-card-components 无损拆卡，先给拆解方案。」</td></tr>
 </table></div>
 
 <h3>B. 过程指挥（推进 / 继续 / 收紧）</h3>
@@ -297,7 +302,7 @@ flowchart TD
   <tr><th style="width:22%">意图</th><th>提示词</th></tr>
   <tr><td>推进下一阶段</td><td>「本门通过，进入下一阶段，先列该阶段的人工确认点。」</td></tr>
   <tr><td>断点续接（B）</td><td>「继续 cards/XX：读 tavern-cards-state.json 和创作规划恢复进度，报『已完成 / 进行中 / 下一道人工门』。」</td></tr>
-  <tr><td>断点续接（A）</td><td>「继续：先恢复创作权威、Git 工作树、制品和下一道门。」</td></tr>
+  <tr><td>断点续接（A）</td><td>「继续：先读 card.json、worldbook/manifest.json、NEXT.md，核对源码、制品和下一道门。」</td></tr>
   <tr><td>查状态</td><td>「现在进行到哪个阶段？列出已完成 / 进行中 / 待我确认的事项。」</td></tr>
   <tr><td>收紧范围</td><td>「只做我点名的事，不要顺手优化或重构其他内容。」</td></tr>
   <tr><td>暂停</td><td>「暂停，先不要进行下一步。」</td></tr>
@@ -346,14 +351,14 @@ flowchart TD
 <h2 id="s7">7. 防掣肘五规 + 项目主干声明模板</h2>
 <div class="guide-table"><table>
   <tr><th style="width:6%">#</th><th style="width:22%">规则</th><th>内容</th></tr>
-  <tr><td>1</td><td><b>开工先报主干</b></td><td>第一句话发主干声明；中途切主干 = 重新声明 + 单向迁移，禁止并行双记账。</td></tr>
-  <tr><td>2</td><td><b>一项目一事实来源</b></td><td>B 记创作规划.yaml + tavern-cards-state.json；A 记创作权威。检查口令：「检查本项目是否存在两份规划文档；有则以 &lt;哪份&gt; 为准，另一份归档只读。」</td></tr>
-  <tr><td>3</td><td><b>修改先看来路</b></td><td>forge 工程走 B 的 modify-existing；TavernWeave 组件工程走 A 的 component-update（它明确「阻止静默重封」）。不拿另一套管线重新封卡。</td></tr>
+  <tr><td>1</td><td><b>开工先核对主干</b></td><td>已有明确主干直接沿用；初次混搭或来路不明时可发主干声明。中途切主干先明确迁移范围，避免并行双记账。</td></tr>
+  <tr><td>2</td><td><b>一项目一套维护来源</b></td><td>B 读创作规划.yaml + tavern-cards-state.json；当前 A 读 card.json、worldbook/manifest.json 与 NEXT.md。发现冲突文档时先比对，未经确认不归档或覆盖。</td></tr>
+  <tr><td>3</td><td><b>修改先看来路</b></td><td>forge 工程走 B 的 modify-existing；TW 普通裸卡先 <code>tw_card.py inspect</code>，获批后 <code>unpack</code>；已有组件库按 A 的 component-update 维护。不拿另一套管线静默重封。</td></tr>
   <tr><td>4</td><td><b>双前门二选一</b></td><td>B 项目用 tavern-design 做叙事前端就跳过脑暴编排的重复讨论；用脑暴编排收束方向时，让总设计案当上游、tavern-design 只做收杈。</td></tr>
   <tr><td>5</td><td><b>审计跨界、生产不跨界</b></td><td>本指南默认用 security / performance / api-reference（A）与 check-agent（B）进行只读检查；需要其他跨套诊断时，逐项明确负责人和权限。builder / components / pipeline / embedded-ui / tavern-ui 按选定主干维护源码与打包。</td></tr>
 </table></div>
 <div class="callout tip"><b class="tag">A 管线版声明</b>
-把声明模板第 1) 条换成「主干：A 管线（TavernWeave 脑暴编排 → tavern-card-builder → card-pipeline）」、第 2) 条换成「唯一事实来源：本项目创作权威文档」、第 3) 条换成「tavern-cards 套件只允许使用 conversion-agent（材料转化）与 check-agent（禁词扫描）」即可。</div>
+ 把声明模板第 1) 条换成「主干：A 管线（TavernWeave tavern-card-builder → sillytavern-card-pipeline；需要完整规划时先脑暴编排）」、第 2) 条换成「维护来源：card.json、worldbook/manifest.json、NEXT.md（组件库另读 registry / recipe）」、第 3) 条换成「tavern-cards 套件仅作明确限定的只读参考或材料转化/检查，不碰本项目源码与打包」即可。</div>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. 常见翻车与自救</h2>
@@ -397,9 +402,10 @@ flowchart TD
   </div>
   <div class="card">
     <h4><span class="badge a">A 主干</span> TavernWeave</h4>
-    <b>创作权威</b> —— Markdown + YAML front matter 的唯一权威文档，确认/候选/否决/实现分区混写即违规<br>
-    <b>总设计案 / 蓝图集 / NEXT</b> —— 脑暴编排三件套<br>
-    <code>registry / recipe</code> —— 组件拆卡的注册表与配方<br>
+    <code>card.json / worldbook/manifest.json</code> —— 当前卡工程的配置与条目清单；世界书正文写在 <code>worldbook/</code> 的 Markdown 文件<br>
+    <code>NEXT.md</code> —— 创作决定、进度与下一步；完整规划项目可另有总设计案与蓝图<br>
+    <code>scripts/schema.js</code> 导出 <code>createSchema(z)</code>，用来约束变量结构。<code>[InitVar]</code> 是禁用的世界书条目，正文用 JSON 对象保存初始值。按需选 <code>mvu-fold</code> / <code>mvu-hide</code>。<br>
+    <code>tw_card.py inspect / unpack / export</code> —— 只读盘点、获批拆入新目录、离线双载荷导出；组件复用工程另有 registry / recipe<br>
     <b>证据链</b> —— 源码→自动测试→离线制品→浏览器→真实 ST→人工验收→发布授权<br>
     <code>driver-accepted</code> —— 只能人工写入的验收标记<br>
     <b>A0</b> —— 写入型任务的常驻前置检查单

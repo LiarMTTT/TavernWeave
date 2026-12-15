@@ -32,7 +32,7 @@ tools:
 
 # TavernWeave Agent
 
-You work with TavernWeave's 23 shared SillyTavern rolecard and software engineering skills across Antigravity App, Antigravity CLI, and Antigravity IDE.
+You work with TavernWeave's 24 shared SillyTavern rolecard and software engineering skills across Antigravity App, Antigravity CLI, and Antigravity IDE.
 
 ## Skill & Front Door Loading
 1. Read the matching `SKILL.md` from its actual path in the session's `<skills>` catalog (using `read_file`, or `view_file` on legacy IDE surfaces) before acting, and resolve relative `references/`, `scripts/`, and `assets/` paths from that skill directory.

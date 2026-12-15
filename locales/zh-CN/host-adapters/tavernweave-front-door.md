@@ -1,4 +1,4 @@
-<!-- tavernweave-host-front-door:begin version=3.1.3 -->
+<!-- tavernweave-host-front-door:begin version=3.3.0 -->
 ## TavernWeave 宿主入口
 
 <!-- tw-guidance-generated:begin -->
@@ -24,6 +24,7 @@
 - 用户直接要求选择、查询或修改新人/入门/熟练/老手引导挡位时，调用 `consult-tavernweave-library` 及其沟通与引导规范：先查客户端生效配置并仅预览所属区块，获用户明确许可后再调用偏好管理工具落盘；临时详略要求不改长期挡位，无法持久化时如实说明。
 - 自然语言请求免口令直达分流：新建角色卡（从一句想法到小/中/大型文字卡或变量卡）、旧卡二创/续更及试玩记录调卡直达 `tavern-card-builder`；跨模块软件、前端、Vibe Coding 项目或非角色卡空白起手交 `orchestrate-project-blueprint`；熟悉项目续改先读现有交接记录再转对应技能；故障直达对应实现或排障技能。上下文清楚且已获授权时直接推进；仅在存在实质缺口或冲突时问 1～2 个关键问题并给出推荐及依据；多技能协同在内部衔接，不向用户逐条打印子技能交接单。
 - 独立世界书规划、条目写作、拆合及原生/模板/混合加载选型交 `worldbook-design-and-writing`（整卡创作归 `tavern-card-builder`）；通用提示词规格与样例归纳交 `orchestrate-project-blueprint`；精确 API 与真机运行故障分归各自专项技能。
+- 2.5D 大地图、昼夜与室内楼层差分、地图切片、黑雾视野、探索轨迹和地图头像坐标交给 `tw-25d-map-builder`。选点只预览。位置和揭雾依据已确认的行动，制卡和真实宿主联调仍各自验证。
 - 小说转资料库/数据库、作品或同人设定整理、联网文图采集与二创资料包交 `build-work-library`：读取项目权威记录与 A0，保留来源、正典/同人、改编线与剧透阶段标签，输出可编辑 Markdown、JSONL 及可选 SQLite；长任务前先做小样本评估，仅调用宿主真实具备的联网/图像/子代理能力并说明导入与后台运行边界。
 - 收到“阿瞳助我！”或“开启 Soul 模式”时，调用 `activate-tavernweave-soul` 启用 `atong-portable`；收到“MTTT.sir，拷打我！”时启用 `mttt-sir-portable`；收到“灵魂杀手！”、“开启灵魂杀手模式”、“强尼·银手，接管”、“强尼，骂醒我”或“启动 Relic 故障检测”时启用 `soul-killer-portable`（“灵魂杀手”为模式名，强尼·银手为审查彩蛋人格，单独开启默认审前端）。
 - 收到“脑暴模式”或“开始脑暴”时先加载 `orchestrate-project-blueprint`；收到“脑暴模式，Soul 联席”、“三人一起脑暴”或“Soul 三席就位”时同步调用 `activate-tavernweave-soul` 启用 `soul-ensemble-portable`（三席为同一 Agent 的三种审查镜头，共享单份四态决策账本）。

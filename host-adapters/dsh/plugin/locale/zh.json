@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "TavernWeave X DSH",
-    "description": "把 TavernWeave 的 23 个角色卡工程 Skill、资料库与 Host Front Door 打包成 DeepSeek Harness 插件，并提供可选 Agent 预设。"
+    "description": "把 TavernWeave 的 24 个角色卡与地图工程 Skill、资料库与 Host Front Door 打包成 DeepSeek Harness 插件，并提供可选 Agent 预设。"
   }
 }

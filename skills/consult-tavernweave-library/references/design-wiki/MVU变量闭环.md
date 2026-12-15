@@ -1,7 +1,7 @@
 ---
 title: MVU 变量闭环
 created: 2026-08-13
-updated: 2026-08-13
+updated: 2026-12-15
 type: concept
 status: active
 tags:
@@ -19,9 +19,15 @@ knowledge_class: factual
 
 # MVU 变量闭环
 
-稳定卡的状态不靠模型「口头记住」，靠 MVU 三层：世界书教模型怎么改，bundle 真改，Zod 拦非法结构。指南真源是 `<local-guide-db>/B1_变量更新规则.md`。
+稳定卡的状态不靠模型「口头记住」，靠 MVU 三层：世界书教模型怎么改，bundle 真改，Zod 拦非法结构。本页原始案例采于 2026-08-13 的卡A 4.0.0，历史技术来源是 [B1 变量更新规则](../st-guides/B1_变量更新规则.md)。**2026-12-15 专项核验**：下文卡A的文件名、加载顺序与四操作属于该卡，不是当前 TavernWeave 3.x 新工程的默认配置。
 
-## 三层
+## 当前 TW 3.x 新工程入口
+
+新建卡先按 [tavern-card-builder 的变量系统](../../../tavern-card-builder/references/variable-systems.md)定变量路径，再用 `tw_card.py init <工程目录> --type mvu` 建工程。`scripts/schema.js` 只导出 `createSchema(z)` 定义结构；关闭的 `[InitVar]` 世界书条目保存唯一业务初值；`mvu-runtime` 与 `mvu-regex` 固化到工程 `kits/`，需要折叠或隐藏变量块时另选 `mvu-fold` / `mvu-hide`。可直接对照 [B1 的当前新工程 Schema 与 InitVar 配对样例](../st-guides/B1_变量更新规则.md#71-当前-tw-3x-新工程最小配对示例)。
+
+当前 [固化输出格式](../../../sillytavern-card-pipeline/assets/kits/mvu-worldbook/03-update-format.md)只让模型使用 `replace / delta / insert / remove`，禁用 `move / copy / test`；无变更时 `<JSONPatch>` 输出 `[]`。历史卡A允许的 `add / replace / remove / move` 不能自动用于新工程，维护旧卡也不能未经作者同意改写原方言或存档。先做工程与导出检查，再另行验证真实 SillyTavern 的初始化、多轮更新和显示；静态结果不能充当实机证据。
+
+## 卡A 4.0.0 历史三层
 
 | 层 | 卡A 4.0.0 文件 | 职责 |
 |---|---|---|
@@ -53,13 +59,13 @@ MVU 源码把初始化事件拼成 `'mag_variable_initiailized'`（`initiailized
 </UpdateVariable>
 ```
 
-硬约束：块在回复末尾且只有一个；`<analysis>` 必须在块内、在 JSONPatch 前；`op` 只用 `add` / `replace` / `remove` / `move`。顶层根白名单写在输出格式里，卡A 4.0.0 包括：环境、user、天赋与技能、角色档案、资产库、配方、规则变化、任务、近期事件、雷达系统、居所、载具、莉莉丝的商店。
+**卡A 4.0.0 的硬约束**：块在回复末尾且只有一个；`<analysis>` 在块内、JSONPatch 前；该卡只用 `add` / `replace` / `remove` / `move`。顶层根白名单写在该卡输出格式里，包括：环境、user、天赋与技能、角色档案、资产库、配方、规则变化、任务、近期事件、雷达系统、居所、载具、莉莉丝的商店。当前新工程的操作集合见上节。
 
 OMNI 青框展示的是这段 `<analysis>`，绿框展示同步结果。见 [[concepts/OMNI正则与data属性选择器]]。
 
 ## 脚本怎么挂上 bundle
 
-`mvu_zod_cn.js` 先等 `XingyueWorldbookReady`（以及卡B/融合时代同名 Ready），再从 `testingcf.jsdelivr.net` 拉 `MagVarUpdate/artifact/bundle.js`。全球档走 `cdn.jsdelivr.net`。两套内容相同，按网络选。
+卡A 的 `mvu_zod_cn.js` 先等 `XingyueWorldbookReady`（以及卡B/融合时代同名 Ready），再从 `testingcf.jsdelivr.net` 拉 `MagVarUpdate/artifact/bundle.js`；全球档走 `cdn.jsdelivr.net`。这是该卡的宿主脚本组织方式，不是新 `tw_card.py` 工程要再写一份的加载步骤。
 
 ## HUD 怎么读
 

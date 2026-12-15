@@ -40,7 +40,7 @@ test('new worldbook skill and mirrors match the source inventory', () => {
   const manifest = JSON.parse(read('tavernweave-install-manifest.json'));
   const actual = fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true }).filter(x => x.isDirectory()).map(x => x.name).sort();
   assert.deepEqual(manifest.skills, actual);
-  assert.equal(manifest.skillCount, 23);
+  assert.equal(manifest.skillCount, 24);
   for (const file of manifest.requiredPaths) assert.ok(fs.existsSync(path.join(root, file)), file);
   assert.equal(read(`${lib}references/route-map.json`), read('docs/newbie-guide/tavernweave-route-map.json'));
   assert.ok(read('README.md').includes('worldbook-design-and-writing'));
@@ -48,16 +48,20 @@ test('new worldbook skill and mirrors match the source inventory', () => {
 
 test('reviewed source corrections are replayable and reject upstream drift', () => {
   const corrections = JSON.parse(read(`${lib}references/guide-corrections.json`)).guides;
+  const { documents } = JSON.parse(read(`${lib}references/library-manifest.json`));
   for (const [name, changes] of Object.entries(corrections)) {
-    const current = read(`${lib}references/st-guides/${name}`).replace(/\r\n?/gu, '\n');
+    const paths = documents.filter(doc => doc.path.endsWith('/' + name));
+    assert.equal(paths.length, 1, name);
+    const current = read(lib + paths[0].path).replace(/\r\n?/gu, '\n');
     let original = current;
     for (const { before, after } of [...changes].reverse()) {
       assert.ok(original.includes(after), `${name}: corrected segment missing`);
-      original = original.replace(after, before);
+      original = original.replace(after, () => before);
     }
     assert.equal(correctGuide(name, original), current, name);
     assert.equal(correctGuide(name, current), current, name);
     assert.throws(() => correctGuide(name, original.replace(changes[0].before, 'upstream changed')), /source drift/u);
+    assert.throws(() => correctGuide(name, current + '\n' + changes[0].after), /source drift/u);
   }
   const a0 = read(`${lib}references/st-guides/A0_驾驭工程从零搭建检查单.md`);
   assert.doesNotMatch(a0, /用三句话回读|你逐句确认|对上了才开工|复述现状.*对了再继续/u);

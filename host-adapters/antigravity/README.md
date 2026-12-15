@@ -1,6 +1,6 @@
 # Antigravity / AGY 适配说明
 
-本适配将全部 23 个 TavernWeave Skill、由维护源生成的常驻前门规则（`rules/AGENTS.md`）、插件图标（`assets/logo.svg`）以及面向 Antigravity 2.0 桌面端、CLI 与 IDE 的 `tavernweave` 原生代理打包为独立 Antigravity 插件，默认构建**简体中文版（`zh-CN`）**，支持切换**英文版（`en`）**。
+本适配将全部 24 个 TavernWeave Skill、由维护源生成的常驻前门规则（`rules/AGENTS.md`）、插件图标（`assets/logo.svg`）以及面向 Antigravity 2.0 桌面端、CLI 与 IDE 的 `tavernweave` 原生代理打包为独立 Antigravity 插件，默认构建**简体中文版（`zh-CN`）**，支持切换**英文版（`en`）**。
 
 插件默认不预设长期引导挡位，也不自动开启持续洗稿。静态构建校验、客户端加载与真实 SillyTavern 宿主验收严格分门记录。
 
@@ -22,7 +22,7 @@
    - 全局生效：放入 `~/.gemini/config/plugins/tavernweave-agent-skills/`
    - 单项目生效：放入 `<项目根目录>/.agents/plugins/tavernweave-agent-skills/`
 
-在 Antigravity 桌面端可通过侧边栏 **Customizations -> Installed**（或对话内链接 `[tavernweave-agent-skills](customization://tavernweave-agent-skills)`）随时开关管理。启用插件后，默认主智能体会话即自动挂载 `rules/AGENTS.md` 常驻前门与全部 23 个 Skill，无需手动切换智能体预设；若手动选择 `tavernweave` 智能体预设（或将其作为后台子代理调用），同样具备完整的文件读写、终端执行、子代理委派与 MCP 工具链。
+在 Antigravity 桌面端可通过侧边栏 **Customizations -> Installed**（或对话内链接 `[tavernweave-agent-skills](customization://tavernweave-agent-skills)`）随时开关管理。启用插件后，默认主智能体会话即自动挂载 `rules/AGENTS.md` 常驻前门与全部 24 个 Skill，无需手动切换智能体预设；若手动选择 `tavernweave` 智能体预设（或将其作为后台子代理调用），同样具备完整的文件读写、终端执行、子代理委派与 MCP 工具链。
 
 ### 方式 B：从源码仓库构建
 
@@ -44,23 +44,22 @@ node scripts/build-antigravity-plugin.mjs --language en
 生成包目录结构：
 - `plugin.json`：Antigravity 独立插件原生清单（含 `logo` 与双语 `suggestedPrompts`）。
 - `assets/logo.svg`：128x128 矢量图标（适配明暗双主题）。
-- `skills/`：叠加对应语言包的 23 个纯净 Skill（已剥离 Codex 专属 `agents/openai.yaml`）。
+- `skills/`：叠加对应语言包的 24 个纯净 Skill（已剥离 Codex 专属 `agents/openai.yaml`）。
 - `rules/AGENTS.md`：从 `locales/<语言>/host-adapters/tavernweave-front-door.md` 自动生成的常驻前门规则。
 - `agents/tavernweave.md`：面向 Antigravity 2.0 / 2.40+ 桌面端与 CLI 的原生代理（显式声明 `read_file`、`write_file`、`edit_file`、`run_command`、`manage_task`、`search_web`、`ask_question`、`invoke_subagent`、`call_mcp_tool` 等完整原生工具白名单并开启 `inheritMcp: true`，避免 AGY 2.40+ 下省略 `tools` 退化为默认只读工具集）。
 - `build-receipt.json`：离线构建回执。
 
 ---
 
-## 二、同机并存 Codex（`~/.agents/skills`）的防重与优先级说明
+## 二、同名技能与插件的来源核对
 
-Antigravity 会按优先级扫描项目及用户主目录下的 `.agents/skills/`，再加载 `~/.gemini/config/plugins/`。若同一台电脑同时为 Codex 安装了 `~/.agents/skills/<23 个同名技能>`：
-1. Antigravity 会在 `<skills>` 列表中同时注入两份同名技能描述（额外占用约 11 KB 上下文），且 `~/.agents/skills/` 的优先级高于全局插件目录；
-2. 本插件的 `rules/AGENTS.md` 与 `agents/tavernweave.md` 已明确要求模型在双路径并存时优先读取 `tavernweave-agent-skills/skills/<skill>/SKILL.md`；
-3. 可随时运行无损诊断命令检查本机是否存在同名双份目录：
-   ```sh
-   node scripts/build-antigravity-plugin.mjs --diagnose-env
-   ```
-   若两套客户端同机使用，升级 TavernWeave 时建议同步运行 `install-codex-skills.py` 更新 `~/.agents/skills/`，或通过 `CODEX_HOME` 为 Codex 隔离独立目录。
+[插件安装目录和清单顺序](https://antigravity.google/docs/build-plugins/)与[独立技能目录](https://antigravity.google/docs/skills/)需要分别检查。诊断器先找 `.antigravity-plugin/plugin.json`，再找根 `plugin.json`。空目录不会计作安装。
+
+```sh
+node scripts/build-antigravity-plugin.mjs --diagnose-env
+```
+
+如果 `~/.agents/skills/` 和插件内同时有同名技能，新会话中请核对实际读取的路径和版本。TW 的预设会提示选择插件内的副本，项目显式覆盖另查。目录存在无法确定宿主最终选了哪一份。更新前先核对修改范围并保留已有自定义内容。
 
 ---
 
@@ -88,6 +87,6 @@ node --test tests/antigravity-plugin.test.mjs tests/antigravity-persistence.test
 agy plugin validate "<生成目录或发行ZIP>" --strict --json
 ```
 
-`agy plugin validate --strict --json`（已在 `agy 1.5.12` 实测）应报告 `23 skills, 1 agent, 1 rule, 0 hooks`，且 `findings: []`（零错误、零警告、零提示）。
+`agy plugin validate --strict --json`（候选版需重新实测）应报告 `24 skills, 1 agent, 1 rule, 0 hooks`，且 `findings: []`（零错误、零警告、零提示）。
 
 源仓库保留 `validation-20261104.json` 脱敏交互快照与 `tests/replay/runs/2026-11-04-agy-validation/` 书面复核记录。离线包构建、CLI 严格校验与新会话真实宿主加载、真实 SillyTavern 运行、人类验收（`driver-accepted`）各自独立，不以静态校验冒充实机验收。

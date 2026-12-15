@@ -39,7 +39,7 @@ node <skill-root>/scripts/check-performance-budget.mjs --report candidate-report
 
 任一指标突破硬上限或超出允许回归增量即判失败（历史基线已超标同样不能豁免硬上限）。真实环境采集的首屏渲染、切页/编辑重绘、切换聊天、打开控制中心与启用媒体等独立场景耗时由 `scripts/validate-runtime-sample.mjs` 校验百分位，严禁用文件字节或本地 Node 耗时捏造运行样本。
 
-若需在真实手机（如 **SillyDroid**）或本机酒馆上实测几百楼长存档的 DOM 膨胀、滑动帧率、主线程长任务阻塞（TBT）及安卓机身热状态（`thermalStatus`）在开启 `ST-Overclocking Engine`（`OCE`）前后的量化差异，配合 `$sillytavern-runtime-debug` 的 [OCE 同网 6 位 PIN 码实机联调与性能发热对比指南](../sillytavern-runtime-debug/references/oce-lan-pin-debug.md) 在**同一 Wi-Fi / 局域网**下采集 **OCE 开启 vs 原版酒馆** 的 A/B 对比报告（`latest-ab-report.json` / `.md`；注：云酒馆暂不支持 PIN 码直连配对，改用 OCE 面板导出的脱敏 `.json` 诊断包离线分析）。
+使用 OCE 0.6.0 时，配合 [$sillytavern-runtime-debug](../sillytavern-runtime-debug/SKILL.md) 的[电脑诊断台](../sillytavern-runtime-debug/references/oce-lan-pin-debug.md)。日常统计看帧率、长任务和手动发送的楼层体检，分开判断代码声明与实际活动。高级调试可接收日志、截图、布局和超频开关对比。先分别确认采集范围并保存编辑，再在同一设备、同一楼层、同一操作下复测。负载分数属于估算，设备未提供热状态时记为未知。
 
 ## 2. 先定位归属再拟最小瘦身方案
 

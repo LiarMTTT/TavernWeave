@@ -30,6 +30,8 @@ default. An ordinary reference query need not load this design workflow.
 
 ## Route first
 
+Route playable outdoor or interior maps, day and night variants, fog of war and avatar coordinates to `$tw-25d-map-builder`. Keep story graphs with `$orchestrate-project-blueprint`. A map selection previews a point and never counts as travel.
+
 For 小说转库、作品/同人资料整理、联网文图与二创资料包, route to `$build-work-library`. Those are user-owned work sources, separate from this bundled development/design catalog; do not return UI design-token entries for model-token budgeting. In-card MVU tables still belong to `$sillytavern-database-rolecards`.
 
 For standalone worldbook planning, entry writing, split/merge review, or native/template/mixed
@@ -63,6 +65,8 @@ For guidance-level selection, queries or changes, read [communication-and-guidan
 Read [library-usage.md](references/library-usage.md) for route semantics and receipt shape. The machine authority is [route-map.json](references/route-map.json); do not maintain a second hand-written route table.
 
 ## Treat the library as evidence
+
+For a routed guide, check `engineeringReview` for the specific finding, version and sources. The [review index](references/engineering-review.json) covers selected claims in 31 formal guides. Preserve the original snapshot date and check the target installation before relying on a version-sensitive example. For suspected duplicate or outdated TW copies, run `node "<skill-root>/scripts/check-client.mjs"` when available. Compare only identified roots and distinguish file evidence from a newly loaded session.
 
 - `st-guide` records are distilled guidance. Version-sensitive API facts still require `$sillytavern-api-reference` and the installed runtime.
 - `design`, `motion`, `wiki`, and `ledger` records are reference candidates. “Add to selection” means proposed, not adopted, installed, licensed for every use, or implemented.

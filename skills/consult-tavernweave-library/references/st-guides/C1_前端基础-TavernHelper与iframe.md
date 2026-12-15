@@ -244,7 +244,9 @@ enum IframeEventType {
 
 `eventOn` 系列注册的监听器在 **iframe 或脚本关闭时自动卸载**。如需提前取消，使用返回值的 `stop()` 方法。
 
-**生产模式（来自 `control_center.js` L333-346，最高可信）**：统一将所有 `eventOn` 返回值压入 `disposers` 数组，组件销毁时批量调用。兼容旧版（返回 void）的写法：`disposers.pop()?.()` 用可选链防止 void 报错。
+**组件销毁时清理监听**（参考 `control_center.js` L333-346）。将 `eventOn` 返回对象的 `stop()` 包成清理函数再压入 `disposers`，组件销毁时批量调用。返回对象本身不可调用。若目标版返回 `void`，保留原监听函数并用 `eventRemoveListener` 清理。下方范式 13.1 给出完整写法。
+
+2026-12-15 对照了酒馆助手 [4.13.0](https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/event.d.ts) 和 [4.8.19](https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/iframe/event.d.ts) 的类型声明。两版的 `eventOn` 和 `eventMakeFirst` 都返回带 `stop()` 的订阅对象。使用其他版本时先检查 `typeof handle?.stop === 'function'`。
 
 ⚠️ **降级说明**："自动卸载"论断仅官方文档，未真机实测。持久运行的脚本 iframe 不手动 stop 会累积泄漏，务必使用 disposers 模式（见范式 13.1）。
 
@@ -576,7 +578,7 @@ type MvuData = {
 | Prompt 注入 | `setExtensionPrompt(id, text, position, depth, ...)` | 原生提示词注入 |
 | 宏替换 | `substituteParams(text)` | 替换 `{{char}}`、`{{user}}` 等宏 |
 | 世界书 | `loadWorldInfo(name)` / `saveWorldInfo(name, data)` | 世界书读写 |
-| 工具调用 | `registerFunctionTool(name, desc, schema, fn)` | 注册 AI 工具 |
+| 工具调用 | `registerFunctionTool({ name, description, parameters, action })` | 注册 AI 工具；四位置参数写法在 ST 1.19.1 源码仍有兼容分支，新代码用配置对象。见[固定版实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/tool-calling.js)与[官方用法](https://docs.sillytavern.app/for-contributors/function-calling/) |
 | 生成控制 | `sendGenerationRequest()` / `stopGeneration()` | 触发/停止生成 |
 | UI | `Popup`、`callGenericPopup()`、`showLoader()` | 弹窗与加载指示器 |
 
@@ -592,38 +594,58 @@ type MvuData = {
 
 ### 13.1 范式 A：生成时注入提示词 + disposer 生命周期管理
 
-**来源：`control_center.js` L333-341（最高可信）**
+**来源：`control_center.js` L333-341（历史生产卡模式）；下例补足返回对象和旧版 `void` 两种清理路径。调用前提供本册第 10 节的 `hostWindow()`，并把业务回调 `injectGenerationPrompts`、`ensureWandEntry` 作为参数传入。**
 
 ```javascript
 const disposers = [];
+const pendingTimers = new Set();
 
-function bindEvents() {
+function bindEvents(injectGenerationPrompts, ensureWandEntry) {
+  if (typeof injectGenerationPrompts !== 'function' || typeof ensureWandEntry !== 'function') return;
+  destroy(); // 重绑前先释放旧监听和延时任务
   // 跨窗口发现 eventOn（先查 window，再查 parent）
   const eventOnHost = window.eventOn || hostWindow().eventOn;
   const onFirst = typeof eventMakeFirst === 'function'
     ? eventMakeFirst
     : (typeof eventOnHost === 'function' ? eventOnHost : null);
+  const removeListenerHost = window.eventRemoveListener || hostWindow().eventRemoveListener;
   const events = window.tavern_events || hostWindow().tavern_events || {};
 
-  if (!onFirst || !eventOnHost) return;
+  // 要兼容返回 void 的旧版，就必须先有按事件和原 listener 取消订阅的后备 API。
+  if (!onFirst || !eventOnHost || typeof removeListenerHost !== 'function') return;
+
+  function trackListener(eventType, listener, register) {
+    const handle = register(eventType, listener);
+    disposers.push(typeof handle?.stop === 'function'
+      ? () => handle.stop()
+      : () => removeListenerHost(eventType, listener));
+  }
 
   // 注入时机三选一（均订阅，确保不同 API 兼容性）
   [events.GENERATION_AFTER_COMMANDS, events.GENERATE_BEFORE_COMBINE_PROMPTS, events.CHAT_COMPLETION_PROMPT_READY]
     .filter(Boolean).forEach(name => {
       try {
-        const d = onFirst(name, () => injectGenerationPrompts());
-        if (d?.stop) disposers.push(() => d.stop());
+        trackListener(name, () => injectGenerationPrompts(), onFirst);
       } catch (_) {}
     });
 
   // 切换对话时重建魔杖入口（延时 250ms 等 ST 完成 UI 重建）
   try {
-    const d = eventOnHost(events.CHAT_CHANGED, () => setTimeout(ensureWandEntry, 250));
-    if (d?.stop) disposers.push(() => d.stop());
+    if (events.CHAT_CHANGED) {
+      trackListener(events.CHAT_CHANGED, () => {
+        const timer = setTimeout(() => {
+          pendingTimers.delete(timer);
+          ensureWandEntry();
+        }, 250);
+        pendingTimers.add(timer);
+      }, eventOnHost);
+    }
   } catch (_) {}
 }
 
 function destroy() {
+  for (const timer of pendingTimers) clearTimeout(timer);
+  pendingTimers.clear();
   while (disposers.length) {
     try { disposers.pop()?.(); } catch (_) {}
   }
@@ -781,7 +803,7 @@ if (window.CrossedZoneMediaLibrary?.destroy) {
 
 3. **window.parent 跨域陷阱**：ST 某些渲染模式下访问 `window.parent` 会抛 SecurityError。必须 `try/catch` 包裹；参考 `control_center.js` L67-71 生产级防御写法。high `[运行时源码]`
 
-4. **eventOn 返回值版本差异**：旧版返回 `void`，新版（v3.4.13+）返回 `{ stop() }` 对象。通用写法：`disposers.pop()?.()` 用可选链同时兼容两种返回类型。high `[运行时源码]`
+4. **eventOn 返回值版本差异**：助手 4.13.0 与 4.8.19 的类型声明均返回 `{ stop() }` 对象，不能将对象直接压入数组后用 `disposers.pop()?.()` 调用，这会抛 `TypeError`。把 `() => handle.stop()` 存入数组。若兼容返回 `void` 的旧版，使用 `eventRemoveListener(eventType, listener)` 作为后备清理。见第 4.4 节与范式 13.1。high `[类型声明]`（旧版行为仍按目标安装版核对）
 
 5. **tavern_events 枚举字段优先于字符串直接量**：用 `window.tavern_events.MESSAGE_RECEIVED` 而非硬编码 `'message_received'`。`GENERATION_AFTER_COMMANDS` 是全大写例外。high `[运行时源码]`
 

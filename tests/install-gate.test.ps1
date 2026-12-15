@@ -33,7 +33,7 @@ try {
 
     $legacyRoot = Join-Path $testRoot 'legacy\skills'
     New-Item -ItemType Directory -Path $legacyRoot -Force | Out-Null
-    foreach ($skillName in @($manifest.skills | Where-Object { $_ -notin @('build-work-library', 'worldbook-design-and-writing') })) {
+    foreach ($skillName in @($manifest.skills | Where-Object { $_ -notin @('build-work-library', 'worldbook-design-and-writing', 'tw-25d-map-builder') })) {
         Copy-Item -LiteralPath (Join-Path $sourceSkillRoot $skillName) -Destination (Join-Path $legacyRoot $skillName) -Recurse -Force
     }
     Assert-True (@(Get-ChildItem -LiteralPath $legacyRoot -Directory).Count -eq 21) 'The v1.5.0 inventory fixture must contain exactly 21 official skills.'

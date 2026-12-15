@@ -16,12 +16,13 @@ test("reviewed C3 corrections survive refresh and refuse unexpected source drift
   const current = fs.readFileSync(path.join(root, "references/st-guides", name), "utf8").replace(/\r\n?/gu, "\n");
   const changes = JSON.parse(fs.readFileSync(path.join(root, "references/guide-corrections.json"), "utf8")).guides[name];
   let historical = current;
-  for (const { before, after } of [...changes].reverse()) historical = historical.replace(after, before);
+  for (const { before, after } of [...changes].reverse()) historical = historical.replace(after, () => before);
   assert.equal(correctGuide(name, historical), current);
   assert.equal(correctGuide(name, current), current);
   assert.equal(correctGuide("unrelated.md", "unchanged"), "unchanged");
   assert.throws(() => correctGuide(name, historical.replace(changes[1].before, "upstream changed")), /source drift/u);
-  assert.match(current, /v1\.14\.0 基准没有证实后者可用/u);
+  assert.match(current, /v1\.14\.0 历史基准没有该 hook/u);
+  assert.match(current, /v1\.19\.1 固定版已暴露该接口/u);
   assert.match(current, /读取失败本身不能证明未初始化/u);
   assert.match(current, /迟到的旧结果丢弃/u);
   assert.match(current, /显示刷新保持只读/u);

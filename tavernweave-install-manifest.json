@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "package": "tavernweave-agent-skills",
-  "version": "3.1.3",
+  "version": "3.3.0",
   "codexLocaleReview": "locales/reviewed-sources.json",
   "codexSkillLanguages": ["zh-CN", "en"],
-  "skillCount": 23,
+  "skillCount": 24,
   "skills": [
     "activate-tavernweave-soul",
     "build-work-library",
@@ -28,6 +28,7 @@
     "sillytavern-rolecard-security",
     "sillytavern-runtime-debug",
     "tavern-card-builder",
+    "tw-25d-map-builder",
     "worldbook-design-and-writing"
   ],
   "requiredPaths": [
@@ -76,6 +77,8 @@
     "skills/sillytavern-card-pipeline/assets/starter/cover.png",
     "skills/sillytavern-card-pipeline/assets/starter/messages.zh-CN.json",
     "skills/consult-tavernweave-library/references/plugin-runtime.md",
+    "skills/consult-tavernweave-library/references/engineering-review.json",
+    "skills/consult-tavernweave-library/scripts/check-client.mjs",
     "skills/activate-tavernweave-soul/SKILL.md",
     "skills/consult-tavernweave-library/SKILL.md",
     "skills/orchestrate-project-blueprint/SKILL.md",
@@ -131,15 +134,29 @@
     "skills/sillytavern-embedded-ui/assets/templates/mvu-statusbar-design.md",
     "skills/rewrite-natural-prose/references/natural-chinese-review.md",
     "skills/rewrite-natural-prose/references/model-checklists.md",
+    "skills/tw-25d-map-builder/SKILL.md",
+    "skills/tw-25d-map-builder/agents/openai.yaml",
+    "skills/tw-25d-map-builder/references/production.md",
+    "skills/tw-25d-map-builder/references/prompts.md",
+    "skills/tw-25d-map-builder/references/exploration.md",
+    "skills/tw-25d-map-builder/scripts/audit_map_cutouts.py",
+    "skills/tw-25d-map-builder/scripts/slice_and_blend_4k_tiles.py",
+    "skills/tw-25d-map-builder/scripts/compile_tw_card_and_map.py",
+    "skills/tw-25d-map-builder/templates/tw_map_lifecycle_and_bridge_template.mjs",
+    "skills/tw-25d-map-builder/templates/tw_map_exploration.mjs",
+    "skills/tw-25d-map-builder/assets/examples/harbor.json",
     "skills/worldbook-design-and-writing/SKILL.md",
     "skills/worldbook-design-and-writing/agents/openai.yaml",
     "skills/consult-tavernweave-library/references/sillytavern-runtime-foundations.md",
     "skills/sillytavern-runtime-debug/scripts/oce-lan-bridge.mjs",
+    "skills/sillytavern-runtime-debug/scripts/oce-console.mjs",
+    "skills/sillytavern-runtime-debug/scripts/oce-console.cmd",
+    "skills/sillytavern-runtime-debug/scripts/oce-console.html",
     "skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md"
   ],
   "hostRediscovery": "required-new-task",
   "hostFrontDoor": {
-    "version": "3.1.3",
+    "version": "3.3.0",
     "recommended": true,
     "managedBlock": "host-adapters/tavernweave-front-door.md",
     "hostMap": "host-adapters/host-map.json",
@@ -156,10 +173,10 @@
       "Codex",
       "Claude"
     ],
-    "dshSupport": "plugin-bundle"
+    "dshSupport": "preview-plugin-bundle"
   },
   "dshPlugin": {
-    "status": "plugin-bundle",
+    "status": "preview-plugin-bundle",
     "package": "liarmttt-tavernweave-dsh",
     "presetId": "tavernweave",
     "contract": "host-adapters/dsh/dsh-plugin-contract.json",

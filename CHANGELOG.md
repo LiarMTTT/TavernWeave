@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.3.0 源码候选 · 2026-12-15 · 尚未发布
+
+- 同步 [OCE 0.6.0 电脑诊断台](skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md)。日常统计显示实时性能和手动发送的楼层体检。高级调试接收获准的日志、画面、布局和开关对比。两种功能共用窗口，切换需重新配对。Agent 可读取日常快照和窗口导出物。保留命令行联调，客户端自查增加诊断台文件检查。
+- 合并此前尚未发布的工程知识更新。新增第 24 个技能 [tw-25d-map-builder](skills/tw-25d-map-builder/SKILL.md)，在制卡、沙盒、客户端入口和新人教程中加入地图工作流。正式下载仍为 3.1.3。
+- 地图出图首选 Gemini Nano Banana 3。Gemini 原图保留，用户指定的 GPT Image 样图可用 [gpt-image-restore](https://github.com/hehee9/gpt-image-restore) 在本地轻度去噪。增加高俯视比例检查、时段对位、24 小时光照、建筑抠图与遮挡补绘、按透明轮廓选中浮起及逐栋室内差分流程。无需安装超分模型。
+- 写实与二次元手绘分别定样。按玩家能否找到路口、穿过门厅、上下楼并原路返回来核对地图。保留底图、建筑、时段和室内变化的关系，分开记录比例、对位偏差和人工观感。
+- 新增按实际长宽计算的黑雾、近远视野、队友共享、近期轨迹和楼层头像坐标。地图选点不改变角色位置。提供版本隔离、退出清理和本地状态适配示例，默认不发送遥测。
+- 修正导入工具的空清单误报、半透明边缘漏检、拼图误选原片、脚本载入顺序和角色卡回读等问题。示例编译器只处理局部地图，正式角色卡仍走现有制卡管线。
+
+- [复核索引](skills/consult-tavernweave-library/references/engineering-review.json)记录 31 册正式指南各自核对的结论和出处。修订 19 册及 MVU 变量闭环 Wiki。原始快照、路由规则、专题复核分别记录日期。检索同层前端、独立前端时可命中 C5、C6，C8 仍需显式选择。
+- TW 3.x 新卡示例按随包制卡工具装配。对照 ST 1.19.1、酒馆助手 4.13.0、4.8.19 和数据库插件的固定版本，修正事件清理、格式化钩子、SQL 就绪条件、群聊和切页行为。更新 Claude 型号状态、预填限制和 Google SDK 示例。
+- [各客户端适配与检查方法](docs/client-compatibility.md)涵盖 Codex / dots、Claude Code、ZCode、Antigravity 及 DeepSeek Harness。新增只读版本核对。Codex 发行脚本生成两种清单，Claude 输入事件增加异常处理，ZCode 改用对应版本的 GitHub 来源，Antigravity 修正安装检测，DSH 增加配置切换回归。
+- 自动检查分别覆盖文档重放、插件文件、示例和离线客户端行为。新任务加载、真实酒馆、设备交互和模型效果仍需分别验证。
+
 ## TavernWeaveX无限月读 3.1.3 · Antigravity 2.40+ 智能体预设完整工具链修复 - 2026-12-14
 
 > 23 个 Skill 的名称和数量均未变。本版在 3.1.2 基础上修复 Antigravity（AGY 2.40+）中手动选择 `tavernweave` 智能体预设时因省略 `tools` 白名单而退化为只读会话的问题，版本号由 3.1.2 升至 3.1.3。发行资产见 [v3.1.3 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3)。

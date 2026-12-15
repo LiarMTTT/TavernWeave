@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "sourceSnapshot": "2026-08-18",
+  "reviewedAt": "2026-12-15",
+  "scope": "targeted-source-review",
+  "hostVerified": false,
+  "guides": {
+    "ST-A2": {
+      "check": "ST 1.19.1 的 PNG 解析优先读取 ccv3。写入保留 chara 并按条件附加 ccv3。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/character-card-parser.js#L13-L61"
+      ]
+    },
+    "ST-A3": {
+      "check": "ST 1.19.1 的条目 scanDepth 为 null 时继承全局深度，0 是显式值。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/world-info.js#L258-L260",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/world-info.js#L3454-L3475"
+      ]
+    },
+    "ST-A4": {
+      "check": "ST 1.19.1 的默认预设使用 system 角色和 prefer_character_prompt。实际值以加载后的设置为准。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/PromptManager.js#L1842-L1846",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/power-user.js#L191-L192"
+      ]
+    },
+    "ST-A5": {
+      "check": "ST 1.19.1 用 messageFormatter.addHook 注册格式化钩子。1.14.0 的 messageFormatting 只负责格式化。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js#L246",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js"
+      ]
+    },
+    "ST-A6": {
+      "check": "ST 1.19.1 仍按 markdownOnly、promptOnly 和当前调用路径筛选正则。两项都关闭时仍有路径限制。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions/regex/engine.js#L315-L354"
+      ]
+    },
+    "ST-B1": {
+      "check": "TW 3.x 工程导出 createSchema(z)，[InitVar] 使用禁用的 JSON 对象条目。更新操作按随包套件核对，旧卡先辨认格式。",
+      "sources": [
+        "../sillytavern-card-pipeline/scripts/card_project.py",
+        "../sillytavern-card-pipeline/scripts/card_worldbook.py",
+        "../sillytavern-card-pipeline/assets/kits/mvu-worldbook/03-update-format.md"
+      ]
+    },
+    "ST-B2": {
+      "check": "ST 1.19.1 的 /genraw 声明 stop 参数，/gen 未声明。核对 as=system 静默返回和 as=char 可见消息的区别。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/slash-commands.js#L2175-L2283",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/slash-commands.js#L4321-L4393"
+      ]
+    },
+    "ST-C1": {
+      "check": "酒馆助手 4.13.0 与 4.8.19 的 eventOn 都返回带 stop() 的订阅对象。若目标版无此方法，按实际接口解除同一个监听函数。",
+      "sources": [
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/event.d.ts",
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/iframe/event.d.ts"
+      ]
+    },
+    "ST-C2": {
+      "check": "状态栏销毁时应调用清理函数。把助手 4.13.0 与 4.8.19 的 stop() 包装后登记，并跟随 MVU 的更新事件。",
+      "sources": [
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/event.d.ts",
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/exported.mvu.d.ts",
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/iframe/event.d.ts",
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/iframe/exported.mvu.d.ts"
+      ]
+    },
+    "ST-C3": {
+      "check": "ST 1.19.1 已提供格式化钩子并修订样式处理。旧版的样式观察仅适用于其原采集版本，最终样式需在目标宿主检查。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js",
+        "https://github.com/SillyTavern/SillyTavern/releases/tag/1.19.1"
+      ]
+    },
+    "ST-C4": {
+      "check": "数据库插件 bec9630c 在 SQLite 就绪后才发布查询函数。表格读取前先检查方法是否可用。",
+      "sources": [
+        "https://github.com/AlbusKen/shujuku/blob/bec9630c4b1cd630096889e0dd1973aa2a8e9268/API_DOCUMENTATION.md#L1298-L1305"
+      ]
+    },
+    "ST-C5": {
+      "check": "酒馆助手 4.13.0 与 4.8.19 的 getChatMessages(0) 默认读当前开场页。获取其他候选开场需 include_swipes。",
+      "sources": [
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/src/function/chat_message.ts",
+        "https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/function/chat_message.d.ts"
+      ]
+    },
+    "ST-C6": {
+      "check": "独立 Web 前端按 IndexedDB 的事务类型和中止语义保存状态。跨设备持久化需另验。",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB"
+      ]
+    },
+    "ST-C7": {
+      "check": "数据库插件 bec9630c 的 SQL 方法随 SQLite 就绪而发布。二创前端需同时核对方法及只读探针结果。",
+      "sources": [
+        "https://github.com/AlbusKen/shujuku/blob/bec9630c4b1cd630096889e0dd1973aa2a8e9268/API_DOCUMENTATION.md#L1298-L1305"
+      ]
+    },
+    "ST-C9": {
+      "check": "切换主题会替换当前界面设置。修改前保留可恢复的主题副本并检查导入结果。",
+      "sources": [
+        "https://docs.sillytavern.app/usage/core-concepts/uicustomization/"
+      ]
+    },
+    "ST-C10": {
+      "check": "备选开场白对应首条消息的候选页，群聊有随机选择行为。",
+      "sources": [
+        "https://docs.sillytavern.app/usage/core-concepts/characterdesign/"
+      ]
+    },
+    "ST-C11": {
+      "check": "悬浮球按可视区域的偏移和尺寸限制拖动位置。软键盘与手势需真机确认。",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport"
+      ]
+    },
+    "ST-C12": {
+      "check": "收起抽屉前归还焦点，用 inert 阻止隐藏内容继续获取焦点。",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert"
+      ]
+    },
+    "ST-C13": {
+      "check": "浮窗以实际承载页面的可视视口计算边界。内嵌视口与宿主视口分别验证。",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport"
+      ]
+    },
+    "ST-D1": {
+      "check": "jsDelivr 分支缓存周期为 12 小时。玩家端实际生效时间另查，正式交付固定版本或提交。",
+      "sources": [
+        "https://github.com/jsdelivr/jsdelivr#caching"
+      ]
+    },
+    "ST-D2": {
+      "check": "ST 1.19.1 默认关闭客户端请求压缩。它影响传输，PNG 资源体积和渲染占用需另测。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/default/config.yaml#L246-L263"
+      ]
+    },
+    "ST-D3": {
+      "check": "核对 ST 1.19.1 的 Claude / Gemini 请求转换、模型退役和末尾预填限制。调用前重查具体服务商与完整型号。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/endpoints/backends/chat-completions.js#L251-L395",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/endpoints/backends/chat-completions.js#L603-L627",
+        "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "https://ai.google.dev/gemini-api/docs/libraries"
+      ]
+    },
+    "ST-D4": {
+      "check": "ST 1.19.1 默认允许创建整份用户数据归档。自动聊天备份独立配置，恢复仍需实际验证。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/default/config.yaml#L214-L229"
+      ]
+    },
+    "ST-D5": {
+      "check": "ST 1.19.1 的 registerFunctionTool 同步返回 void。新扩展需核实 loader、macros 与 messageFormatter。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/tool-calling.js",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js"
+      ]
+    },
+    "ST-D6": {
+      "check": "第三方扩展导入前先核对来源。历史配置结论仅适用于记录的版本。",
+      "sources": [
+        "https://docs.sillytavern.app/extensions/#third-party-extensions"
+      ]
+    },
+    "ST-D7": {
+      "check": "ST 1.19.1 移动样式有 vh 回退和 dvh。键盘遮挡及嵌入页面的可视边界要分别检查。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/css/mobile-styles.css#L378-L380",
+        "https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport"
+      ]
+    },
+    "ST-E1": {
+      "check": "ST 1.19.1 自然顺序的随机兜底可能重复上一角色。池化顺序按最近用户消息计算已发言窗口。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/group-chats.js#L1102-L1200"
+      ]
+    },
+    "ST-E2": {
+      "check": "ST 1.19.1 常规切页发出 MESSAGE_SWIPED，不能依赖 MESSAGE_UPDATED 代替。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/script.js#L9335-L9348",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/script.js#L9452-L9500"
+      ]
+    },
+    "ST-E3": {
+      "check": "ST 1.19.1 的 TTS_AUDIO_READY 可能分块多次触发，TTS_JOB_COMPLETE 仅表示合成任务结束。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions/tts/index.js#L506-L534",
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/lib/eventemitter.js#L114"
+      ]
+    },
+    "ST-E4": {
+      "check": "ST 1.19.1 的内置表含 28 个表情和默认回退 joy。自定义标签、素材与用户设置另查。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions/expressions/index.js#L44-L75"
+      ]
+    },
+    "ST-E5": {
+      "check": "ST 1.19.1 的扩展加载会检查最低客户端版本、所需服务和依赖。卡内脚本的可用接口需单独确认。",
+      "sources": [
+        "https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions.js#L570-L660"
+      ]
+    }
+  }
+}

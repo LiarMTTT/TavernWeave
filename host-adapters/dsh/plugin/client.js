@@ -45,7 +45,7 @@
     },
     {
       key: 'injectSkills',
-      title: '注入 23 个 Skill',
+      title: '注入 24 个 Skill',
       desc: '新会话是否把 TavernWeave 的技能目录加进技能列表。关闭后模型看不到这些技能，正文也不会被加载。',
     },
     {
@@ -78,9 +78,9 @@
   const FEATURES = [
     { tab: 'worldbook', name: '世界书', desc: '读写本机世界书 JSON · 真实文件' },
   ];
-  // 轮盘分组：先 TW 自带的 23 个 Skill，再功能入口，最后是会话里其他来源的 Skill
+  // 轮盘分组：先 TW 自带的 24 个 Skill，再功能入口，最后是会话里其他来源的 Skill
   //（当前是 DSH 自带的 office / diagnose-windows-sandbox-acl）。
-  // TW 的名单按 TavernWeave 2.2.0 的 skills/ 目录维护；TW 新增 Skill 时这里要一起加。
+  // TW 的名单按当前 skills/ 目录维护；TW 新增 Skill 时这里要一起加。
   const TW_SKILLS = new Set([
     'activate-tavernweave-soul', 'build-work-library', 'code-quality-workflow',
     'consult-tavernweave-library', 'orchestrate-project-blueprint', 'reflect-on-vibe-code-growth',
@@ -89,7 +89,7 @@
     'sillytavern-component-update', 'sillytavern-database-rolecards', 'sillytavern-embedded-ui',
     'sillytavern-extension-dev', 'sillytavern-media-live2d-runtime', 'sillytavern-render-regex-pipeline',
     'sillytavern-rolecard-performance', 'sillytavern-rolecard-security', 'sillytavern-runtime-debug',
-    'tavern-card-builder', 'worldbook-design-and-writing',
+    'tavern-card-builder', 'tw-25d-map-builder', 'worldbook-design-and-writing',
   ]);
   // Skill 的标签、卡片短说明和悬停详情。
   // tag 是功能方向，显示在轮盘卡片左上角；short 是一行卡片说明；detail 是悬停里的完整介绍。
@@ -204,6 +204,11 @@
       tag: '卡创作',
       short: '文本 / MVU / 混合卡创作',
       detail: '规划并创作 SillyTavern 文本卡、MVU Zod 卡和混合卡：识别卡型与依赖，设计角色、玩家档案与能动性、可选角色阶段、世界书、变量、CoT、开场和提示词路由，维护创作权威与材料来源链。适合新卡、接手卡、独立角色提示词规则、开场风格诊断和字段追踪；独立世界书、打包、精确 API、真机调试和嵌入 UI 交给对应专职能力。',
+    },
+    'tw-25d-map-builder': {
+      tag: '🗺️ 地图构建',
+      short: '2.5D 地图、楼层差分与探索视野',
+      detail: '制作和检查 2.5D 户外地图与 2D 多楼层室内图：昼夜与装修差分、黑雾近远视野、探索记忆、头像与地标坐标，以及缩放平移和退出清理。先核对项目源码与素材，使用离线可测的运行时模板；不会自动安装、联网或替宿主写入状态。',
     },
     'worldbook-design-and-writing': {
       tag: '世界书',
@@ -2926,7 +2931,7 @@
             ...SOULS.map((x) => h(Chip, { key: x.id, active: s.activity.soul === x.id, onClick: () => pick(x.id) }, x.name)),
             h(Chip, { key: 'off', active: false, disabled: s.activity.soul === 'off', onClick: () => pick('off') }, '关闭'),
           ]
-          : h('p', { className: 'gh2-soulnote' }, '这个会话没拿到 TW Soul 技能：先看 设置 → TavernWeave 的「注入 23 个 Skill」是不是开着（开了会立刻重拉目录），再确认这个会话是不是用 “TavernWeave X DSH” 预设建的。'));
+          : h('p', { className: 'gh2-soulnote' }, '这个会话没拿到 TW Soul 技能：先看 设置 → TavernWeave 的「注入 24 个 Skill」是不是开着（开了会立刻重拉目录），再确认这个会话是不是用 “TavernWeave X DSH” 预设建的。'));
         return h('div', { className: 'gh2-root gh2-souldock' },
           h('div', { className: 'gh2-soul', ref: rootRef },
             pop,

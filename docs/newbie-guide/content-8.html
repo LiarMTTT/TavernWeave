@@ -2,6 +2,7 @@
 <div class="chapter-tier"><span>进阶篇</span><strong>从第四章开始</strong><span>真实运行时调试</span></div>
 <div class="section-head"><div class="section-no">Ⅳ</div><div><h2>让 Agent 看见真实酒馆里的运行过程</h2><p class="section-kicker">先记录事件，再定位代码；修复之后，用移除调试设施的产物重新验收。</p></div></div>
 <p class="lead">静态检查可以发现语法、类型或结构问题，构建与自动测试也各有用途。进入真实酒馆后，还需要确认当前加载了哪份产物、事件是否到达、数据写到哪一步。运行记录能把这些过程留给 Agent 分析。</p>
+<p>如果现象是角色卡前端卡顿或楼层离屏后仍有活动，可先看功能地图中的 <a href="#tw-oce-console">OCE 电脑诊断台</a>。它在 3.3.0 源码候选中接收 OCE 0.6.0 前端体检的性能统计。本章下面的 Probe 用于记录项目自行选择的事件检查点。</p>
 <div class="cards"><article class="card"><div class="card-icon">真</div><h4>真实 SillyTavern</h4><p class="muted">使用真实卡片，执行出现问题时的点击、聊天切换或生成操作，记录宿主、iframe 和扩展中的表现。</p></article><article class="card"><div class="card-icon">探</div><h4>调试 Probe</h4><p class="muted">酒馆助手的本地调试脚本只采集选定事件、版本、构建标记和有限状态摘要，不接管业务逻辑。</p></article><article class="card"><div class="card-icon">代</div><h4>Agent</h4><p class="muted">Agent 根据具备的工具读取事件流、协助复现并定位问题。不能代你操作的步骤，会说明操作方法和需要保留的证据。</p></article></div>
 <div class="callout good"><strong>这里的 Mock Receiver 是什么</strong>它是教学用的本机调试接收器，接收 Probe 发来的记录。酒馆和事件都来自真实运行实例；“Mock”这个名字不表示另外造了一套假酒馆。</div>
 </section>

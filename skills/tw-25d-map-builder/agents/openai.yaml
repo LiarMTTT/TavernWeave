@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interactive maps and floor plans"
+  short_description: "Build 2.5D maps, interiors, fog of war and avatar tracking"
+  default_prompt: "Use $tw-25d-map-builder to plan a navigable coastal map with 24-hour light, building cutouts, interiors, fog and avatars. Prefer Gemini Nano Banana 3 for art."

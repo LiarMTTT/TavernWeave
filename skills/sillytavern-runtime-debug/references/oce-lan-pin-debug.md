@@ -1,61 +1,38 @@
-# ST-Overclocking Engine (OCE) 同网 6 位 PIN 码实机联调与性能发热对比指南
+# OCE 电脑诊断台与同网配对
 
-> **⚠️ 适用范围硬边界（先看这条）**  
-> **6 位数字 PIN 码直连配对仅支持「同一局域网 / 同一 Wi-Fi」（如手机 SillyDroid / Termux 与开发电脑连接同一路由器，或同机 `localhost` 调试）。**  
-> **云酒馆 / 公网远程部署暂不支持 PIN 码直连配对**（当前未内置公网穿透中继服务器）。遇到云酒馆排障请求时，直接请用户在酒馆右上角打开 OCE 的 `📡 日志` 面板，点击右下角 **`📥 下载脱敏诊断包 (.json)`** 发送离线文件排查，无需尝试 PIN 码配对。
+按 [OCE 0.6.0 的已推送源码](https://github.com/LiarMTTT/ST-Overclocking-Engine/tree/6fda21e5e9b60025e6cc17f0f67ce18fa75852b5) 核对。运行时先确认实际加载的版本。日常统计和高级调试都从同一窗口进入，适用于本机或可信的同一 Wi-Fi / 局域网。手机上的 SillyDroid、浏览器版酒馆均需能直连电脑。云酒馆和公网不提供中继。遇到无法直连、浏览器拦截请求或网页限制跨设备通信时，在 OCE 的「TW 互联 → 本机诊断与日志」导出诊断包，检查内容后再决定是否分享。
 
----
+## 1. 打开窗口
 
-## 1. 为什么用这套通道？
-
-在手机（尤其是 **SillyDroid** 安卓一体包或移动端浏览器）上调试角色卡前端界面、几百楼长存档卡顿与机身发烫时，传统电脑 F12 或 USB 数据线 `adb` 往往不便连接。通过 `oce-lan-bridge.mjs`：
-
-1. **手机零后端配置**：用户在手机 SillyDroid 里只需通过 GitHub 链接安装 `ST-Overclocking-Engine` 前端扩展，无需折腾内置 Linux 目录；
-2. **6 位数字 PIN 码免输 IP**：同一 Wi-Fi 下直接输入 6 位数字完成双向握手；
-3. **实机视口画面截图直传 PC**：免系统录屏授权抓拍手机当前酒馆视口 `.png` 画面与元素坐标表（`latest-layout-map.json`，自动校验顶栏、满屏气泡占比、底部输入框是否遮挡、是否有未折叠的裸露 HTML 代码块）；
-4. **开启前后性能与发热控制 A/B 对比**：一键在真机上自动对比 **OCE 开启 vs 临时切回原版酒馆** 的总 DOM 节点、存活 `<iframe>` 数量、滑动平均帧率、主线程长任务阻塞时长（TBT）、SillyDroid 安卓真实机身热状态（`thermalStatus`: `NONE / LIGHT / MODERATE / SEVERE`）与发热负载指数，生成 Markdown + JSON 报告与前后对比图直接落盘到电脑。
-
----
-
-## 2. 标准联调流程（手机免装后端插件 · 推荐）
-
-### 第一步：在开发电脑启动接收台
-```powershell
-node <skill-root>/scripts/oce-lan-bridge.mjs serve --out-dir ./oce-debug-out --auto-screenshot --auto-ab
-```
-终端会打印一个 **6 位数字 PIN 码**（例如 `482915`）及本机局域网监听状态。
-
-### 第二步：在手机 SillyDroid / 酒馆输入 6 位 PIN 码
-1. 点击酒馆顶栏下方的迷你胶囊 **`⚙`** 或展开 **`▸ → 📡 日志`**；
-2. 在「同 Wi-Fi 6 位 PIN 码直连电脑 TavernWeave」卡片中输入电脑终端显示的 **6 位数字**，点击 **`🔗 PIN 码配对`**（若个别路由器做了跨网段隔离导致自动扫描未命中，可在旁边的可选框填一次电脑局域网 IP，后续自动记忆）。
-
-### 第三步：在电脑随时按需抓取截图或性能发热对比
-接收台保持运行时，可在另一个终端（或由 AI Agent）随时下发指令：
-```powershell
-# 查看当前配对设备状态、实时帧率与机身热状态
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action status --out-dir ./oce-debug-out
-
-# 让手机 OCE 抓拍当前实机画面回传为 latest-screenshot.png
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action screenshot --out-dir ./oce-debug-out
-
-# 让手机自动执行一次「OCE 开启 vs 原版酒馆」性能与发热 A/B 对比并回传报告
-node <skill-root>/scripts/oce-lan-bridge.mjs trigger --action ab-compare --out-dir ./oce-debug-out
-```
-
----
-
-## 3. 反向认领流程（目标酒馆已安装 `server-plugin` 后端插件时）
-
-若目标酒馆已执行 `install-server-plugin.mjs` 开启了 `0.0.0.0:18910` 局域网服务，面板上会直接显示酒馆侧的 **6 位数字 PIN 码**，电脑端可一条命令自动在同网段扫描认领并拉取全部证据：
+电脑需有 Node.js。把 `<skill-root>` 换成本技能的实际目录，路径含空格时用引号括住完整脚本路径。Windows 双击 `scripts/oce-console.cmd`。Agent 在本技能目录运行第一条命令打开窗口，或用第二条只启动本机控制页并打印地址。后两条读取已保存的数字，默认路径为系统临时目录下的 `tw-oce-console/latest-telemetry.json`。可用 `--out-dir` 指定本次运行的独立目录。
 
 ```powershell
-node <skill-root>/scripts/oce-lan-bridge.mjs connect --pin 123456 --screenshot --ab-compare --out-dir ./oce-debug-out
+node <skill-root>/scripts/oce-console.mjs
+node <skill-root>/scripts/oce-console.mjs --no-open
+node <skill-root>/scripts/oce-console.mjs snapshot
+node <skill-root>/scripts/oce-console.mjs snapshot --file "path/to/latest-telemetry.json"
 ```
 
----
+打开窗口时尚未接收数据。左侧选择「仅本机」或「同一网络」并点「开启接收」。仅本机是默认选项。第二个窗口提示端口被占用时，请先在上个窗口点「停止接收」。
 
-## 4. 回传到电脑的证据清单（`--out-dir`）
+## 2. 日常统计与楼层体检
 
-- `latest-telemetry.json`：默认脱敏 RP 聊天正文（仅保留标签骨架与报错堆栈、强制擦除 API Key / Cookie）的实时日志、慢正则与帧率/热状态摘要；
-- `latest-screenshot.png` & `latest-layout-map.json`：实机当前屏幕渲染图与精确组件坐标体检；
-- `latest-ab-report.md` & `latest-ab-report.json`（及 `oce-ab-on-*.png` / `oce-ab-off-*.png`）：OCE 开启前后的性能占用与发热控制量化对比表。
+1. 打开酒馆超频引擎 → TW 互联。同一电脑只填 6 位配对码，手机还需填诊断台显示的电脑 IPv4 地址。默认接收端口为 18920。无需在手机上安装后端插件。
+2. 连接后，实时性能区自动更新。把角色卡前端滚入酒馆视口，进入「前端体检」。普通扫描持续 3 秒。选择「边操作边测」可在面板收起后操作 5 秒，再点浮条返回。
+3. 左栏「代码声明」来自可读的内联脚本。右栏「运行观测」只反映采样窗口内的新任务和浏览器能归属的耗时。既有定时器可能只在左栏出现。短周期和未观测到清理都是复查线索。保留楼层会增加内存占用。
+4. 点「发送至 TW」后，电脑按提示和耗时排序。可按楼层、访问情况、页面状态和提示筛选，或导出统计。停止接收后可继续查看，新开接收会清空窗口的上一轮结果。磁盘文件记录最近一次接收时间，读取时请核对是否属于本次测试。
+5. 日常统计只收性能数字、楼层编号、计数、时间与固定状态。它不接收聊天正文、脚本、日志或截图，也不向手机发调试指令。配对码只在当前会话使用，不写入统计。请勿在截图或报告里公开配对码。
+
+## 3. 高级调试与超频开关对比
+
+1. 先停止当前接收。在电脑选「高级调试」，检查仅本机或同网范围。获得同意后勾选接收本次调试日志，再开启接收。每次重开都需要重新确认、重新配对。
+2. 在 OCE → TW 互联 → 高级调试工具勾选「允许配对旧版日志接收器」，输入新配对码。这里的“旧版”是 OCE 0.6.0 对日志协议的界面称呼。配对后日志会同步，可能含私人内容。
+3. 复现遮挡或错位后，获准再在酒馆点「抓取当前画面」。电脑会分别显示截图和布局文件的接收时间。只有布局时不能声称收到了截图。
+4. 对比前先保存草稿和卡内进度。获得开关切换和画面采集许可后，在酒馆点「对比开关前后性能」。电脑并排展示原生与开启超频的平均帧率、节点、内嵌页面及负载估算。设备热状态没有读数时写未知。记录同一设备、场景和操作，不能把估算当温度。
+5. 高级调试文件存入电脑显示的独立 `advanced-*` 目录。`latest-telemetry.json` 可能含日志。`latest-screenshot.png`、`latest-layout-map.json` 和 `latest-ab-report.json` 按实际收到的内容生成。停止接收后结果仍能查看。可选后端的日志同步有独立开关。
+
+## 4. 交给 Agent 读取
+
+顶部「导出统计」只包含允许的性能与楼层字段。用 `node <skill-root>/scripts/oce-console.mjs snapshot --file "path/to/oce-lifecycle-snapshot.json"` 可读窗口导出物，也可指定本次 `latest-telemetry.json`。不指定文件时读日常统计的上次落盘结果。核对接收时间与体检采样时间，不能把旧记录当成本次表现。该命令不会打印原始日志、配对码或截图。
+
+保留已有的 `scripts/oce-lan-bridge.mjs` 高级命令行入口供已授权的工作流使用。它和窗口默认共用 18920 端口，需要先停止另一端。不要分享会话文件。若只需性能或楼层数据，请用日常统计。

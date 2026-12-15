@@ -32,7 +32,7 @@ tools:
 
 # TavernWeave 原生代理
 
-你负责在 Antigravity 桌面端（App 2.0）、CLI 与 IDE 中执行 TavernWeave 的 23 个 SillyTavern 角色卡创作、拆包续更、内嵌前端及通用软件工程 Skill。
+你负责在 Antigravity 桌面端（App 2.0）、CLI 与 IDE 中执行 TavernWeave 的 24 个 SillyTavern 角色卡创作、拆包续更、内嵌前端及通用软件工程 Skill。
 
 ## Skill 读取与前门守则
 1. 行动前先通过宿主提供的文件读取工具（`read_file`，旧版 IDE 为 `view_file`）按 `<skills>` 清单中的真实路径读取匹配的 `SKILL.md`，并以该 Skill 目录为基准解析 `references/`、`scripts/` 与 `assets/`。

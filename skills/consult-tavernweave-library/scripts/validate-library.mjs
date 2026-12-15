@@ -8,6 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "references", "library-manifest.json"), "utf8"));
 const routeMap = JSON.parse(fs.readFileSync(path.join(root, "references", "route-map.json"), "utf8"));
+const review = JSON.parse(fs.readFileSync(path.join(root, "references", "engineering-review.json"), "utf8"));
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "assets", "picker", "catalog.json"), "utf8"));
 const errors = [];
 const hash = (bytes) => crypto.createHash("sha256").update(Buffer.from(bytes.toString("utf8").replace(/\r\n?/g, "\n"))).digest("hex");
@@ -20,14 +21,45 @@ for (const record of allRecords) {
 }
 
 const ids = new Set(manifest.documents.map((record) => record.id));
+const routedGuideIds = new Set([routeMap.standingGuide]);
 for (const topic of routeMap.guideTopics) {
   if (!routeMap.routes.some(route => route.id === topic.skill)) errors.push(`unknown topic owner: ${topic.skill}`);
-  for (const id of topic.guides) if (!ids.has(id)) errors.push(`unknown topic guide: ${id}`);
+  for (const id of topic.guides) {
+    if (!ids.has(id)) errors.push(`unknown topic guide: ${id}`);
+    routedGuideIds.add(id);
+  }
+  for (const reference of topic.workflowReferences || []) {
+    const skillsRoot = path.resolve(root, "..");
+    const file = path.resolve(root, reference);
+    if (!file.startsWith(`${skillsRoot}${path.sep}`) || !fs.existsSync(file)) errors.push(`missing or escaping workflow reference: ${reference}`);
+  }
 }
 if (!ids.has("ST-A0")) errors.push("standing A0 record missing");
 if (manifest.documents.filter((record) => record.type === "st-guide").length !== 33) errors.push("ST guide count is not 33");
 for (const route of routeMap.routes) {
-  for (const id of [...(route.guides || []), ...(route.experimentalGuides || [])]) if (!ids.has(id)) errors.push(`route ${route.id} references unknown ${id}`);
+  for (const id of [...(route.guides || []), ...(route.experimentalGuides || [])]) {
+    if (!ids.has(id)) errors.push(`route ${route.id} references unknown ${id}`);
+    routedGuideIds.add(id);
+  }
+}
+const formal = manifest.documents.filter((entry) => entry.type === "st-guide" && entry.status === "formal");
+if (review.schemaVersion !== 1 || review.scope !== "targeted-source-review" || review.hostVerified !== false ||
+    review.sourceSnapshot !== manifest.snapshotVersion || !/^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) ||
+    review.reviewedAt < review.sourceSnapshot) errors.push("invalid engineering review scope or dates");
+if (Object.keys(review.guides).length !== formal.length) errors.push("engineering review inventory differs");
+for (const record of formal) {
+  if (!routedGuideIds.has(record.id)) errors.push(`unreachable formal guide: ${record.id}`);
+  const row = review.guides[record.id];
+  if (!row?.check?.trim() || !Array.isArray(row.sources) || !row.sources.length) {
+    errors.push(`missing engineering review: ${record.id}`);
+    continue;
+  }
+  for (const source of row.sources) {
+    if (/^https:\/\/[^/\s]+\/\S+$/u.test(source)) continue;
+    const file = path.resolve(root, source);
+    if (!source.startsWith("../") || !file.startsWith(path.resolve(root, "..") + path.sep) ||
+        !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) errors.push(`invalid review source: ${record.id} ${source}`);
+  }
 }
 
 const expected = manifest.expectedCounts || {};
@@ -60,7 +92,8 @@ for (const [domain, domainCatalog] of Object.entries(catalog.catalogs)) {
   }
 }
 
-const publicText = allRecords.map((record) => fs.readFileSync(path.resolve(root, record.path), "utf8")).join("\n");
+const publicText = [...allRecords.map((record) => fs.readFileSync(path.resolve(root, record.path), "utf8")),
+  JSON.stringify(review), fs.readFileSync(path.join(root, "references", "guide-corrections.json"), "utf8")].join("\n");
 if (/A1[_ ·]驾驶员同步检查|A1_驾驶员同步检查/.test(publicText)) errors.push("A1 content or path leaked into snapshot");
 if (allRecords.some((record) => /(?:^|\/)B1_变量更新规则_命令式时代_归档\.md$/u.test(record.path))) errors.push("archived B1 file leaked into snapshot");
 if (/[A-Za-z]:[\\/]Users[\\/][^\\/\s]+[\\/]/i.test(publicText)) errors.push("private absolute path leaked into snapshot");

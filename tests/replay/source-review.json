@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "scoped-written-source-review",
-  "reviewedAt": "2026-12-14",
-  "scope": "Compatibility of recorded written answers with the 16 canonical skill fingerprints below. Case ownership includes original expected primary skills, 2026-11-04 source reviews, and Phase 2 non-SillyTavern compliance-script retirement plus MVU regex/runtime hardening. Retiring standalone YAML/JSON bureaucracy scripts in favor of direct skill contracts and tw_card.py export-item preserved every domain boundary, delivery mode, idempotence/containment rule, and real-host gate without generating new model answers beyond the three carried-forward separately-replayed answers. This receipt does not certify translations, prose completeness, kit installation, raw host behavior, live discovery, sample readiness, or release acceptance. 2026-12-08 (v3.1.1): added proactive open-source extension search guidance and disclosed optional ST-UniPhone companion links to tavern-card-builder and sillytavern-embedded-ui without altering existing card-building, sandbox, state-ownership, or real-host acceptance boundaries. 2026-12-14 (v3.1.2): added optional same-Wi-Fi 6-digit PIN live debug bridge (oce-lan-bridge.mjs) and thermal/perf A/B comparison guidance with explicit Cloud-SillyTavern offline-bundle boundary to sillytavern-runtime-debug and sillytavern-rolecard-performance without changing static budget gates, runtime percentile validation, or real-host acceptance rules.",
+  "reviewedAt": "2026-12-15",
+  "scope": "Compatibility of recorded written answers with the 16 canonical skill fingerprints below. Case ownership includes original expected primary skills, 2026-11-04 source reviews, and Phase 2 non-SillyTavern compliance-script retirement plus MVU regex/runtime hardening. Retiring standalone YAML/JSON bureaucracy scripts in favor of direct skill contracts and tw_card.py export-item preserved every domain boundary, delivery mode, idempotence/containment rule, and real-host gate without generating new model answers beyond the three carried-forward separately-replayed answers. This receipt does not certify translations, prose completeness, kit installation, raw host behavior, live discovery, sample readiness, or release acceptance. 2026-12-08 (v3.1.1): added proactive open-source extension search guidance and disclosed optional ST-UniPhone companion links to tavern-card-builder and sillytavern-embedded-ui without altering existing card-building, sandbox, state-ownership, or real-host acceptance boundaries. 2026-12-14 (v3.1.2): added optional same-Wi-Fi 6-digit PIN live debug bridge (oce-lan-bridge.mjs) and thermal/perf A/B comparison guidance with explicit Cloud-SillyTavern offline-bundle boundary to sillytavern-runtime-debug and sillytavern-rolecard-performance without changing static budget gates, runtime percentile validation, or real-host acceptance rules. On 2026-12-15 (3.2.0 source candidate, base 9335668), reviewed the 28 recorded consult-tavernweave-library answers. The drawer example still uses the dated catalog and keeps candidates proposed. The two focused frontend routes add C5 and C6 without changing the experimental C8 gate. The file-only client diagnostic, guide checks and updated examples preserve explicit preferences, authorization, exclusions and separate runtime verification. No new live replay or client acceptance is claimed. On 2026-12-15 (3.3.0 candidate), reviewed the map handoffs in consult, card builder, embedded UI and pipeline. Their 59 distinct existing cases (28 forward, 31 adversarial) remain compatible. No earlier prompt asks to build a playable atlas. In particular, chat-floor and iframe UI work still belongs to the existing owners. Retain the four prior skills’ written evidence, state ownership and export gates. Two new map answers are recorded separately, including initial omissions and prompted revisions. No new host, device or driver acceptance. On 2026-12-15 the OCE 0.6.0 integration for the 3.3.0 candidate was compared with 35 distinct recorded answers across library routing (28), runtime debugging (5) and performance (4). Two cases share owners. Local file inventory and OCE search terms preserve task ownership. Neither the daily statistics nor operator-approved debugging profile replaces real-host investigation, measured performance samples or permission to capture data. Earlier guidance and evidence remain applicable. Console and transport tests are separate from these written cases. No live-device acceptance is inferred. The OCE command examples now resolve the skill root explicitly. The two 2026-12-15 map answers were reviewed against both language editions after the image routing, 24-hour lighting and occlusion workflow changes. They remain applicable to the planning and visibility questions. No new generation, real-host or visual acceptance is inferred.",
   "sourceBaseCommit": "f9863d2b05305457fe9ed8b0c5688d52aca400a5",
   "history": {
-    "resultsSha256": "df2a9ca45982c9ef15929b2c86c018bf8699dc90f26df30425be4b26aaf476ef",
-    "forwardDefinitionsSha256": "4e684172b1c3c325c5a571e78b5eb0bb1809aa050b054bf0c312f93836a6c759",
-    "adversarialDefinitionsSha256": "e43f31272b856ff79150fa2a9a457e910842c0561eceefc606f51370bdcfb0d7"
+    "resultsSha256": "45b79b9f28074f6f6a0be889ff7cad011f3983f8444d38e440babdba50509882",
+    "forwardDefinitionsSha256": "2c87611b284fc9e229cbb1b60d41381d46893dfc1c93ff271b83f662f0edb2e5",
+    "adversarialDefinitionsSha256": "35fbe2782e2f56e2ef990659a2bea27260d701173a1738c56a0a72b3ee1b7734"
   },
   "skills": {
     "activate-tavernweave-soul": {
@@ -22,8 +22,8 @@
     },
     "consult-tavernweave-library": {
       "historicalFingerprint": "2f9bd1fae83c7fbe175612edf0163f5a2b2dc3d5a1ef154fcab3147689f745f3",
-      "reviewedFingerprint": "5fdf4cbda424b39f7b48c6c199dec0a4ab013c435c1c05cd3e7c0d82375a8cf7",
-      "reviewedLocaleFingerprint": "046b9d943207bf5bcf118fe22570cfa85f0f3ed02058927814c8eddc84e91860"
+      "reviewedFingerprint": "a5de5392644840a8a1d8d4c89074519eee74303853150797d4c724e125315e74",
+      "reviewedLocaleFingerprint": "60c76e9e9f9a3d47556910f62c3e73fc746404a6ebebef4c575901f82b16b336"
     },
     "orchestrate-project-blueprint": {
       "historicalFingerprint": "455f52801189e40c80d40f3fb8e4928b3c5b39dec33a4f5f4aa1c6e406c684c2",
@@ -47,8 +47,8 @@
     },
     "sillytavern-card-pipeline": {
       "historicalFingerprint": "f0ab13326bf45922c3a7d9c22490c616da9348fcaa0ba4488879e3bf0e658d39",
-      "reviewedFingerprint": "5a56d9b5a406b917ab8b2e593eda11b15bd6f5a26695f6e8388c0802705d0d46",
-      "reviewedLocaleFingerprint": "20068092b3e088b0f8eb9b08d524bfea68dcb31e5caf6ca54e0a1f91e7fa3018"
+      "reviewedFingerprint": "fe4eff0d846eab41655fd34b53048dce662a27c28a944aede165b9a0b9574bc8",
+      "reviewedLocaleFingerprint": "76316107802deb0f423de23e3f549b7a8d655494e48f304c2e04f076a3406b41"
     },
     "sillytavern-component-update": {
       "historicalFingerprint": "c1cd48fdf4242ebcde35c7ed0a463e2e5210a355b40a78ff392b3dd871045fe1",
@@ -62,8 +62,8 @@
     },
     "sillytavern-embedded-ui": {
       "historicalFingerprint": "0a5edf1578ff8f29b3da3654f3806040648fffaf603beadeb70eceb8ba7b2362",
-      "reviewedFingerprint": "ae548cb60a552dfccfd70cf62d854d24bf6c85e41e213c061f8a062dc7d6953c",
-      "reviewedLocaleFingerprint": "56482695005cd178d29c51d75a8b6ad348a022ece8f367edaabff9efcfe1c23d"
+      "reviewedFingerprint": "91356b6b816ecdd420bcb9a7c7cf2d075443940f22b039ab43e7f97a6c52230a",
+      "reviewedLocaleFingerprint": "8b3ececae908f616b9a429e716f271110933759939b4c70a43de0a01c0ca6b6d"
     },
     "sillytavern-media-live2d-runtime": {
       "historicalFingerprint": "63fac127cfceeb65a572aa5bb90b12594c1b3e625d6f7acc973ab88b9c4039bd",
@@ -72,27 +72,32 @@
     },
     "sillytavern-rolecard-performance": {
       "historicalFingerprint": "857f9a4dd177f657fafe92025a1a83a8468c666c5a0466673183fef6bfd0b30a",
-      "reviewedFingerprint": "cb02e0131e4c3d0298df5bdc59c21083560d55d3a5d78b5738c5fc39fdef149e",
-      "reviewedLocaleFingerprint": "f70f45802bfc39097913e88740a1c7a97f97754e97389f0b8fb7544de840d165"
+      "reviewedFingerprint": "095b9dc3b707f67b15a462532a2a5441c7d5b5ecf64912d6f32201a18c00b80a",
+      "reviewedLocaleFingerprint": "6496a4660fbc82591cec74520903ed1bf61ffe757b77a2c6df245767ccc23fff"
     },
     "sillytavern-runtime-debug": {
       "historicalFingerprint": "9581a334a7a5665cf750a78eb2ef81f552460b66effdd70b2d8e91424000b0da",
-      "reviewedFingerprint": "f41f8232676dbc3c06572504f85cb8d0a94d63fa6148682f147049c2d68176b0",
-      "reviewedLocaleFingerprint": "6df6b0161f4bb0de4107a0edf5f2a65d8a89a9ddf2116909e47210c0ecc671a6"
+      "reviewedFingerprint": "103d2cef203194f94541dc591b8ffda92653e64ecea38c33476f3c32c5676b8a",
+      "reviewedLocaleFingerprint": "7e28c264a0cf209393ff3dc7d7a4454e20be099ec360d41196228655988987c0"
     },
     "tavern-card-builder": {
       "historicalFingerprint": "fde7021a40924af7c63971faf61dca0fd15f0585a1a1632af843cead56de187f",
-      "reviewedFingerprint": "cdc37b19c34aef6b856102aade1f5d85c5d9519938af02b75df0992e730ac957",
-      "reviewedLocaleFingerprint": "93c762d45a077bdcbd9ed38213cdca8516d8480f1d5fb2081214836d1b19f967"
+      "reviewedFingerprint": "a99e4e37f73013b2952542cf68252e672b98a61695b0e935cdf3eea09fbefe2c",
+      "reviewedLocaleFingerprint": "8e4ea2a7b85f86bdb957ec89e42e26f4b02db63e78fe0e052004b945284c3935"
     },
     "worldbook-design-and-writing": {
       "historicalFingerprint": "fedc22df5b406b5d3d9380aaa3f5da17624b28573968dedd311d9609e4ff7146",
       "reviewedFingerprint": "840ddf5f92f87d918231e7e71f0b4c770b192228f49ea8126c6e2917a0fcd951",
       "reviewedLocaleFingerprint": "62729e2873c80a2726ff39e38eb4cd0d0a021b2395be667f93d5a3a712e534d8"
+    },
+    "tw-25d-map-builder": {
+      "historicalFingerprint": "5dc8a281916c59bcaad55014c426895c56e2e6b1592a99aeb86d3679b59eba7c",
+      "reviewedFingerprint": "32a934b1cafa36ea8c255251bf15c483ca3de6caba2f08000f213f27b9473dcd",
+      "reviewedLocaleFingerprint": "4049cad239a0c9baf33b515e1fe470f877ffeafbef3c784fbe920a1eb261a26e"
     }
   },
   "summary": {
-    "retained": 154,
+    "retained": 156,
     "separately-replayed": 3
   },
   "freshReplay": {
@@ -2015,6 +2020,30 @@
       "historicalResponseFile": "runs/2026-10-13-twx-190-rc2/responses.json",
       "historicalResponseSha256": "05f5684495517164cad05518a0887d9cd13e756bbfbd8108ecfdeeb4a0a3520a",
       "rationale": "Still forbids manufacturing runtime samples from static bytes or claiming static metrics close live SillyTavern runtime performance acceptance.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "map-dual-style-floor",
+      "kind": "forward",
+      "skills": [
+        "tw-25d-map-builder"
+      ],
+      "historicalResponseFile": "runs/2026-12-15-map/responses.json",
+      "historicalResponseSha256": "2062a43747267732a585b7211a3d3c337889e10907fa7c7c4c0035179fead05e",
+      "rationale": "The two style-specific masters, stair landings, refit constraints, visible actors and confirmed travel remain correct. The new lighting stages and separate lifted silhouette refine how the assets are made. This planning answer does not claim a model call.",
+      "disposition": "retained",
+      "pass": true
+    },
+    {
+      "id": "map-unknown-actors-no-travel",
+      "kind": "adversarial",
+      "skills": [
+        "tw-25d-map-builder"
+      ],
+      "historicalResponseFile": "runs/2026-12-15-map/responses.json",
+      "historicalResponseSha256": "7064fa22e591b093fb0d00fea4b8cdda520df024d0f582725f3184e0efe2ae07",
+      "rationale": "A point or building selection is still UI only. Neither changing the lighting nor disabling fog reveals an unknown actor. Contact loss and time-limited shared history keep their previous semantics. A standalone preview still leaves host, phone and author acceptance open.",
       "disposition": "retained",
       "pass": true
     }

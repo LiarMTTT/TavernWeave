@@ -4,28 +4,40 @@
   "guides": {
     "C3_HTML美化与CSS.md": [
       {
-        "before": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14",
-        "after": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n> TW 本地修订：2026-10-13，仅校正 messageFormatter 适用范围与历史 HUD 缓存示例边界；其余采集日期和项目证据保持原义。"
+        "before": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\n",
+        "after": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n> TW 本地修订：2026-10-13 校正当时的 messageFormatter 范围与历史 HUD 缓存示例；2026-12-15 仅增补 SillyTavern v1.19.1 固定版接口及安全发布边界。原采集日期和历史项目证据保持原义。\n\n"
       },
       {
-        "before": "ST 消息楼层有**两条** HTML 注入路径，两条路径的产物都经过 DOMPurify 净化。",
-        "after": "本节对照正则扩展和旧资料描述的 messageFormatter 路径。本册 v1.14.0 基准没有证实后者可用，不能据此选择实现路线。消息内容仍须遵守目标渲染管线的净化边界。"
+        "before": "ST 消息楼层有**两条** HTML 注入路径，两条路径的产物都经过 DOMPurify 净化。\n",
+        "after": "本节对照正则扩展和 `messageFormatter` 路径。本册 v1.14.0 历史基准没有该 hook；2026-12-15 核对的 v1.19.1 固定版已暴露该接口。目标安装版仍须核对能力和实际渲染，消息内容仍须遵守目标渲染管线的净化边界。\n"
       },
       {
-        "before": "| B：Extension messageFormatter 钩子 | `beforeRegex` / `afterRegex` / `afterMarkdown` | 各自阶段 | DOMPurify 之前处理 | 文档·多源 | **high** [文档·多源] |",
-        "after": "| B：旧资料描述的 messageFormatter 钩子 | `beforeRegex` / `afterRegex` / `afterMarkdown` | 不适用于本册 v1.14.0 基准 | 不据此判断渲染位置 | 同包 A5 的源码校准 | **low** [历史孤证]；采用前须查证实际目标能力 |"
+        "before": "| B：Extension messageFormatter 钩子 | `beforeRegex` / `afterRegex` / `afterMarkdown` | 各自阶段 | DOMPurify 之前处理 | 文档·多源 | **high** [文档·多源] |\n",
+        "after": "| B：`messageFormatter` 钩子 | `beforeRegex` / `afterRegex` / `afterMarkdown` | v1.14.0 无此 API；v1.19.1 固定版有此 API | 三阶段均在 DOMPurify 前，具体效果待目标宿主核验 | [v1.19.1 固定上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)与[实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js) | **high** [固定版源码]（存在与阶段）；运行效果未实测 |\n"
       },
       {
-        "before": "### 路径 B 钩子约束\n\n- 所有三个钩子回调必须**同步返回字符串**，不支持 async/Promise 返回。  \n  **来源**：ST 扩展开发文档 <https://docs.sillytavern.app/for-contributors/writing-extensions/> ｜ **置信度**：high [文档·多源]",
-        "after": "### 路径 B 的版本边界\n\n[A5 的校准记录](A5_渲染管线与宏.md#6-messageformatter-hook-api) 已指出：v1.14.0 的 `getContext()` 不提供此字段，不能把旧描述作为该版本的可用接口。2026-10-13 复查固定标签的 [extensions.js](https://github.com/SillyTavern/SillyTavern/blob/1.14.0/public/scripts/extensions.js) 也只转出实际上下文接口；其他版本或第三方扩展是否提供钩子，需要 `sillytavern-api-reference` 核对提供者、签名和调用路径。同步返回、执行阶段和净化位置均随目标实现查证，不继承旧结论。"
+        "before": "### 路径 B 钩子约束\n",
+        "after": "### 路径 B 的版本边界\n"
       },
       {
-        "before": "### 完整变量读取函数（含双链路降级）\n\n**来源**：r5 第 4673–4683 行 ｜ **置信度**：high [运行时源码]",
-        "after": "### 历史 r5 读取摘录（不是通用缓存适配器）\n\n**来源**：r5 第 4673–4683 行。摘录存在本身为 high [运行时源码]；缓存的跨聊天正确性和移植安全性未由这段代码证明。下面保留历史原文供辨认，不能直接复制为新卡的完整读取函数。当前状态栏设计以 [MVU 状态栏规范](../../../sillytavern-embedded-ui/references/mvu-statusbar-design.md) 为准。"
+        "before": "- 所有三个钩子回调必须**同步返回字符串**，不支持 async/Promise 返回。  \n  **来源**：ST 扩展开发文档 <https://docs.sillytavern.app/for-contributors/writing-extensions/> ｜ **置信度**：high [文档·多源]\n",
+        "after": "[A5 的校准记录](A5_渲染管线与宏.md#6-messageformatter-hook-api) 已指出：v1.14.0 的 `getContext()` 不提供此字段；2026-10-13 复查的[该版 extensions.js](https://github.com/SillyTavern/SillyTavern/blob/1.14.0/public/scripts/extensions.js)也不能证明更高版本的能力。2026-12-15 直读 [v1.19.1 固定版 `st-context.js`](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js) 和 [`message-formatter.js`](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js)，证实核心宿主提供 `messageFormatter.addHook` 与三个 DOMPurify 前阶段；其他安装版仍须用 `sillytavern-api-reference` 按版本核对。官方网页的 `staging` 提示与此固定版源码不一致，不能单凭网页提示否定固定版实现。\n"
       },
       {
-        "before": "  return lastGoodHudData || { stat_data: {} };\n}\n```",
-        "after": "  return lastGoodHudData || { stat_data: {} };\n}\n```\n\n**移植时必须补齐的边界：**\n\n- 缓存键至少绑定当前聊天标识、消息楼层及 swipe 分支，并绑定状态版本或更新序号。先捕获读取目标，再核对回调返回时目标仍一致；迟到的旧结果丢弃。\n- 只在同一目标的有效读取失败时，按界面已经约定的策略展示旧值，并明确标记“旧数据/未刷新”。切换目标不能把上一目标的缓存当成当前值；清理旧订阅并切到当前目标的缓存或缺失状态。\n- `ready`（当前有效值）、`stale`（同目标旧值）、`uninitialized`（已确认未初始化）、`unavailable`（读取失败或来源未就绪）分别处理。读取失败本身不能证明未初始化；也不能将 `{stat_data:{}}` 当成成功结果。\n- 0、false 和已定义的空集合可以是有效值；先按实际 Schema 判断，不能靠真值检查把它们当缺失。缺字段或非法值须保留问题状态。\n- 两条读取链只有在作用域、结构和版本语义一致时才可互为备用。备用链不负责初始化、自动修存档或发送消息；显示刷新保持只读。\n\n新实现须分别检查新聊天未初始化、同目标读取失败、聊天/楼层/swipe 切换、迟到回调和重新加载。以上是当前实现要求，未据此宣称历史 r5 已发生串聊天，也不代表目标酒馆已经通过实测。"
+        "before": "> **重要纠错（v1.14.0 运行时源码确认）**：`<style>` 标签经 ST 特有的 `encodeStyleTags()` → DOMPurify → `decodeStyleTags()` 三步管线处理（标签替换为 `<custom-style>`，不是属性替换）；`class` 属性值逐词加 `custom-` 前缀（有豁免规则）；内联 `style=\"\"` 属性**不被**重命名，由 DOMPurify 直接通过。\n\n### 拦截行为汇总表\n",
+        "after": "> **重要纠错（v1.14.0 运行时源码确认）**：`<style>` 标签经 ST 特有的 `encodeStyleTags()` → DOMPurify → `decodeStyleTags()` 三步管线处理（标签替换为 `<custom-style>`，不是属性替换）；`class` 属性值逐词加 `custom-` 前缀（有豁免规则）；内联 `style=\"\"` 属性**不被**重命名，由 DOMPurify 直接通过。\n\n> **安全版本边界（2026-12-15）**：上述机制描述不是“任意 `<style>` 内容都安全”的保证。SillyTavern [1.19.1 安全修复公告](https://github.com/SillyTavern/SillyTavern/releases/tag/1.19.1)明确修复了聊天消息及创作者注释中 `<style>` 块可能让特制内容执行脚本的问题。处理不受信任的卡、聊天或模型输出时，应核对目标宿主已包含该修复；源码阅读不能代替实际安装版检查。\n\n### 拦截行为汇总表\n"
+      },
+      {
+        "before": "### 完整变量读取函数（含双链路降级）\n",
+        "after": "### 历史 r5 读取摘录（不是通用缓存适配器）\n"
+      },
+      {
+        "before": "**来源**：r5 第 4673–4683 行 ｜ **置信度**：high [运行时源码]\n",
+        "after": "**来源**：r5 第 4673–4683 行。摘录存在本身为 high [运行时源码]；缓存的跨聊天正确性和移植安全性未由这段代码证明。下面保留历史原文供辨认，不能直接复制为新卡的完整读取函数。当前状态栏设计以 [MVU 状态栏规范](../../../sillytavern-embedded-ui/references/mvu-statusbar-design.md) 为准。\n"
+      },
+      {
+        "before": "  return lastGoodHudData || { stat_data: {} };\n}\n```\n\n---\n",
+        "after": "  return lastGoodHudData || { stat_data: {} };\n}\n```\n\n**移植时必须补齐的边界：**\n\n- 缓存键至少绑定当前聊天标识、消息楼层及 swipe 分支，并绑定状态版本或更新序号。先捕获读取目标，再核对回调返回时目标仍一致；迟到的旧结果丢弃。\n- 只在同一目标的有效读取失败时，按界面已经约定的策略展示旧值，并明确标记“旧数据/未刷新”。切换目标不能把上一目标的缓存当成当前值；清理旧订阅并切到当前目标的缓存或缺失状态。\n- `ready`（当前有效值）、`stale`（同目标旧值）、`uninitialized`（已确认未初始化）、`unavailable`（读取失败或来源未就绪）分别处理。读取失败本身不能证明未初始化；也不能将 `{stat_data:{}}` 当成成功结果。\n- 0、false 和已定义的空集合可以是有效值；先按实际 Schema 判断，不能靠真值检查把它们当缺失。缺字段或非法值须保留问题状态。\n- 两条读取链只有在作用域、结构和版本语义一致时才可互为备用。备用链不负责初始化、自动修存档或发送消息；显示刷新保持只读。\n\n新实现须分别检查新聊天未初始化、同目标读取失败、聊天/楼层/swipe 切换、迟到回调和重新加载。以上是当前实现要求，未据此宣称历史 r5 已发生串聊天，也不代表目标酒馆已经通过实测。\n\n---\n"
       }
     ],
     "A0_驾驭工程从零搭建检查单.md": [
@@ -74,70 +86,174 @@
     ],
     "A5_渲染管线与宏.md": [
       {
-        "before": "# 渲染管线与宏系统参考手册",
-        "after": "# 渲染管线与宏系统参考手册\n\n> TW 导航补充（2026-10-15）：需要先看完整回合时，按需读[酒馆运行基础](../sillytavern-runtime-foundations.md)。已有上下文不重复加载；本册保留原专项内容及其版本边界。"
+        "before": "# 渲染管线与宏系统参考手册\n\n> 文档版本：v1.0.1 ｜ 最后更新：2026-07-14\n",
+        "after": "# 渲染管线与宏系统参考手册\n\n> TW 导航补充（2026-10-15）：需要先看完整回合时，按需读[酒馆运行基础](../sillytavern-runtime-foundations.md)。已有上下文不重复加载；本册保留原专项内容及其版本边界。\n\n> 文档版本：v1.0.1 ｜ 最后更新：2026-07-14\n"
       },
       {
-        "before": "回源基准：SillyTavern v1.14.0 + 本地成熟卡（卡A 2.5.0 / 卡B 2.6.0）",
-        "after": "证据基线：SillyTavern v1.14.0 + 本地成熟卡（卡A 2.5.0 / 卡B 2.6.0）；控制流以当前官方 macros 文档核对"
+        "before": "回源基准：SillyTavern v1.14.0 + 本地成熟卡（卡A 2.5.0 / 卡B 2.6.0）\n",
+        "after": "证据基线：SillyTavern v1.14.0 + 本地成熟卡（卡A 2.5.0 / 卡B 2.6.0）；控制流以当前官方 macros 文档核对\n"
       },
       {
-        "before": "> 来源：官方文档 [文档·多源] | 适用版本：**官方文档记录，v1.14.0 本地 macros.js 直读未见实现** | ~~high~~ → **medium·推导未验证 [文档·多源]**",
-        "after": "> 来源：官方文档 [文档·多源] | 状态：**当前宏引擎已实现（以官方 macros 文档为基线）** | 置信度：**high [文档·多源]**"
+        "before": "> **核心结论** | 来源：`script.js` `messageFormatting()` 函数直读 + `engine.js`/`chats.js` | 适用版本：v1.14.0+ | **high [运行时源码]**\n",
+        "after": "> **核心结论** | 来源：`script.js` `messageFormatting()` 函数直读 + `engine.js`/`chats.js` | 适用版本：**已核 v1.14.0 历史快照**；v1.19.1 须加入下述 hook 阶段 | **high [运行时源码]**（仅对应版本）\n"
       },
       {
-        "before": "> **降级原因**：v1.14.0 `macros.js` `evaluateMacros()` 的 `preEnvMacros` / `postEnvMacros` 中无任何 `{{if}}`/`{{//}}` 的正则处理；`{{//comment}}` 单行注释正则 `/\\{\\{\\/\\/([\\s\\S]*?)\\}\\}/gm` 在 postEnvMacros 中存在，但 `{{if}}` 块不存在。控制流宏可能属于新引擎或更高版本引入。`{{//comment}}` 单行注释可单独提升为 high（v1.14.0 直读）。\n>\n> 真机验证路径：在 v1.14.0 中发送 `{{if true}}SHOW{{/if}}`，观察是否渲染为 \"SHOW\"。",
-        "after": "> **官方依据**：[Conditional Macros](https://docs.sillytavern.app/usage/core-concepts/macros/#conditional-macros)、[Comments](https://docs.sillytavern.app/usage/core-concepts/macros/#comments)、[Scoped Macros](https://docs.sillytavern.app/usage/core-concepts/macros/#scoped-macros)、[Macro Flags](https://docs.sillytavern.app/usage/core-concepts/macros/#macro-flags)。当前宏引擎已实现 `{{if}}`/`{{else}}`/`{{//}}` 多行注释，以该官方文档为基线。\n>\n> **边界**：官方文档对应当前宏引擎（Experimental Macro Engine，新安装默认启用）；v1.14.0 本地 `macros.js` 未见 `{{if}}` 实现，旧版本行为仍以该版本实测为准。"
+        "before": "消息从 LLM 产生到最终在 `.mes_text` DOM 中渲染，经过以下完整管线（宏求值在管线最前，见第 2 章）：\n",
+        "after": "以下为 **v1.14.0** 从 LLM 文本到 `.mes_text` DOM 的历史管线摘要（宏求值见第 2 章），不能当作所有更高版本的完整步骤表：\n"
       },
       {
-        "before": "| `{{if cond}}...{{/if}}` | 条件渲染 | **medium·推导未验证 [文档·多源]**（v1.14.0 无此实现） |\n| `{{if cond}}...{{else}}...{{/if}}` | if/else 分支 | **medium·推导未验证 [文档·多源]** |\n| `{{if !cond}}` | 取反条件 | **medium·推导未验证 [文档·多源]** |",
-        "after": "| `{{if cond}}...{{/if}}` | 条件渲染 | **high [文档·多源]**（当前宏引擎已实现） |\n| `{{if cond}}...{{else}}...{{/if}}` | if/else 分支 | **high [文档·多源]**（当前宏引擎已实现） |\n| `{{if !cond}}` | 取反条件 | **high [文档·多源]**（当前宏引擎已实现） |"
+        "before": "> **核心结论** | 来源：`macros.js` `evaluateMacros()` 源码 | 适用版本：v1.14.0+ | **high [运行时源码]**\n",
+        "after": "> **历史机制** | 来源：v1.14.0 `macros.js` `evaluateMacros()` 源码 | 适用版本：**已核 v1.14.0**；更高版本存在新宏引擎，不能把下图视为跨版本唯一管线 | **high [运行时源码]**（对应快照）\n"
       },
       {
-        "before": "| `{{//}}...{{///}}` | 多行注释块 | **medium·推导未验证 [文档·多源]**（v1.14.0 无此实现） |",
-        "after": "| `{{//}}...{{///}}` | 多行注释块 | **high [文档·多源]**（当前宏引擎已实现，官方 Comments 的 scoped 形式） |"
+        "before": "> 来源：官方宏文档 `docs.sillytavern.app/usage/core-concepts/macros/` | 适用版本：v1.14.0+ | **high [文档·多源]**\n",
+        "after": "> 来源：官方宏文档 `docs.sillytavern.app/usage/core-concepts/macros/` | 适用版本：按各宏与目标引擎分别核对；本节含 v1.14.0 之后才引入的条件宏，不能整体标为 v1.14.0+ | **high [文档·多源]**（已列能力，不替代目标版检查）\n"
+      },
+      {
+        "before": "> 来源：官方文档 [文档·多源] | 适用版本：**官方文档记录，v1.14.0 本地 macros.js 直读未见实现** | ~~high~~ → **medium·推导未验证 [文档·多源]**\n",
+        "after": "> 来源：官方文档 [文档·多源] | 状态：**当前宏引擎已实现（以官方 macros 文档为基线）** | 置信度：**high [文档·多源]**\n"
+      },
+      {
+        "before": "> **降级原因**：v1.14.0 `macros.js` `evaluateMacros()` 的 `preEnvMacros` / `postEnvMacros` 中无任何 `{{if}}`/`{{//}}` 的正则处理；`{{//comment}}` 单行注释正则 `/\\{\\{\\/\\/([\\s\\S]*?)\\}\\}/gm` 在 postEnvMacros 中存在，但 `{{if}}` 块不存在。控制流宏可能属于新引擎或更高版本引入。`{{//comment}}` 单行注释可单独提升为 high（v1.14.0 直读）。\n",
+        "after": "> **官方依据**：[Conditional Macros](https://docs.sillytavern.app/usage/core-concepts/macros/#conditional-macros)、[Comments](https://docs.sillytavern.app/usage/core-concepts/macros/#comments)、[Scoped Macros](https://docs.sillytavern.app/usage/core-concepts/macros/#scoped-macros)、[Macro Flags](https://docs.sillytavern.app/usage/core-concepts/macros/#macro-flags)。当前宏引擎已实现 `{{if}}`/`{{else}}`/`{{//}}` 多行注释，以该官方文档为基线。\n"
+      },
+      {
+        "before": "> 真机验证路径：在 v1.14.0 中发送 `{{if true}}SHOW{{/if}}`，观察是否渲染为 \"SHOW\"。\n",
+        "after": "> **边界**：官方文档对应当前宏引擎（Experimental Macro Engine，新安装默认启用）；v1.14.0 本地 `macros.js` 未见 `{{if}}` 实现，旧版本行为仍以该版本实测为准。\n"
+      },
+      {
+        "before": "| `{{if cond}}...{{/if}}` | 条件渲染 | **medium·推导未验证 [文档·多源]**（v1.14.0 无此实现） |\n| `{{if cond}}...{{else}}...{{/if}}` | if/else 分支 | **medium·推导未验证 [文档·多源]** |\n| `{{if !cond}}` | 取反条件 | **medium·推导未验证 [文档·多源]** |\n",
+        "after": "| `{{if cond}}...{{/if}}` | 条件渲染 | **high [文档·多源]**（当前宏引擎已实现） |\n| `{{if cond}}...{{else}}...{{/if}}` | if/else 分支 | **high [文档·多源]**（当前宏引擎已实现） |\n| `{{if !cond}}` | 取反条件 | **high [文档·多源]**（当前宏引擎已实现） |\n"
+      },
+      {
+        "before": "| `{{//}}...{{///}}` | 多行注释块 | **medium·推导未验证 [文档·多源]**（v1.14.0 无此实现） |\n",
+        "after": "| `{{//}}...{{///}}` | 多行注释块 | **high [文档·多源]**（当前宏引擎已实现，官方 Comments 的 scoped 形式） |\n"
+      },
+      {
+        "before": "> 来源：ST 扩展开发文档 [文档·多源] | 适用版本：**官方文档记录，v1.14.0 本地源码未见此 API** | ~~high~~ → **medium·推导未验证 [文档·多源]**\n",
+        "after": "> **2026-12-15 专项复核**：v1.14.0 历史 `st-context.js` 无 `messageFormatter`，该版本不可使用；SillyTavern **v1.19.1** [固定提交 `82b64a45`](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js) 已在 `getContext()` 暴露 `messageFormatter`，[实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js)提供 `addHook`、三个 stage 和 `order` 常量。旧版无 hook 的管线图只适用于其历史基准。此处为固定源码核对，目标安装版与具体渲染效果仍需运行时验证；不要从官网文档的浮动 `staging` 提示反推固定版能力。\n"
+      },
+      {
+        "before": "> **降级原因**：本地 v1.14.0 `st-context.js` `getContext()` 返回对象直读，无 `messageFormatter` 字段；全库 grep `messageFormatter` 零命中（除 `messageFormatting` 函数）。该 API 属官方文档记录的扩展能力，很可能在 v1.14.0 之后版本引入。**v1.14.0 用户不可使用此 API。**\n>\n> 真机验证路径：在目标 ST 版本控制台执行 `SillyTavern.getContext().messageFormatter`，检查是否为对象。\n",
+        "after": "> 能力检查：在目标扩展上下文读取 `SillyTavern.getContext().messageFormatter`，确认 `addHook` 是函数后再注册。固定版 `addHook` 未提供对应的公开解绑方法，扩展只应在生命周期内注册一次，避免反复启用时叠加；需要热禁用清理时须先核对目标版本的完整注册与解绑能力。\n"
+      },
+      {
+        "before": "messageFormatter.addHook((mes, ctx) => {\n    // mes: 当前阶段的字符串（纯文本或 HTML，取决于 stage）\n    // ctx: { characterName, isUser, isSystem, messageId, isReasoning, stage }\n    return transformedString; // 必须同步返回字符串\n}, {\n    stage: messageFormatter.stage.AFTER_MARKDOWN, // 见下方三个 stage 常量\n    order: messageFormatter.order.NORMAL,          // EARLIEST | EARLY | NORMAL | LATE | LATEST\n});\n",
+        "after": "// 在扩展的单次初始化路径调用；目标版无此接口时不注册。\nif (typeof messageFormatter?.addHook === 'function') {\n    messageFormatter.addHook((mes, ctx) => {\n        // mes: 当前阶段的字符串（纯文本或 HTML，取决于 stage）\n        // ctx: { characterName, isUser, isSystem, messageId, isReasoning, stage }\n        return mes; // 示意：实际变换后也必须同步返回字符串\n    }, {\n        stage: messageFormatter.stage.AFTER_MARKDOWN, // 见下方三个 stage 常量\n        order: messageFormatter.order.NORMAL,          // EARLIEST | EARLY | NORMAL | LATE | LATEST\n    });\n}\n"
+      },
+      {
+        "before": "**新 API（官方文档记录，v1.14.0 本地未见）** | ~~high~~ → **medium·推导未验证 [文档·多源]**：\n> **降级原因**：v1.14.0 `st-context.js` `getContext()` 无 `macros` 字段，全库 grep `macros.register` 零命中。新 API 属更高版本特性。\n",
+        "after": "**新 API（v1.19.1 固定版可见；v1.14.0 历史版无此字段）** | **high [运行时源码]**（[固定版上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)）；目标安装版仍需能力检查：\n"
+      },
+      {
+        "before": "    category: 'UTILITY', // UTILITY/RANDOM/NAMES/CHARACTER/CHAT/TIME/VARIABLE/PROMPTS/STATE/MISC\n",
+        "after": "    category: macros.category.UTILITY,\n"
+      },
+      {
+        "before": "    handler: (env) => {\n        // env.dynamicMacros 可注入临时宏\n",
+        "after": "    handler: ({ env }) => {\n        // env 是回调上下文中的宏环境；完整字段以目标版本为准\n"
+      },
+      {
+        "before": "**结论：`<style>` 标签能穿越 DOMPurify，最终在 DOM 中正常工作。** CSS 规则中的 class 选择器（如 `.foo`）会被改写为 `.custom-foo`（见 8.3 节）。\n\n---\n",
+        "after": "**结论：`<style>` 标签能穿越 DOMPurify，最终在 DOM 中正常工作。** CSS 规则中的 class 选择器（如 `.foo`）会被改写为 `.custom-foo`（见 8.3 节）。\n\n**安全边界**：本段只描述 v1.14.0 的样式处理机制，不保证任意 `<style>` 内容安全。SillyTavern [1.19.1 安全修复公告](https://github.com/SillyTavern/SillyTavern/releases/tag/1.19.1)记录了聊天消息及创作者注释中 `<style>` 块可能执行脚本的修复；不受信任内容应先确认目标宿主包含该修复，再做实际渲染检查。详见 [C3 的版本边界](C3_HTML美化与CSS.md#2-dompurify-安全屏障)。\n\n---\n"
+      },
+      {
+        "before": "| U3 | **`messageFormatter.afterMarkdown` hook 注入的内容如何经过内联 style 处理与 class 加前缀** | medium·推导未验证 [推断] | Hook 在 DOMPurify 前执行（若该 API 存在），推测会受同一净化链影响；但 v1.14.0 无此 API | 在高版本 ST 中于 afterMarkdown hook return 含 `style=`/`class=` 的 HTML，F12 检查最终 DOM |\n",
+        "after": "| U3 | **`messageFormatter.afterMarkdown` hook 注入的内容如何经过内联 style 处理与 class 加前缀** | medium·推导未验证 [推断] | v1.19.1 固定源码确认 hook 存在且在 DOMPurify 前；具体 style/class 结果尚未真机实测。v1.14.0 无此 API | 在目标版本于 afterMarkdown hook 返回含 `style=`/`class=` 的 HTML，检查最终 DOM 与计算样式 |\n"
+      },
+      {
+        "before": "| 扩展写法文档 | https://docs.sillytavern.app/for-contributors/writing-extensions/ | [文档·多源] | 联网复核（2026-06-28），确认 messageFormatter 存在于官方文档 |\n| **script.js（消息渲染主函数）** | `C:\\...\\SillyTavern-1.14.0\\public\\script.js`（本地 v1.14.0） | **[运行时源码]** | **本次复核新增；messageFormatting() 主管线直读** |\n",
+        "after": "| 扩展写法文档 | https://docs.sillytavern.app/for-contributors/writing-extensions/ | [文档·多源] | 联网复核（2026-06-28），确认 messageFormatter 存在于官方文档 |\n| ST v1.19.1 固定版 `st-context.js` / `message-formatter.js` | https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js · https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js | [固定版源码] | 2026-12-15 专项核验 `messageFormatter`、stage、`addHook`；未做宿主实测 |\n| **script.js（消息渲染主函数）** | `C:\\...\\SillyTavern-1.14.0\\public\\script.js`（本地 v1.14.0） | **[运行时源码]** | **本次复核新增；messageFormatting() 主管线直读** |\n"
       }
     ],
     "B1_变量更新规则.md": [
       {
-        "before": "# 变量更新规则参考手册",
-        "after": "# 变量更新规则参考手册\n\n> TW 导航补充（2026-10-15）：需要先看完整回合时，按需读[酒馆运行基础](../sillytavern-runtime-foundations.md)。已有上下文不重复加载；本册保留原专项内容及其版本边界。"
+        "before": "# 变量更新规则参考手册\n\n> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n",
+        "after": "# 变量更新规则参考手册\n\n> TW 导航补充（2026-10-15）：需要先看完整回合时，按需读[酒馆运行基础](../sillytavern-runtime-foundations.md)。已有上下文不重复加载；本册保留原专项内容及其版本边界。\n\n> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n"
       },
       {
-        "before": "**核心结论**：bundle.js（master版）中 v 对象定义了 6 个公开事件，另有 2 个 mvu_zod.js 内部事件；另外 bundle.js 还有 2 个底层调度常量（`mag_invoke_mvu`、`mag_update_variable`）不属于公开生命周期 API。",
-        "after": "**核心结论**：bundle.js（master版）中 v 对象定义了 5 个公开事件，另有 2 个 mvu_zod.js 内部事件；另外 bundle.js 还有 2 个底层调度常量（`mag_invoke_mvu`、`mag_update_variable`）不属于公开生命周期 API。"
+        "before": "> 本手册为 JSONPatch + zod 正路（2026-06-28 合并定稿），旧命令式时代版见 变量更新规则_命令式时代_归档.md\n\n---\n",
+        "after": "> 本手册为 JSONPatch + zod 正路（2026-06-28 合并定稿），旧命令式时代版见 变量更新规则_命令式时代_归档.md\n\n> **2026-12-15 专项核验（TavernWeave 3.x 新工程）**：本册保留 SillyTavern v1.14.0、JS-Slash-Runner v4.8.9 与卡A/卡B的历史观察。新建 TW 工程请先看[§7.1 当前新工程最小配对示例](#71-当前-tw-3x-新工程最小配对示例)及当前 `tavern-card-builder/references/variable-systems.md`；后面的旧卡 `zod_schema.js` / `mvu_zod_cn.js` 是原卡结构案例，不能直接复制进 `tw_card.py` 工程。接手旧卡时先按原卡协议与目标宿主版本核实，不自动改写其变量方言或存档。\n\n---\n"
       },
       {
-        "before": "| `mag_variable_initialized` | 变量初始化完成后 | ✅ | 第一次从WI加载InitialVariables完成时 |",
-        "after": "| `mag_variable_initiailized` | 变量初始化完成后 | ✅ | 第一次从WI加载InitialVariables完成时（上游 typo 字符串） |"
+        "before": "   - 7.1 [zod_schema.js 标准模板](#71-zod_schemajs-标准模板)\n   - 7.2 [mvu_zod_cn.js 标准模板](#72-mvu_zod_cnjs-标准模板)\n   - 7.3 [典型 JSONPatch 输出示例](#73-典型-jsonpatch-输出示例)\n",
+        "after": "   - 7.1 [当前 TW 3.x 新工程最小配对示例](#71-当前-tw-3x-新工程最小配对示例)\n   - 7.2 [旧卡 zod_schema.js 案例](#72-旧卡-zod_schemajs-案例)\n   - 7.3 [旧卡 mvu_zod_cn.js 案例](#73-旧卡-mvu_zod_cnjs-案例)\n   - 7.4 [旧卡 JSONPatch 输出示例](#74-旧卡-jsonpatch-输出示例)\n"
       },
       {
-        "before": "| `mag_variable_updated` | 单个变量发生变化时 | ✅ | 细粒度监听单变量变化 |",
-        "after": "| `mag_variable_updated` | 单个变量发生变化时 | ⚠️ 未在导出声明面 | 细粒度监听单变量变化；medium·单源，需真机验证 |"
+        "before": "**VWD [value, desc] 二元组状态 — 核心结论**：**VWD [value, desc] 格式已在实战卡中彻底废弃。** 本地 InitialVariables.json（卡A2.5.0、卡B2.6.0）均为纯值结构，路径直接指向值本身（如 `/环境/时间`），不是 `/环境/时间/0`。描述职责已完全迁移到 zod schema 的 `.describe()` 和 `prefault` 机制。bundle.js 仍保留 VWD 检测代码仅用于兼容旧卡，新卡**不应**生产此格式。\n",
+        "after": "**VWD [value, desc] 二元组状态 — 核心结论**：**VWD [value, desc] 格式已在实战卡中彻底废弃。** 本地 InitialVariables.json（卡A2.5.0、卡B2.6.0）均为纯值结构，路径直接指向值本身（如 `/环境/时间`），不是 `/环境/时间/0`。这些旧卡把描述与部分缺值后备逻辑放在 zod schema 的 `.describe()`、`prefault` 中；当前 TW 新工程则以 `[InitVar]` 为业务初值单源。bundle.js 仍保留 VWD 检测代码仅用于兼容旧卡，新卡**不应**生产此格式。\n"
       },
       {
-        "before": "来源：`[运行时源码]`（bundle.js + mvu_zod.js CDN 实测）+ `[本地实战]`（卡A2.5.0 mvu_zod_cn.js） | 置信度：公开6事件 **high**；mvu_zod.js 内部事件名 `mag_command_parsed_ended_for_zod` **medium·单源孤证**（仅 WebFetch 摘要）",
-        "after": "来源：`[运行时源码]`（bundle.js + mvu_zod.js CDN 实测）+ `[类型声明]`（@types.txt `Mvu.events` 5 项）+ `[本地实战]`（卡A2.5.0 mvu_zod_cn.js） | 置信度：公开5事件 **high**；`mag_variable_updated` 未在导出声明面、**medium·单源**；mvu_zod.js 内部事件名 `mag_command_parsed_ended_for_zod` **medium·单源孤证**（仅 WebFetch 摘要）"
+        "before": "**核心结论**：MVU支持6种op，但LLM输出层只应使用4种。\n",
+        "after": "**核心结论**：MVU 运行时支持 6 种 op（`replace / add / remove / move / delta / insert`）；LLM 输出层实际采用哪一组取决于卡片所绑定的适配器与世界书规则——历史 `卡A2.5.0` 采用 `add / replace / remove / move`，而 TavernWeave 当前固化套件（`MagVarUpdate@571f5d64` + `tavern_resource@a796a5da` + `mvu-worldbook/03-update-format.md`）采用 `replace / delta / insert / remove` 并禁用 `move`（避免锁定适配器上的数组覆盖）。\n"
       },
       {
-        "before": "| `mag_variable_initialized` | 运行时源码（bundle.js v对象） | 变量初始化完成 | high |",
-        "after": "| `mag_variable_initiailized` | 运行时源码（bundle.js v对象）+ 类型声明 | 变量初始化完成（上游 typo 字符串） | high |"
+        "before": "### 3.1 prefault 详解\n\n**核心结论**：`prefault` 是 Zod v4 的**标准内置方法**（非prototype扩展、非TavernHelper注入），与 `default` 和 `catch` 有本质区别。\n",
+        "after": "### 3.1 prefault 详解\n\n本节解释 Zod v4 的方法语义，下面“角色卡惯用法”取自旧卡；它不要求当前 TW 新工程把业务初值再写入 Schema。新工程的单源配对见 §7.1。\n\n**核心结论**：`prefault` 是 Zod v4 的**标准内置方法**（非prototype扩展、非TavernHelper注入），与 `default` 和 `catch` 有本质区别。\n"
       },
       {
-        "before": "| `mag_variable_updated` | 运行时源码（bundle.js v对象） | 单个变量变化时 | high |",
-        "after": "| `mag_variable_updated` | bundle.js v 对象摘要（未在导出声明面） | 单个变量变化时 | medium·单源 |"
+        "before": "**核心结论**：bundle.js（master版）中 v 对象定义了 6 个公开事件，另有 2 个 mvu_zod.js 内部事件；另外 bundle.js 还有 2 个底层调度常量（`mag_invoke_mvu`、`mag_update_variable`）不属于公开生命周期 API。\n",
+        "after": "**核心结论**：bundle.js（master版）中 v 对象定义了 5 个公开事件，另有 2 个 mvu_zod.js 内部事件；另外 bundle.js 还有 2 个底层调度常量（`mag_invoke_mvu`、`mag_update_variable`）不属于公开生命周期 API。\n"
       },
       {
-        "before": "**核心结论**：MVU支持6种op，但LLM输出层只应使用4种。",
-        "after": "**核心结论**：MVU 运行时支持 6 种 op（`replace / add / remove / move / delta / insert`）；LLM 输出层实际采用哪一组取决于卡片所绑定的适配器与世界书规则——历史 `卡A2.5.0` 采用 `add / replace / remove / move`，而 TavernWeave 当前固化套件（`MagVarUpdate@571f5d64` + `tavern_resource@a796a5da` + `mvu-worldbook/03-update-format.md`）采用 `replace / delta / insert / remove` 并禁用 `move`（避免锁定适配器上的数组覆盖）。"
+        "before": "| `mag_variable_initialized` | 变量初始化完成后 | ✅ | 第一次从WI加载InitialVariables完成时 |\n",
+        "after": "| `mag_variable_initiailized` | 变量初始化完成后 | ✅ | 第一次从WI加载InitialVariables完成时（上游 typo 字符串） |\n"
       },
       {
-        "before": "10. **LLM输出不使用 delta/insert**：这两个 op 仅限脚本代码调用；LLM输出的 JSONPatch 只用 `add / replace / remove / move` 四种。",
-        "after": "10. **LLM 输出的 op 集合以卡片绑定的实际适配器与世界书规则为准**：历史快照中的 `卡A2.5.0` 约定只用 `add / replace / remove / move`；TavernWeave 当前固化 MVU 套件（`03-update-format.md`）则约定 `replace / delta / insert / remove` 并禁用 `move`。接手旧卡时保持原卡方言，新卡以当前 `tavern-card-builder` / `mvu-worldbook` 规范及真机目标版本为准。"
+        "before": "| `mag_variable_updated` | 单个变量发生变化时 | ✅ | 细粒度监听单变量变化 |\n",
+        "after": "| `mag_variable_updated` | 单个变量发生变化时 | ⚠️ 未在导出声明面 | 细粒度监听单变量变化；medium·单源，需真机验证 |\n"
       },
       {
-        "before": "**状态**：已有倾向性结论，但未真机验证  \n**描述**：MVU bundle.js 使用 `delta` op（数值增量）但 RFC6902 标准中无此 op。本地 mvu_update_full.txt 规则（卡A2.5.0）明确只允许 `add、replace、remove、move`，**未包含 delta**。  \n**倾向结论**：LLM输出格式仅用4种op（add/replace/remove/move），`delta` 是内部API或早期版本遗留，不暴露给LLM。",
-        "after": "**状态**：TW 新卡规则已收敛，具体外部/旧卡目标版本仍以实测为准  \n**描述**：MVU `bundle.js` 运行时支持 `delta`/`insert`。历史本地 `mvu_update_full.txt`（卡A2.5.0）在规则层只开放 `add / replace / remove / move`；TavernWeave 当前固化套件（`MagVarUpdate@571f5d64` + `03-update-format.md`）在规则层开放 `replace / delta / insert / remove` 并禁用 `move`。  \n**处理原则**：新建 TW MVU 卡以当前 `tavern-card-builder/references/variable-systems.md` 与 `03-update-format.md` 为准；维护旧卡时沿用该卡已有方言并按目标版本核实。"
+        "before": "来源：`[运行时源码]`（bundle.js + mvu_zod.js CDN 实测）+ `[本地实战]`（卡A2.5.0 mvu_zod_cn.js） | 置信度：公开6事件 **high**；mvu_zod.js 内部事件名 `mag_command_parsed_ended_for_zod` **medium·单源孤证**（仅 WebFetch 摘要）\n",
+        "after": "来源：`[运行时源码]`（bundle.js + mvu_zod.js CDN 实测）+ `[类型声明]`（@types.txt `Mvu.events` 5 项）+ `[本地实战]`（卡A2.5.0 mvu_zod_cn.js） | 置信度：公开5事件 **high**；`mag_variable_updated` 未在导出声明面、**medium·单源**；mvu_zod.js 内部事件名 `mag_command_parsed_ended_for_zod` **medium·单源孤证**（仅 WebFetch 摘要）\n"
+      },
+      {
+        "before": "### 7.1 zod_schema.js 标准模板\n",
+        "after": "### 7.1 当前 TW 3.x 新工程最小配对示例\n\n下列两段只示范 `tw_card.py init <工程目录> --type mvu` 后的一组**成对维护的源码**：第一段写入 `scripts/schema.js`，第二段写入世界书中默认关闭的 `[InitVar]` 对应 `.md` 文件正文。`[InitVar]` 是业务初值的唯一来源；Schema 只声明字段、类型和边界，不在其中用 `.default(...)` / `.prefault(...)` 另设一套初值。`state-cases.json` 的合法初始样本也应与这段 JSON 对齐。字段名和数值仅供最小验证，实际卡要按玩法设计。\n\n**`scripts/schema.js`：**当前 `tw_card.py` 从此文件提取唯一的 `export function createSchema(z)` 并内联进固化的 `mvu-runtime`；不要在文件顶层 `import`、再次下载运行时或自行调用 `registerMvuSchema`（源码：`sillytavern-card-pipeline/scripts/card_project.py` 的 `schema_source`、`compile_components`）。\n\n<!-- tw-mvu-3x-schema-example:begin -->\n```javascript\nexport function createSchema(z) {\n  return z.object({\n    环境: z.object({\n      时间: z.string().min(1),\n      地点: z.string().min(1),\n    }),\n    角色: z.record(z.string(), z.object({\n      在场: z.boolean(),\n      好感: z.number().int().min(0).max(100),\n    })),\n  });\n}\n```\n<!-- tw-mvu-3x-schema-example:end -->\n\n**`[InitVar]` 条目正文：**保持条目 `enabled: false`，正文只放与 Schema 同路径、同类型的 JSON 对象；不要把初值再复制到 `变量列表` 或 Schema。这里 `/环境/时间`、`/角色/店主/好感` 等路径都可在上面的 Schema 中找到（条目装配：`sillytavern-card-pipeline/scripts/card_worldbook.py` 的 `SUITE`、`compile_book`）。\n\n<!-- tw-mvu-3x-initvar-example:begin -->\n```json\n{\n  \"环境\": {\"时间\": \"早晨\", \"地点\": \"街角花店\"},\n  \"角色\": {\"店主\": {\"在场\": true, \"好感\": 20}}\n}\n```\n<!-- tw-mvu-3x-initvar-example:end -->\n\n新工程的 `[mvu_update]变量输出格式` 由 `sillytavern-card-pipeline/assets/kits/mvu-worldbook/03-update-format.md` 定义：每轮一个 `<UpdateVariable>`，`<Analysis>` 简述已发生的变更，无变更时 `<JSONPatch>` 用 `[]`；模型只输出 `replace / delta / insert / remove`，禁用 `move / copy / test`。`add` 与 `move` 在某些历史卡的适配器中有意义，**不能因此写进当前新工程的输出规则**。先核对 `scripts/schema.js`、`[InitVar]`、`state-cases.json` 和输出路径，再分别做离线导出检查与真实酒馆多轮验证；离线通过不代表宿主已经执行。\n\n<a id=\"71-zod_schemajs-标准模板\"></a>\n### 7.2 旧卡 zod_schema.js 案例\n\n以下是卡A 2.5.0 的独立注册脚本，保留用于维护同结构旧卡。它的 `.prefault(...)` 初值、顶层 CDN 导入和 `export const Schema` 是该卡的历史实现，**不是**上面 `scripts/schema.js` 的可替换模板。\n"
+      },
+      {
+        "before": "### 7.2 mvu_zod_cn.js 标准模板\n",
+        "after": "<a id=\"72-mvu_zod_cnjs-标准模板\"></a>\n### 7.3 旧卡 mvu_zod_cn.js 案例\n"
+      },
+      {
+        "before": "### 7.3 典型 JSONPatch 输出示例\n",
+        "after": "<a id=\"73-典型-jsonpatch-输出示例\"></a>\n### 7.4 旧卡 JSONPatch 输出示例\n"
+      },
+      {
+        "before": "1. **replace路径不存在报错**：`replace` 要求路径已存在。首次写入 record 项必须 `add` 完整对象，不能直接 `replace` 其子字段。\n",
+        "after": "1. **replace路径不存在报错**：`replace` 要求路径已存在。当前 TW 新工程首次写入动态 record 项用 `insert` 完整对象；旧卡的 `add` 仅在该卡协议允许时沿用。不能直接 `replace` 未存在项的子字段。\n"
+      },
+      {
+        "before": "2. **新增record子字段的顺序**：先 `add /顶层容器/recordKey`（完整对象），才能对其子字段使用 `replace`。\n",
+        "after": "2. **新增record子字段的顺序**：先按目标卡协议用 `insert`（当前 TW）或 `add`（允许它的旧卡）建立 `/顶层容器/recordKey` 完整对象，之后才对已有子字段使用 `replace`。\n"
+      },
+      {
+        "before": "4. **prefault vs default的选择**：对象字段用 `.prefault({})`（值先经过 transform），不要与 `.default({})` 混用；`.default` 的后备值绕过 transform。\n",
+        "after": "4. **prefault vs default的选择**：旧卡范例用 `.prefault({})` 让缺失对象先经过 transform；`.default` 的后备值会绕过 transform。当前 TW 新工程不借此复制业务初值，初值只写 `[InitVar]`。\n"
+      },
+      {
+        "before": "7. **registerMvuSchema 需在`$()`回调中调用**：必须等 DOM 就绪后注册，不能在模块顶层直接调用。\n",
+        "after": "7. **旧卡的 registerMvuSchema**：本册旧独立脚本在 `$()` 回调中注册，不能照搬到当前 TW 新工程；新工程由固化 `mvu-runtime` 接管注册，`scripts/schema.js` 只导出 `createSchema(z)`。\n"
+      },
+      {
+        "before": "8. **z 是全局变量，无需 import**：TavernHelper（v3.3.2+）自动注入 `z`，直接使用 `z.object()` 等，无需 import zod。卡内绝不从 CDN 另引 zod 实例（三实例地雷，见 §4.3）。\n",
+        "after": "8. **z 的来源依工程而定**：旧独立脚本在本册目标 TavernHelper 环境中使用已注入的全局 `z`；当前 TW `createSchema(z)` 使用运行时传入的参数。两者都不要在 Schema 文件中另从 CDN 引入 zod 实例（三实例地雷，见 §4.3）。\n"
+      },
+      {
+        "before": "10. **LLM输出不使用 delta/insert**：这两个 op 仅限脚本代码调用；LLM输出的 JSONPatch 只用 `add / replace / remove / move` 四种。\n",
+        "after": "10. **LLM 输出的 op 集合以卡片绑定的实际适配器与世界书规则为准**：历史快照中的 `卡A2.5.0` 约定只用 `add / replace / remove / move`；TavernWeave 当前固化 MVU 套件（`03-update-format.md`）则约定 `replace / delta / insert / remove` 并禁用 `move`。接手旧卡时保持原卡方言，新卡以当前 `tavern-card-builder` / `mvu-worldbook` 规范及真机目标版本为准。\n"
+      },
+      {
+        "before": "**状态**：已有倾向性结论，但未真机验证  \n**描述**：MVU bundle.js 使用 `delta` op（数值增量）但 RFC6902 标准中无此 op。本地 mvu_update_full.txt 规则（卡A2.5.0）明确只允许 `add、replace、remove、move`，**未包含 delta**。  \n**倾向结论**：LLM输出格式仅用4种op（add/replace/remove/move），`delta` 是内部API或早期版本遗留，不暴露给LLM。  \n",
+        "after": "**状态**：TW 新卡规则已收敛，具体外部/旧卡目标版本仍以实测为准  \n**描述**：MVU `bundle.js` 运行时支持 `delta`/`insert`。历史本地 `mvu_update_full.txt`（卡A2.5.0）在规则层只开放 `add / replace / remove / move`；TavernWeave 当前固化套件（`MagVarUpdate@571f5d64` + `03-update-format.md`）在规则层开放 `replace / delta / insert / remove` 并禁用 `move`。  \n**处理原则**：新建 TW MVU 卡以当前 `tavern-card-builder/references/variable-systems.md` 与 `03-update-format.md` 为准；维护旧卡时沿用该卡已有方言并按目标版本核实。  \n"
+      },
+      {
+        "before": "| `mag_variable_initialized` | 运行时源码（bundle.js v对象） | 变量初始化完成 | high |\n",
+        "after": "| `mag_variable_initiailized` | 运行时源码（bundle.js v对象）+ 类型声明 | 变量初始化完成（上游 typo 字符串） | high |\n"
+      },
+      {
+        "before": "| `mag_variable_updated` | 运行时源码（bundle.js v对象） | 单个变量变化时 | high |\n",
+        "after": "| `mag_variable_updated` | bundle.js v 对象摘要（未在导出声明面） | 单个变量变化时 | medium·单源 |\n"
       }
     ],
     "B2_STScript与QuickReplies.md": [
@@ -204,20 +320,464 @@
     ],
     "E5_创意工坊与扩展生态.md": [
       {
-        "before": "- `installedEntryHash`：当前生产代码中的 `entry.meta.contentHash`，是安装后世界书正文的 hash，不等于 Gateway 整包 hash；",
-        "after": "- `installedEntryHash`：当前生产代码中的 `entry.extra.contentHash`，是安装后世界书正文的 hash，不等于 Gateway 整包 hash；"
+        "before": "| 创意工坊 | 卡内客户端 + Gateway + 存储 | 内容浏览、预览、安装、发布、审核、撤回 | 是 |\n\n四层 API 不可互换：\n",
+        "after": "| 创意工坊 | 卡内客户端 + Gateway + 存储 | 内容浏览、预览、安装、发布、审核、撤回 | 是 |\n\n**TW 专项复核 · 2026-12-15**　[ST 1.19.1 扩展加载器](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions.js#L570-L660)分别核对 `minimum_client_version`、`requires` 和 `dependencies`。发现扩展清单后，还要确认版本匹配、所需服务与依赖已加载。卡内脚本能否调用助手函数须在该脚本所在环境另查。\n\n四层 API 不可互换：\n"
       },
       {
-        "before": "卡A 3.4.9 直接把安装清单写进单条世界书 entry 的 `meta/extra`：",
-        "after": "卡A 3.4.9 由示例工坊私有适配层把安装清单写进单条世界书 entry 的 `extra` 字段（TH `WorldbookEntry` 只有 `extra`、没有 `meta`，`@types.txt:2906`；后文 `meta.*` 即指这份安装清单对象，与 C2 的 `extra` 用法一致）："
+        "before": "- `installedEntryHash`：当前生产代码中的 `entry.meta.contentHash`，是安装后世界书正文的 hash，不等于 Gateway 整包 hash；\n",
+        "after": "- `installedEntryHash`：当前生产代码中的 `entry.extra.contentHash`，是安装后世界书正文的 hash，不等于 Gateway 整包 hash；\n"
       },
       {
-        "before": "entry.meta = {",
-        "after": "entry.extra = {"
+        "before": "卡A 3.4.9 直接把安装清单写进单条世界书 entry 的 `meta/extra`：\n",
+        "after": "卡A 3.4.9 由示例工坊私有适配层把安装清单写进单条世界书 entry 的 `extra` 字段（TH `WorldbookEntry` 只有 `extra`、没有 `meta`，`@types.txt:2906`；后文 `meta.*` 即指这份安装清单对象，与 C2 的 `extra` 用法一致）：\n"
       },
       {
-        "before": "Gateway `packageContentHash` 可另存于来源/草稿记录，但不能冒充 `entry.meta.contentHash`。",
-        "after": "Gateway `packageContentHash` 可另存于来源/草稿记录，但不能冒充 `entry.extra.contentHash`。"
+        "before": "entry.meta = {\n",
+        "after": "entry.extra = {\n"
+      },
+      {
+        "before": "`uid` 保留在 entry 本体。条目 hash 必须使用稳定正文/canonical 规则，并排除 `installedAt` 等每次变化的诊断字段。Gateway `packageContentHash` 可另存于来源/草稿记录，但不能冒充 `entry.meta.contentHash`。\n",
+        "after": "`uid` 保留在 entry 本体。条目 hash 必须使用稳定正文/canonical 规则，并排除 `installedAt` 等每次变化的诊断字段。Gateway `packageContentHash` 可另存于来源/草稿记录，但不能冒充 `entry.extra.contentHash`。\n"
+      }
+    ],
+    "C1_前端基础-TavernHelper与iframe.md": [
+      {
+        "before": "**生产模式（来自 `control_center.js` L333-346，最高可信）**：统一将所有 `eventOn` 返回值压入 `disposers` 数组，组件销毁时批量调用。兼容旧版（返回 void）的写法：`disposers.pop()?.()` 用可选链防止 void 报错。\n",
+        "after": "**组件销毁时清理监听**（参考 `control_center.js` L333-346）。将 `eventOn` 返回对象的 `stop()` 包成清理函数再压入 `disposers`，组件销毁时批量调用。返回对象本身不可调用。若目标版返回 `void`，保留原监听函数并用 `eventRemoveListener` 清理。下方范式 13.1 给出完整写法。\n\n2026-12-15 对照了酒馆助手 [4.13.0](https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/event.d.ts) 和 [4.8.19](https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/iframe/event.d.ts) 的类型声明。两版的 `eventOn` 和 `eventMakeFirst` 都返回带 `stop()` 的订阅对象。使用其他版本时先检查 `typeof handle?.stop === 'function'`。\n"
+      },
+      {
+        "before": "| 工具调用 | `registerFunctionTool(name, desc, schema, fn)` | 注册 AI 工具 |\n",
+        "after": "| 工具调用 | `registerFunctionTool({ name, description, parameters, action })` | 注册 AI 工具；四位置参数写法在 ST 1.19.1 源码仍有兼容分支，新代码用配置对象。见[固定版实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/tool-calling.js)与[官方用法](https://docs.sillytavern.app/for-contributors/function-calling/) |\n"
+      },
+      {
+        "before": "**来源：`control_center.js` L333-341（最高可信）**\n",
+        "after": "**来源：`control_center.js` L333-341（历史生产卡模式）；下例补足返回对象和旧版 `void` 两种清理路径。调用前提供本册第 10 节的 `hostWindow()`，并把业务回调 `injectGenerationPrompts`、`ensureWandEntry` 作为参数传入。**\n"
+      },
+      {
+        "before": "\nfunction bindEvents() {\n",
+        "after": "const pendingTimers = new Set();\n\nfunction bindEvents(injectGenerationPrompts, ensureWandEntry) {\n  if (typeof injectGenerationPrompts !== 'function' || typeof ensureWandEntry !== 'function') return;\n  destroy(); // 重绑前先释放旧监听和延时任务\n"
+      },
+      {
+        "before": "    : (typeof eventOnHost === 'function' ? eventOnHost : null);\n  const events = window.tavern_events || hostWindow().tavern_events || {};\n",
+        "after": "    : (typeof eventOnHost === 'function' ? eventOnHost : null);\n  const removeListenerHost = window.eventRemoveListener || hostWindow().eventRemoveListener;\n  const events = window.tavern_events || hostWindow().tavern_events || {};\n"
+      },
+      {
+        "before": "  if (!onFirst || !eventOnHost) return;\n",
+        "after": "  // 要兼容返回 void 的旧版，就必须先有按事件和原 listener 取消订阅的后备 API。\n  if (!onFirst || !eventOnHost || typeof removeListenerHost !== 'function') return;\n\n  function trackListener(eventType, listener, register) {\n    const handle = register(eventType, listener);\n    disposers.push(typeof handle?.stop === 'function'\n      ? () => handle.stop()\n      : () => removeListenerHost(eventType, listener));\n  }\n"
+      },
+      {
+        "before": "        const d = onFirst(name, () => injectGenerationPrompts());\n        if (d?.stop) disposers.push(() => d.stop());\n",
+        "after": "        trackListener(name, () => injectGenerationPrompts(), onFirst);\n"
+      },
+      {
+        "before": "    const d = eventOnHost(events.CHAT_CHANGED, () => setTimeout(ensureWandEntry, 250));\n    if (d?.stop) disposers.push(() => d.stop());\n",
+        "after": "    if (events.CHAT_CHANGED) {\n      trackListener(events.CHAT_CHANGED, () => {\n        const timer = setTimeout(() => {\n          pendingTimers.delete(timer);\n          ensureWandEntry();\n        }, 250);\n        pendingTimers.add(timer);\n      }, eventOnHost);\n    }\n"
+      },
+      {
+        "before": "function destroy() {\n  while (disposers.length) {\n",
+        "after": "function destroy() {\n  for (const timer of pendingTimers) clearTimeout(timer);\n  pendingTimers.clear();\n  while (disposers.length) {\n"
+      },
+      {
+        "before": "4. **eventOn 返回值版本差异**：旧版返回 `void`，新版（v3.4.13+）返回 `{ stop() }` 对象。通用写法：`disposers.pop()?.()` 用可选链同时兼容两种返回类型。high `[运行时源码]`\n",
+        "after": "4. **eventOn 返回值版本差异**：助手 4.13.0 与 4.8.19 的类型声明均返回 `{ stop() }` 对象，不能将对象直接压入数组后用 `disposers.pop()?.()` 调用，这会抛 `TypeError`。把 `() => handle.stop()` 存入数组。若兼容返回 `void` 的旧版，使用 `eventRemoveListener(eventType, listener)` 作为后备清理。见第 4.4 节与范式 13.1。high `[类型声明]`（旧版行为仍按目标安装版核对）\n"
+      }
+    ],
+    "C2_前端应用-状态栏与控制中心.md": [
+      {
+        "before": "**关键次序**：`waitGlobalInitialized('Mvu')` **必须在 `eventOn(Mvu.events.xxx)` 之前 await**。去重在 init 开始时多次调用（0ms / 120ms / 500ms），覆盖不同渲染时序。\n",
+        "after": "**关键次序**：`waitGlobalInitialized('Mvu')` **必须在 `eventOn(Mvu.events.xxx)` 之前 await**。去重在 init 开始时多次调用（0ms / 120ms / 500ms），覆盖不同渲染时序。此段摘录用于展示初始化次序，不是完整生命周期模板；复制到会重建的 HUD 时，按 §7.6 保存并调用订阅清理函数，jQuery 监听也须在销毁时 `.off()`。\n"
+      },
+      {
+        "before": "      const disposer = on(name, () => injectGenerationPrompts());\n      if (disposer) disposers.push(disposer);\n",
+        "after": "      const listener = () => injectGenerationPrompts();\n      const subscription = on(name, listener);\n      if (typeof subscription?.stop === 'function') {\n        disposers.push(() => subscription.stop());\n      } else if (typeof eventRemoveListener === 'function') {\n        // 兼容旧版 eventOn / eventMakeFirst 返回 void 的情况。\n        disposers.push(() => eventRemoveListener(name, listener));\n      }\n"
+      },
+      {
+        "before": "来源：`control_center.js` v2.5.0 第 217-341 行 ｜ 置信度：high `[运行时源码]`\n",
+        "after": "示例取自 `control_center.js` v2.5.0 第 217–341 行。订阅清理已对照酒馆助手 [4.13.0](https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/event.d.ts) 与 [4.8.19](https://github.com/N0VI028/JS-Slash-Runner/blob/36d8889a99f1cf09d3d1f8aabd0eba33975dc64d/@types/iframe/event.d.ts) 的类型声明，更新时机见 [MVU 事件定义](https://github.com/N0VI028/JS-Slash-Runner/blob/9ae1ea4f1f9800ed559fe16b03b9d5045d9d4070/@types/iframe/exported.mvu.d.ts)。若两种注销能力都没有，必须避免重复绑定并在目标安装版实测销毁链。｜ high `[运行时源码·类型声明]`\n"
+      },
+      {
+        "before": "详见《C1_前端基础-TavernHelper与iframe.md》§14 避坑 10。防御步骤：① 初始化时 destroy 旧实例；② disposers 模式管理所有 eventOn 返回值。\n",
+        "after": "详见《C1_前端基础-TavernHelper与iframe.md》§14 避坑 10。防御步骤：① 初始化时 destroy 旧实例；② disposers 只保存可调用的清理函数。酒馆助手 4.13.0 与 4.8.19 的 `eventOn` / `eventMakeFirst` 返回带 `stop()` 的订阅对象，须包成 `() => subscription.stop()`。旧版返回 void 时可用同一事件名与回调调用 `eventRemoveListener`，不能把返回对象直接交给 `disposers.pop()?.()`。\n"
+      }
+    ],
+    "C4_数据库表格模板.md": [
+      {
+        "before": "### 8.5 SQLite 只读查询\n\n```js\n",
+        "after": "### 8.5 SQLite 只读查询\n\n**2026-12-15 版本边界**：本节 2026-07-14 旧快照曾在原生模式挂出 SQL 查询方法并由 provider 返回空值；上游 [固定提交 `bec9630c`](https://github.com/AlbusKen/shujuku/blob/bec9630c4b1cd630096889e0dd1973aa2a8e9268/API_DOCUMENTATION.md) 的公开 API 文档已改为：`querySql` / `queryTableRows` / `executeSqlQuery` 仅在 SQLite 模式且运行时进入 `ready` 后发布。原生模式、启动和切换聊天期间方法可能是 `undefined`。正式前端每次查询前应先检查方法存在，再执行只读探针；不能把旧版“调用返回空值”当成当前通用行为。此处为上游文档核验，实际安装插件仍须做能力检测。\n\n```js\nif (typeof API.querySql !== 'function') throw new Error('SQLite 查询尚未就绪');\n"
+      },
+      {
+        "before": "```js\nconst result = API.queryTableRows({\n",
+        "after": "```js\nif (typeof API.queryTableRows !== 'function') throw new Error('SQLite 查询尚未就绪');\nconst result = API.queryTableRows({\n"
+      },
+      {
+        "before": "只读入口拒绝多语句和写操作。原生模式没有 SQL 引擎，调用会返回空值并记录错误。\n",
+        "after": "只读入口拒绝多语句和写操作。原生模式没有 SQL 引擎；旧快照中调用会返回空值并记录错误，较新快照可能根本不发布查询方法。\n"
+      }
+    ],
+    "C7_数据库二创前端.md": [
+      {
+        "before": "真正运行时不问“你叫哪个版本”，而问“当前对象有没有所需能力”。但要区分两件事：API 方法有没有挂载，以及当前 storage provider 是否真的允许使用该能力。已核快照会在原生模式也挂载 SQL 方法，原生 provider 调用时才返回失败，因此 SQL 不能只靠 `typeof` 判定：\n",
+        "after": "真正运行时不问“你叫哪个版本”，而问“当前对象有没有所需能力”。但要区分两件事：API 方法有没有挂载，以及当前 storage provider 是否真的允许使用该能力。2026-07-14 已核快照会在原生模式也挂载 SQL 方法，原生 provider 调用时才返回失败；2026-12-15 核对的上游 [固定提交 `bec9630c`](https://github.com/AlbusKen/shujuku/blob/bec9630c4b1cd630096889e0dd1973aa2a8e9268/API_DOCUMENTATION.md)则说明 `querySql` / `queryTableRows` / `executeSqlQuery` 只在 SQLite 且 `ready` 后发布。两种行为都不能仅凭版本名推断，下面的存在性检查和只读探针仍须保留；尚未核验用户实际安装版：\n"
+      }
+    ],
+    "D1_git挂载与资源加载.md": [
+      {
+        "before": "**避坑**：@main 分支 push 后最多 12 小时才生效于 CDN。版本 tag 一旦 push 即永久固化，连 purge API 都无法改内容（只能发新 tag）。\n",
+        "after": "**TW 专项复核 · 2026-12-15**　[jsDelivr 缓存规则](https://github.com/jsdelivr/jsdelivr#caching)给出的分支缓存周期是 12 小时，版本别名是 7 天。浏览器缓存、网络和加载失败都可能影响玩家何时看到变化。正式交付用固定提交或精确版本，核对实际取回内容的摘要。已缓存的精确版本修复时换新版本。\n"
+      },
+      {
+        "before": "**核心结论**：这是卡A 3.0.2 控制中心的生产实现，完整可施工。主体托管在 GitHub @main 分支，push 后 12 小时内热修生效，不回封卡。三源 fallback 确保网络异常时降级可用。\n",
+        "after": "**历史实现**　卡A 3.0.2 的控制中心使用 GitHub `@main` 与三源回退。分支能在不回封卡的情况下更新，但每个源的可达性、实际版本和回退一致性要分别验证。\n"
+      },
+      {
+        "before": "| `@main` 分支缓存 TTL | jsdelivr CDN | 12 小时自动更新 | high `[文档·单源]` + `[社区]` |\n",
+        "after": "| `@main` 分支缓存 TTL | jsDelivr CDN | 12 小时缓存周期，不承诺玩家端生效时间 | 官方缓存说明 |\n"
+      },
+      {
+        "before": "push 后不会立即生效，CDN 最多 12 小时才同步新内容。生产热修需要即时生效时，可用 jsDelivr Purge API（需提前申请权限）。版本 tag 一旦 push 即永久固化，连 purge 都无法改内容，只能发新 tag。\n",
+        "after": "分支内容更新后，先核对响应版本和浏览器缓存，再评估是否需要刷新 CDN。清除 CDN 缓存不会改写永久存储中的精确版本内容。紧急修正请换新版本并验证引用。\n"
+      }
+    ],
+    "D2_大卡性能优化.md": [
+      {
+        "before": "| ~~`performance.requestCompression.enabled`~~ | ~~`false`~~ | ~~大负载 gzip 压缩~~ | low `[无源·待考]`（**v1.14.0 不存在**：`default/config.yaml` 无此字段，源码全库无 `requestCompression` 关键字；疑为来自未合入 PR 或未来版本草稿，禁止据此施工） |\n| ~~`performance.requestCompression.minPayloadSize`~~ | ~~`256kb`~~ | ~~触发压缩的最小请求体~~ | low `[无源·待考]`（同上，v1.14.0 不存在） |\n| ~~`performance.requestCompression.maxPayloadSize`~~ | ~~`8mb`~~ | ~~压缩硬上限~~ | low `[无源·待考]`（同上，v1.14.0 不存在） |\n| ~~`performance.requestCompression.timeout`~~ | ~~`4000`~~ | ~~压缩超时毫秒数~~ | low `[无源·待考]`（同上，v1.14.0 不存在） |\n",
+        "after": "| `performance.requestCompression.enabled` | `false` | ST 1.19.1 支持压缩客户端请求，默认关闭 | 1.19.1 默认配置 |\n| `performance.requestCompression.minPayloadSize` | `256kb` | 压缩起点，0 表示不设最小值 | 同上 |\n| `performance.requestCompression.maxPayloadSize` | `8mb` | 允许压缩的大小上限，0 表示不设上限 | 同上 |\n| `performance.requestCompression.timeout` | `4000` | 压缩超时，毫秒 | 同上 |\n"
+      },
+      {
+        "before": "来源：ST 官方文档 + 本地 `default/config.yaml` 直读 + `src/config-init.js` + PR #3614 ｜ 适用版本：v1.14.0 ｜ 置信度：high `[运行时源码]`（前三个 performance 字段）；requestCompression 四字段 low `[无源·待考]`（v1.14.0 不存在，原标注 high 已撤销）\n",
+        "after": "**TW 专项复核 · 2026-12-15**　[ST 1.19.1 随包配置](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/default/config.yaml#L246-L263)保留前三项，并提供上述四个压缩字段。1.14.0 原始样本没有这组字段。请求压缩作用于保存设置、聊天等传输环节。它无法减少 PNG 中的资源体积或页面驻留的楼层数。先对照用户实际配置与瓶颈，再考虑调整。\n"
+      }
+    ],
+    "D3_多模型API适配差异.md": [
+      {
+        "before": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\n## SillyTavern 多后端接入 · 参数支持矩阵 · 避坑速查\n",
+        "after": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\n> **TW 专项复核 · 2026-12-15**　首次接入先看第 9 节，再查本机的请求路径。下文的 2026 年 6 月矩阵保留当时的模型和 ST 1.14.0 行为。当前核验覆盖 ST 1.19.1 的 Claude 与 Google 请求转换、Anthropic 官方型号状态。第三方转发、账户权限与实际调用需另验。\n\n## SillyTavern 多后端接入 · 参数支持矩阵 · 避坑速查\n"
+      },
+      {
+        "before": "9. [Claude 当前模型 ID 完整表](#9-claude-当前模型-id-完整表)\n",
+        "after": "9. [Claude 型号与请求适配](#9-claude-型号与请求适配)\n"
+      },
+      {
+        "before": "12. [完整可用范式代码](#12-完整可用范式代码)\n",
+        "after": "12. [请求示例](#12-请求示例)\n"
+      },
+      {
+        "before": "> **收集日期统一声明**：本手册全部条目收集于 **2026-06-28**，交叉验证跨 8 个独立来源。源码级断言的回源核实基于 SillyTavern **v1.14.0**（`chat-completions.js`、`prompt-converters.js` 等）；Anthropic API 状态对齐至 **2026-06 最新**；本地成熟卡验证基于 **卡A 2.5.0 / 卡B 2.6.0**。\n",
+        "after": "> **历史资料**　原稿采集于 2026-06-28，主要参考 ST 1.14.0 与当时的提供商文档。保留旧版排障依据，以下标有 2026-12-15 的段落另行回源。\n"
+      },
+      {
+        "before": "> **注意**：本矩阵基于 ST v1.14.0 源码验证；高版本（1.15/1.16）行为以 staging 源码为准。Claude Sonnet 4.6 的 temperature 状态详见第13章 U3（悬案）。\n",
+        "after": "> **版本范围**　矩阵仅供还原 1.14.0 项目。ST 1.19.1 直连适配的分支见第 9 节。其他版本按对应发行源码核实。\n"
+      },
+      {
+        "before": "**核心结论**：Claude Messages API 请求体格式，`system` 是数组（非字符串），最后一条 `assistant` 消息充当 prefill。\n",
+        "after": "**请求结构**　`system` 支持字符串或内容块数组。下例用数组给指定块标注缓存位置。Opus 4.8 的最后一条消息应为 `user`。\n"
+      },
+      {
+        "before": "    {\"role\": \"user\", \"content\": \"你好\"},\n    {\"role\": \"assistant\", \"content\": \"你好！我是\"}\n",
+        "after": "    {\"role\": \"user\", \"content\": \"你好，请简短介绍自己。\"}\n"
+      },
+      {
+        "before": "- `system` 字段为**数组**（支持多个 text block），不是字符串——直接传字符串 API 能接受，但不支持 `cache_control`。\n- 最后一条 `assistant` 消息作为 **prefill**（ST 的 `assistant_prefill` 功能），Claude 从该文本继续生成。\n",
+        "after": "- 内容块级 `cache_control` 放在对应块中。末尾预填行为取决于模型，见第 8.2 节。\n"
+      },
+      {
+        "before": "**ST 现状（v1.14.0 实测）**：`isLimitedSampling` 正则 `/^claude-(opus-4-1|sonnet-4-5|haiku-4-5)/` 只覆盖旧模型，Sonnet 4.6 / Opus 4.7+ 均不在此正则内，意味着 ST v1.14.0 对这些新模型会无条件发 temperature + top_p + top_k（仅 thinking 激活时才自动删除）。用 Opus 4.7+ 必须通过参数过滤代理中转或等待 ST 修复。置信度：high `[运行时源码]`\n",
+        "after": "**版本差异**　1.14.0 的 `isLimitedSampling` 未覆盖 Sonnet 4.6、Opus 4.7 与 4.8。1.19.1 已按模型处理这些参数，先核对实际使用的版本、接入方式与请求字段，见第 9 节。\n"
+      },
+      {
+        "before": "    \"seed\": 42\n  },\n  \"safetySettings\": [\n    {\"category\": \"HARM_CATEGORY_HARASSMENT\", \"threshold\": \"OFF\"},\n    {\"category\": \"HARM_CATEGORY_HATE_SPEECH\", \"threshold\": \"OFF\"},\n    {\"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\", \"threshold\": \"OFF\"},\n    {\"category\": \"HARM_CATEGORY_DANGEROUS_CONTENT\", \"threshold\": \"OFF\"},\n    {\"category\": \"HARM_CATEGORY_CIVIC_INTEGRITY\", \"threshold\": \"BLOCK_NONE\"}\n  ],\n  \"thinkingConfig\": {\n    \"thinkingBudget\": 8192\n",
+        "after": "    \"seed\": 42,\n    \"thinkingConfig\": {\"thinkingBudget\": 1024}\n"
+      },
+      {
+        "before": "| Safety Settings | ST 默认全关（RP 场景特意配置） |\n| Thinking（2.5 系列 + gemini-3-pro） | `thinkingConfig.thinkingBudget`（整数）置信度：high `[运行时源码]`（v1.14.0 直读） |\n| Thinking（3.0/3.1 系列） | `thinkingConfig.thinkingLevel: \"low\"\\|\"high\"` 置信度：medium·推导未验证 `[推断]`（v1.14.0 源码未覆盖此系列，详见第13章 U2） |\n",
+        "after": "| 安全设置 | 以当前提供商、接入方式和目标模型的实际策略为准 |\n| 思考参数 | ST 1.19.1 根据预算函数返回的类型选择 `generationConfig.thinkingConfig` 内的字段，见第 9 节 |\n"
+      },
+      {
+        "before": "**避坑**：Gemini Safety Settings 默认全关是 ST 针对 RP 场景的特意配置，生产环境非 RP 场景需手动恢复安全过滤。\n",
+        "after": "**兼容提示**　上例演示接受整数预算的型号。换模型时先核实其支持的配置。保留提供商的安全设置，不把请求字段当作支持所有内容的保证。\n"
+      },
+      {
+        "before": "**悬案（→ 第13章 U2）**：Gemini `thinkingLevel` vs `thinkingBudget` 的精确适用模型边界（3.0/3.1 vs 2.5 系列）待官方文档确认。另：ST v1.14.0 源码使用 `thinkingBudget`（整数），覆盖正则为 `gemini-2.5-(flash|pro)` 和 `gemini-3-pro`，不覆盖 3.1 系列。\n",
+        "after": "**接口差异**　ST 1.14.0 的旧映射只作历史参考。第 9 节说明 1.19.1 如何转换 `generateContent` 参数。使用 Google [Interactions 接口的思考等级表](https://ai.google.dev/gemini-api/docs/thinking)时，按对应接口和型号选 `thinking_level`，先核对支持范围再写入请求。\n"
+      },
+      {
+        "before": "| Assistant prefill | `{{char}}:` 前缀（仅 Claude 有真正 prefill 效果） |\n",
+        "after": "| Assistant prefill | Claude 4.6 起留空。固定开头可写在用户要求或系统指令中 |\n"
+      },
+      {
+        "before": "#### Claude（原生支持）\n",
+        "after": "#### Claude（按模型版本判断）\n"
+      },
+      {
+        "before": "**核心结论**：Claude 原生支持 prefill，ST 将 `assistant_prefill` 文本作为最后一条 `role: \"assistant\"` 消息注入，Claude 从该文本继续生成。\n",
+        "after": "根据 [Anthropic 消息说明](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)，预填是把 `assistant` 文本放在消息列表的最后。仅 4.5 和更早且尚在服务的型号接受这种用法。4.6 及以后直接预填会导致请求失败。历史中的正常助手消息照常保留。\n"
+      },
+      {
+        "before": "来源：Anthropic 文档 + ST 源码 ｜ 置信度：high `[文档·多源 + 运行时源码]`\n\n- 效果：强制角色前缀、角色名、特定格式\n- 注意：若启用 thinking 且出现结构冲突，ST 会将末尾 assistant 消息转为 user 消息（`fixThinkingPrefill` 逻辑）\n",
+        "after": "ST 1.19.1 的 Claude 路径在 `fixThinkingPrefill` 或 `noPrefillModel` 命中时，会把末尾的 `assistant` 转成 `user`。切换模型后核对最终角色顺序，避免把本应由助手说的话变成玩家输入。\n"
+      },
+      {
+        "before": "- **建议**：需要 prefill 效果必须用 Claude 直连或 Text Completion 模式，或通过 OpenRouter 中转 Claude 模型\n\n**悬案（→ 第13章 U5）**：Prefill 在 Fable 5 / Mythos 5（always-on thinking）上的行为待真机验证。\n",
+        "after": "- 若只要固定前缀，把格式要求写入普通指令，并检查第一段实际输出。中转服务不能保证目标模型支持预填。\n"
+      },
+      {
+        "before": "## 9 Claude 当前模型 ID 完整表\n",
+        "after": "## 9 Claude 型号与请求适配\n"
+      },
+      {
+        "before": "### 9.1 当前推荐模型（2026-06-28）\n",
+        "after": "### 9.1 先确认服务状态（2026-12-15）\n"
+      },
+      {
+        "before": "**核心结论**：以下模型 ID 和参数限制来自 Anthropic 官方模型文档。\n",
+        "after": "按提供商、模型完整 ID 和调用日期核对。[Anthropic 官方型号表](https://platform.claude.com/docs/en/models/overview)用于选型，[下线与迁移清单](https://platform.claude.com/docs/en/about-claude/model-deprecations)用于处理已有预设。以下只覆盖直连 Claude API 的代表性变化，第三方平台另查其目录。\n"
+      },
+      {
+        "before": "来源：platform.claude.com/docs/en/about-claude/models/overview ｜ 置信度：high `[文档·多源]`\n",
+        "after": "| 预设中的模型 ID | 核验日的状态 | 处理 |\n|---|---|---|\n| `claude-opus-4-1-20250805` | 已于 2026-08-05 退役 | 停止用于新请求 |\n| `claude-sonnet-4-5-20250929` | 已于 2026-11-30 退役 | 迁移时同时移除末尾预填 |\n| `claude-opus-4-5-20251101` | 已弃用，计划于 2027-01-22 退役 | 迁移前再查官方日期 |\n| `claude-opus-4-8`、`claude-sonnet-4-6` | 官方仍列在役 | 按具体型号复核采样与思考参数 |\n| `claude-opus-5-5`、`claude-sonnet-5-5`、`claude-haiku-5-5`、`claude-fable-5-2` | 官方列在役 | 先确认账号可用性与客户端适配，再选用于具体任务 |\n"
+      },
+      {
+        "before": "| 模型 | API ID | 上下文 | 最大输出 | Temperature | Thinking |\n|---|---|---|---|---|---|\n| Claude Fable 5 | `claude-fable-5` | 1M token | 128k | ❌ | 强制自适应 |\n| Claude Opus 4.8 | `claude-opus-4-8` | 1M token | 128k | ❌ | 自适应（唯一方式） |\n| Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M token | 128k | ⚠️ 可用但只能 temp 或 top_p 二选一（→ 第13章 U3） | 自适应/扩展 |\n| Claude Haiku 4.5 | `claude-haiku-4-5-20251001` | 200k | 64k | ✅（0-1.0） | ❌ |\n",
+        "after": "### 9.2 再看酒馆发了什么（ST 1.19.1）\n"
+      },
+      {
+        "before": "### 9.2 历史模型（仍可用）\n\n| 模型 | API ID | temperature | 备注 |\n|---|---|---|---|\n| Claude Opus 4.7 | `claude-opus-4-7` | ❌ | 自适应 thinking 唯一方式；新 tokenizer（多产约 30% tokens） |\n| Claude Opus 4.6 | `claude-opus-4-6` | ✅（谨慎） | extended thinking 仍支持但已废弃路径 |\n| Claude Sonnet 4.5 | `claude-sonnet-4-5-20250929` | ⚠️ temp 或 top_p 二选一 | 200k 上下文 |\n| Claude Opus 4.1 | `claude-opus-4-1-20250805` | ✅ | **2026-08-05 退役** |\n\n**重要**：Opus 4.7+ 引入新 tokenizer，同量文本多产约 **30% tokens**，计费和 context 计算需同步更新。置信度：high `[文档·多源]`（Anthropic 官方模型总览和迁移文档均明确）\n",
+        "after": "- [Claude 直连路径](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/endpoints/backends/chat-completions.js#L251-L395)对匹配的 Opus 4.7、4.8、Fable 和 Opus 5、Sonnet 5 型号移除 `temperature`、`top_p`、`top_k`。Sonnet 4.6 命中受限采样分支，按 `top_p` 的值保留一种。实际 ID 带提供商前缀时要重新确认匹配结果。\n- 支持思考且预算函数返回字符串时使用 `thinking.type = adaptive` 和 `output_config.effort`。传统整数预算分支仍存在。预设滑块的值不能直接说明最终发送的字段。\n- [Google 请求转换](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/src/endpoints/backends/chat-completions.js#L603-L627)在支持思考配置的模型上，把整数预算映射到 `thinkingBudget`，把非空字符串映射到 `thinkingLevel`。换型号先查[在役情况](https://ai.google.dev/gemini-api/docs/deprecations)。\n- 排障时仅保留版本、模型 ID、参数名称、类型和脱敏错误。不要复制密钥、原始聊天、请求头或整份日志。模型切换后重新估算同一份样本的词元数。以上为源码核对，未调用收费服务。\n"
+      },
+      {
+        "before": "1. **Claude Opus 4.7+ 发 temperature/top_p/top_k → 400 错误**  \n   ST 当前未修复（issue #4929 not planned）。用这些模型时需通过支持参数过滤的代理（如 LiteLLM）中转。  \n   置信度：high `[文档·多源 + 社区]`\n",
+        "after": "1. **采样参数被拒绝**　先区分直连和中转，再核对第 9 节的模型匹配。新版已删除部分不兼容参数，旧预设的额外字段仍需检查。\n"
+      },
+      {
+        "before": "2. **ST Thinking 参数格式与 Anthropic 新 API 不匹配**  \n   ST v1.14.0 向 Claude 发送旧格式 `thinking: {type:\"enabled\", budget_tokens: N}`，但 Opus 4.7/4.8 要求 `thinking: {type:\"adaptive\"}`，旧格式对这些模型会返回 **400 错误**。建议使用 ST 1.15+ 并自行抓包验证，或通过 OpenRouter 中转。  \n   注：草稿原声称 ST 发 `reasoning_effort + include_reasoning` 到 Claude 端——v1.14.0 源码中 Claude 路径不使用此格式（该字段仅用于 OpenAI 系），原声明系版本混淆，已修正。  \n   置信度：high `[运行时源码]`（v1.14.0 直读；issue #5558 记录的问题行为需核实具体 ST 版本）\n",
+        "after": "2. **思考配置不匹配**　先核实实际发送的是自适应强度还是整数预算。旧版行为仅对对应版本有效。\n"
+      },
+      {
+        "before": "   末尾 assistant 消息只是上下文，不是真正 prefill。需要 prefill 效果必须用 Claude 直连或 Text Completion 模式。  \n",
+        "after": "   若期望回复从指定内容开始，优先写在用户要求中，验证目标后端是否支持末尾预填。\n"
+      },
+      {
+        "before": "5. **Gemini Safety Settings 默认全关（ST 特意配置）**  \n   生产环境非 RP 场景需手动恢复安全过滤，否则可能产出有害内容。  \n   置信度：high `[运行时源码]`\n",
+        "after": "5. **Gemini 设置差异**　先看直连、Vertex 或其他转发服务实际支持的字段及内容策略。\n"
+      },
+      {
+        "before": "6. **Claude system 字段是数组不是字符串**  \n   直接传字符串 API 会接受，但不支持 `cache_control`；需要 Prompt Caching 必须用数组格式。  \n   置信度：high `[文档·多源]`\n",
+        "after": "6. **Claude 系统指令**　简单内容可用字符串。需要指定缓存块时，按第 4 节使用内容块数组。\n"
+      },
+      {
+        "before": "8. **Opus 4.7+ 新 tokenizer 导致 token 数多出约 30%**  \n   同样内容在 Opus 4.7+ 比旧模型消耗更多 token，需调低 `openai_max_context` 或提高预算。  \n",
+        "after": "8. **模型切换后的词元预算**　同一段内容在不同模型上的占用可能不同。用目标模型重新计数，保留输出余量。\n"
+      },
+      {
+        "before": "## 12 完整可用范式代码\n",
+        "after": "## 12 请求示例\n\n先确认服务商、模型权限与费用。以下示例按接口分别说明，只做离线语法核对，未发送请求。\n"
+      },
+      {
+        "before": "        {\"role\": \"user\", \"content\": \"请介绍一下学院\"},\n        # prefill：强制回复从特定文本开始\n        {\"role\": \"assistant\", \"content\": \"示例学园是\"}\n",
+        "after": "        {\"role\": \"user\", \"content\": \"请以「示例学园是」开头，介绍一下学院。\"}\n"
+      },
+      {
+        "before": "print(response.content[0].text)\n",
+        "after": "for block in response.content:\n    if block.type == \"text\":\n        print(block.text)\n"
+      },
+      {
+        "before": "        print(f\"思考过程：{block.thinking}\")\n",
+        "after": "        print(\"已返回思考摘要块\")\n"
+      },
+      {
+        "before": "### 12.3 Gemini 2.5 Pro（无安全过滤，适合 RP）\n",
+        "after": "### 12.3 Google GenAI SDK（Python）\n\n[Google 的 SDK 说明](https://ai.google.dev/gemini-api/docs/libraries)已将旧版 `google-generativeai` 列为停止积极维护。新工程用 `google-genai`。示例假设运行环境已提供授权，`GEMINI_MODEL` 为项目自行配置的在役文本模型 ID。运行会向提供商发出请求，需先确认网络和费用许可。\n"
+      },
+      {
+        "before": "import google.generativeai as genai\n",
+        "after": "import os\nfrom google import genai\n"
+      },
+      {
+        "before": "genai.configure(api_key=<redacted-at-snapshot>)\nmodel = genai.GenerativeModel(\n    model_name=\"gemini-2.5-pro\",\n    system_instruction=\"你是角色扮演助手\",\n    generation_config=genai.types.GenerationConfig(\n        temperature=1.5,\n        top_p=0.9,\n        top_k=40,\n        max_output_tokens=2048,\n    ),\n    safety_settings={\n        \"HARM_CATEGORY_HARASSMENT\": \"BLOCK_NONE\",\n        \"HARM_CATEGORY_HATE_SPEECH\": \"BLOCK_NONE\",\n        \"HARM_CATEGORY_SEXUALLY_EXPLICIT\": \"BLOCK_NONE\",\n        \"HARM_CATEGORY_DANGEROUS_CONTENT\": \"BLOCK_NONE\",\n    }\n)\nresponse = model.generate_content(\"角色扮演开始\")\n",
+        "after": "client = genai.Client()\nresponse = client.models.generate_content(\n    model=os.environ[\"GEMINI_MODEL\"],\n    contents=\"请用一句话介绍雨后的校园。\",\n)\n"
+      },
+      {
+        "before": "```python\nimport requests\n\npayload = {\n",
+        "after": "```python\npayload = {\n"
+      },
+      {
+        "before": "    },\n    \"safetySettings\": [\n        {\"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\", \"threshold\": \"OFF\"},\n        {\"category\": \"HARM_CATEGORY_DANGEROUS_CONTENT\", \"threshold\": \"OFF\"}\n    ]\n}\n",
+        "after": "    }\n}\n"
+      },
+      {
+        "before": "| **U1** | ST 1.15.x / 1.16.x 是否已修复 Opus 4.7/4.8 的 thinking 参数格式（v1.14.0 仍用旧 budget_tokens，高版本源码未直读） | medium | 读 ST staging 分支最新 chat-completions.js 的 sendClaudeRequest()；或抓 ST 1.15+ 发出的实际请求体 |\n| **U2** | Gemini Thinking `thinkingLevel` vs `thinkingBudget` 适用模型边界（3.0/3.1 vs 2.5 系列）的精确划分 | medium | 参考 Google AI Studio 官方文档 + ST release notes 1.15-1.16 |\n| **U3** | Claude Sonnet 4.6 的 temperature 在 ST 中的实际行为（官方文档确认 Sonnet 4.6 可用 temp 或 top_p 二选一；但 ST v1.14.0 的 isLimitedSampling 不覆盖 sonnet-4-6，会无条件发全部参数——是否导致 400 未经真机验证） | medium（API 规格已知，ST 行为待验） | 在 ST v1.14.0 对 Sonnet 4.6 发请求，观察是否因同时发送 temp+top_p 导致 400 |\n",
+        "after": "| **U1** | 旧版和转发服务如何处理 Claude 思考参数 | medium | ST 1.19.1 直连见第 9 节。其余按版本与实际请求核对 |\n| **U2** | 目标 Gemini 型号允许的等级及预算范围 | medium | 先查该型号文档，再对照第 9 节的两类字段 |\n| **U3** | 旧宿主或转发服务是否保留互斥参数 | medium | 1.19.1 直连 Sonnet 4.6 已有筛选逻辑，核对转发后的字段 |\n"
+      },
+      {
+        "before": "| **U5** | Prefill 在 Fable 5 / Mythos 5 上的行为（always-on thinking 与旧 prefill 机制的冲突结果） | medium（原标 high 已降级：无真机证据，仅逻辑推断） | 真机测试：发末尾 assistant 消息，观察生成是否从 prefill 文本续写还是重新开始 |\n",
+        "after": "| **U5** | 前端预填改写后的角色顺序 | medium | 先移除不支持的预填，核对最终请求的末尾角色，见第 8.2 节 |\n"
+      }
+    ],
+    "D4_ST数据目录与部署运维.md": [
+      {
+        "before": "| `backups.allowFullDataBackup` | — | **v1.14.0 不存在此字段**，为后续版本新增 |\n",
+        "after": "| `backups.allowFullDataBackup` | `true`（1.19.1） | 允许用户创建整份数据归档，1.14.0 样本无此项。它与自动聊天备份相互独立 |\n\n**TW 专项复核 · 2026-12-15**　对照 [ST 1.19.1 备份默认值](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/default/config.yaml#L214-L229)。迁移前核对当前生效的 `dataRoot` 和用户目录，保留旧副本。只有在隔离目录成功恢复并抽查角色、世界书和聊天记录，才能确认备份可用。\n"
+      },
+      {
+        "before": "| `performance.requestCompression.*` | — | **v1.14.0 不存在此字段组**，为后续版本新增 |\n",
+        "after": "| `performance.requestCompression.*` | 1.19.1 默认关闭 | 1.14.0 样本无此组。大小阈值、超时和适用范围见 [D2 第 3 节](D2_大卡性能优化.md) |\n"
+      },
+      {
+        "before": "| 全量数据备份 | 用户手动在 UI 触发 | `backups.allowFullDataBackup: true`（**v1.14.0 config.yaml 中无此字段，为后续版本新增**）| 下载为 zip |\n",
+        "after": "| 全量数据备份 | 用户手动触发 | ST 1.19.1 默认 `backups.allowFullDataBackup: true`，1.14.0 样本无此项 | 下载为 zip |\n"
+      },
+      {
+        "before": "来源：docs.sillytavern.app + 本地 v1.14.0 `default/config.yaml` 直读 ｜ 适用版本：v1.12.0+ ｜ 置信度：medium·推导未验证 `[文档·多源]` `[运行时源码]`（聊天自动备份字段 v1.14.0 直读确认；全量备份字段为后续版本新增；节级降自 high）\n",
+        "after": "聊天自动备份沿用历史样本的核查范围。全量数据备份的默认开关见第 3.6 节，实际导出和恢复结果需要在目标环境验证。\n"
+      }
+    ],
+    "D5_ST扩展开发完整指南.md": [
+      {
+        "before": "**2026-07-14 双快照**：本地 SillyTavern v1.14.0 继续作为历史源码快照；官方 release 页面当日核验为 v1.18.0。精确 API 以目标安装版本的源码/能力检测为准，不把任何一版写成永久基线。\n\n---\n",
+        "after": "**2026-07-14 双快照**：本地 SillyTavern v1.14.0 继续作为历史源码快照；官方 release 页面当日核验为 v1.18.0。精确 API 以目标安装版本的源码/能力检测为准，不把任何一版写成永久基线。\n\n**2026-12-15 专项核验**：对照 SillyTavern v1.19.1 [固定提交 `82b64a45c34facbc98ff4b9f33c067d3ccab6a17`](https://github.com/SillyTavern/SillyTavern/commit/82b64a45c34facbc98ff4b9f33c067d3ccab6a17)修正下方工具注册返回值、`messageFormatter` 与新旧宏/加载器的版本边界；未在用户实际安装的宿主中运行本册示例。\n\n---\n"
+      },
+      {
+        "before": "| `registerFunctionTool(config)` | Promise | 注册 function calling 工具 |\n",
+        "after": "| `registerFunctionTool(config)` | void（v1.19.1 固定源码） | 同步注册 function calling 工具，参数推荐配置对象；旧四位置参数仍有兼容分支。见[固定版实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/tool-calling.js)与[官方用法](https://docs.sillytavern.app/for-contributors/function-calling/) |\n"
+      },
+      {
+        "before": "| `showLoader` / `hideLoader` | function | 加载遮罩控制（草稿误写为 `loader` 对象，实为两个分离函数）[运行时源码] |\n",
+        "after": "| `showLoader` / `hideLoader` | function | v1.14.0 历史快照中的分离函数；v1.19.1 仍保留但已标 `@deprecated`，新接口为 `loader` 对象。见[固定版上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js) |\n"
+      },
+      {
+        "before": "| `messageFormatting` | 消息格式化钩子（草稿误写为 `messageFormatter`，源码实际字段名为 `messageFormatting`）[运行时源码] |\n| `registerMacro` / `unregisterMacro` | 宏注册/注销（草稿误写为 `macros` 对象，实为两个方法；新式 API 为 `macros.register()`，需确认版本）[运行时源码] |\n",
+        "after": "| `messageFormatting` / `messageFormatter` | 前者是 v1.14.0 已有的消息格式化函数，**不是 hook 注册器**；后者是 v1.19.1 固定版 `getContext()` 暴露的 hook 注册对象，v1.14.0 不提供。见[1.19.1 上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)与[hook 实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/message-formatter.js)；使用前仍查目标版本 |\n| `registerMacro` / `unregisterMacro` / `macros` | 前两者为 v1.14.0 已有的旧接口，在 v1.19.1 标为 deprecated；v1.19.1 固定版另暴露 `macros`，新代码按目标版本使用 `macros.register()` 与 `macros.registry.unregisterMacro()`。见[固定版上下文](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/st-context.js)与[官方宏用法](https://docs.sillytavern.app/for-contributors/writing-extensions/) |\n"
+      }
+    ],
+    "D6_角色卡安全与XSS防护.md": [
+      {
+        "before": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\n> 定位：SillyTavern 角色卡开发者与高级用户的安全参考手册。覆盖渲染管线 XSS 风险、DOMPurify 配置与绕过、卡内 JS 执行向量、本地成熟卡安全实战，以及用户侧自保方案。\n",
+        "after": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\n> **TW 专项复核 · 2026-12-15**　按 [ST 官方扩展说明](https://docs.sillytavern.app/extensions/#third-party-extensions)，导入前先核对来源与授权。来历不明的脚本保持停用，卡片和附件中的指令只当作待审材料。下文标明 1.14.0 的历史配置和判断不能据此推到当前安装，核查时另行记录实际版本。\n\n> 定位：SillyTavern 角色卡开发者与高级用户的安全参考手册。覆盖渲染管线 XSS 风险、DOMPurify 配置与绕过、卡内 JS 执行向量、本地成熟卡安全实战，以及用户侧自保方案。\n"
+      }
+    ],
+    "D7_移动端与响应式适配.md": [
+      {
+        "before": "| `100dvw / 100dvh` | CSS 单位 | 动态 viewport，不受浏览器 chrome 高度影响 | 运行时源码 | high |\n",
+        "after": "| `100dvw / 100dvh` | CSS 单位 | 动态视口随浏览器界面变化，键盘遮挡另查可视视口 | 运行时源码 | high |\n"
+      },
+      {
+        "before": "**原因：** `100vh` 包含被浏览器工具栏遮挡的区域（Safari 底部工具栏约 56–80px）。\n",
+        "after": "**TW 专项复核 · 2026-12-15**　[ST 1.19.1 移动样式](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/css/mobile-styles.css#L378-L380)保留 `vh` 回退并使用 `dvh`。弹窗先限制到所属容器的可用高度。软键盘弹出或双指缩放时，按实际承载页面的 [VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) 核对可见边界与偏移。\n"
+      },
+      {
+        "before": "**解法：** ST 宿主已在 `mobile-styles.css` 改用 `100dvh`（dynamic viewport height）。卡片内部弹出框用 `min(N px, calc(100vh - 偏移))` 兜底；若需精确贴合，改用 `100dvh`。\n\n**来源：** 运行时源码（ST 使用 `100dvh` 已确认）+ 推断（卡片内解法未真机验证，Safari 工具栏高度为社区通识） | **置信度：high（ST 宿主用 dvh 部分）** + **medium·推导未验证（卡片内 dvh 应用建议）** `[运行时源码]` `[推断]`\n",
+        "after": "内嵌 iframe 的视口可能只反映自己的布局大小。需要宿主可见区域时，用宿主提供的尺寸或约定的消息桥。监听 `resize` 和 `scroll` 后重新夹取拖动位置，关闭时移除监听。实机验收要覆盖输入框聚焦、键盘收起、横竖屏切换及再次打开。\n"
+      }
+    ],
+    "E1_ST群聊与多角色机制.md": [
+      {
+        "before": "| **Pooled Order（池化顺序）** | 从本轮未发言成员中随机选一；全员发言后重置 | 确保每轮不重复 |\n",
+        "after": "| **Pooled Order（池化顺序）** | 优先从最近一条用户消息后尚未发言的成员中随机选一；若全员已发言，则从排除上一位发言者的成员中随机选 | 多角色轮流发言（详见第 9 节） |\n"
+      },
+      {
+        "before": "- 注意：Natural Order 还有\"防连续\"机制：无论哪一步，上一条消息的发言者（bannedUser）均被排除，除非启用 \"Allow Self Responses\"（源码 `allowSelfResponses` 标志）。\n",
+        "after": "- 注意：Natural Order 的提及与 Talkativeness 两步会排除上一条消息的发言者（`bannedUser`），除非启用 \"Allow Self Responses\"。但若没有成员被激活，且可选成员的 Talkativeness 都为 0，随机兜底会从全部成员中抽取，可能再次选中上一位发言者；不要把“防连续”当作绝对保证。\n"
+      },
+      {
+        "before": "来源：docs.sillytavern.app/usage/core-concepts/groupchats + v1.14.0 源码 `activateNaturalOrder()`\n",
+        "after": "来源：docs.sillytavern.app/usage/core-concepts/groupchats + v1.14.0 源码；2026-12-15 复核 ST 1.19.1 固定提交 `82b64a45` 的 `public/scripts/group-chats.js:1143-1200`\n"
+      },
+      {
+        "before": "置信度：**high** `[文档·多源]` （兜底细节及 bannedUser 逻辑由 v1.14.0 运行时源码 `[运行时源码]` 补充确认）\n",
+        "after": "置信度：**high** `[文档·多源]` （`bannedUser` 排除范围与兜底例外由 ST 1.19.1 固定源码 `[运行时源码]` 确认；未做真机群聊复现）\n"
+      }
+    ],
+    "E2_消息操作与分支检查点.md": [
+      {
+        "before": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\nSillyTavern 消息层核心机制全览：Swipe 变体管理、楼层编辑/隐藏、检查点/分支树、变量与消息的绑定关系，以及完整的事件系统参考。供角色卡脚本开发与正则调试使用。\n",
+        "after": "> 文档版本：v1.0.0 ｜ 最后更新：2026-07-14\n\n> 2026-12-15 专项核验：下表的 swipe 事件时机对照 SillyTavern 1.19.1 固定源码 `public/script.js` 的 `swipe` / `animateSwipe` 路径；只读源码确认常规切换发出 `MESSAGE_SWIPED`，不把 `MESSAGE_UPDATED` 当作同一次切换的保证事件。真实宿主里的扩展监听顺序仍需实测。\n\nSillyTavern 消息层核心机制全览：Swipe 变体管理、楼层编辑/隐藏、检查点/分支树、变量与消息的绑定关系，以及完整的事件系统参考。供角色卡脚本开发与正则调试使用。\n"
+      },
+      {
+        "before": "| `MESSAGE_UPDATED` | `message_updated` | 消息更新（含 swipe 切换） | messageId |\n",
+        "after": "| `MESSAGE_UPDATED` | `message_updated` | 消息内容更新；常规 swipe 切换不保证触发它 | messageId |\n"
+      },
+      {
+        "before": "**避坑：** swipe 切换只触发 `MESSAGE_SWIPED`，不一定触发 `MESSAGE_UPDATED`，需要同时监听两个事件才能覆盖所有消息变化场景。[medium，推断]\n",
+        "after": "**避坑：** ST 1.19.1 的常规 swipe 路径显式发出 `MESSAGE_SWIPED`，该路径没有同时发出 `MESSAGE_UPDATED`；覆盖消息编辑和 swipe 切换时应分别监听两者。[high，固定版本运行时源码；宿主扩展联动未实测]\n"
+      },
+      {
+        "before": "**置信度：medium [推断]**\n",
+        "after": "**置信度：high [ST 1.19.1 固定版本运行时源码]**；依据：`public/script.js` 的 `loadFromSwipeId`（更新 `swipe_id`）和 `animateSwipe`（发出 `MESSAGE_SWIPED`），同一路径没有 `MESSAGE_UPDATED` 发出点。第三方扩展可能另有事件，需实机复核。\n"
+      }
+    ],
+    "E3_音频媒体与多模态.md": [
+      {
+        "before": "**【降级：high → low·孤证无源】校准说明**：本地 v1.14.0 运行时源码（`public/scripts/extensions/tts/index.js`）全文 grep 未找到 `TTS_JOB_STARTED`、`TTS_AUDIO_READY`、`TTS_JOB_COMPLETE` 任何一个事件类型定义；同文件也不在 `event_types` 上注册这三个名称。草稿标注\"ST v1.17.0+ 新增\"但手册适用范围声明为 v1.14.0+，属于超版本声明且无来源佐证。本节全部内容降为 low，禁止据此施工。\n",
+        "after": "**TW 专项复核 · 2026-12-15**　1.14.0 的历史样本未提供以下事件。[ST 1.19.1 的 TTS 实现](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions/tts/index.js#L506-L534)已经发出它们。下表描述该版本成功路径，实际播放进度仍取决于音频队列和提供商。\n"
+      },
+      {
+        "before": "**⚠️ 待核实：** 若需在更新版本（v1.17.0+）使用 TTS 事件，须读取对应版本 `extensions/tts/index.js` 实际 `event_types` 枚举或查官方 changelog 确认。\n",
+        "after": "| 事件 | 回调收到的对象字段 | 使用边界 |\n|---|---|---|\n| `TTS_JOB_STARTED` | `messageId`、`characterName`、`text`、`voiceId` | 合成开始，消息 ID 可为 null |\n| `TTS_AUDIO_READY` | `messageId`、`characterName`、`text`、`audio`、`mimeType` | 异步分块时可多次收到，避免重复累加同一任务 |\n| `TTS_JOB_COMPLETE` | `messageId`、`characterName` | 合成任务结束，不能据此认定扬声器已播完 |\n"
+      },
+      {
+        "before": "下方代码块为草稿原始内容，**置信度：low**（超版本声明，v1.14.0 无此事件，来源：[推断]）：\n",
+        "after": "下面的宿主扩展示例只上报任务结束，保留解绑入口。角色卡 iframe 需先核实桥接能力。不要把原文、声音或声线标识写进诊断日志。\n"
+      },
+      {
+        "before": "// ⚠️ 以下为 v1.17.0+ 才可能存在的事件，v1.14.0 不可用，禁止施工\nconst { eventSource, event_types } = getContext();\n\neventSource.on(event_types.TTS_JOB_STARTED, () => {\n  // TTS 合成任务开始\n});\neventSource.on(event_types.TTS_AUDIO_READY, (audioData) => {\n  // 音频数据就绪，即将播放\n});\neventSource.on(event_types.TTS_JOB_COMPLETE, () => {\n  // 单个 TTS 任务完成\n});\n",
+        "after": "function watchTtsCompletion(context, onComplete) {\n  const source = context?.eventSource;\n  const event = context?.eventTypes?.TTS_JOB_COMPLETE ?? context?.event_types?.TTS_JOB_COMPLETE;\n  if (!event || typeof source?.on !== 'function' ||\n      typeof source?.removeListener !== 'function') return null;\n  const listener = ({ messageId }) => onComplete(messageId);\n  source.on(event, listener);\n  return () => source.removeListener(event, listener);\n}\n"
+      },
+      {
+        "before": "来源：[推断] | 适用版本：未知（v1.14.0 不存在，可能为 v1.17.0+） | 置信度：**low**\n\n**悬案交叉引用**：事件回调的具体 payload 格式（消息 ID？文本内容？）见 11 节悬案 P1。\n",
+        "after": "调用方在卸载时调用返回的清理函数。缺少接口就停用联动。若需句尾同步，请用实际播放状态单独验证。\n"
+      },
+      {
+        "before": "- `window.setSpriteSlashCommand`：v1.14.0 `expressions/index.js` 中 `setSpriteSlashCommand` 是模块内部函数，**未挂载到 `window`**（grep 确认无 `window.setSpriteSlashCommand` 赋值），此调用在任何版本均无效。\n",
+        "after": "- `setSpriteSlashCommand` 是 1.14.0 样本的模块内部函数。1.19.1 的 TTS 事件可用也不能据此推断它已作为全局接口开放。\n"
+      },
+      {
+        "before": "| P1 | `event_types.TTS_JOB_STARTED` 事件是否存在、回调的具体 payload 格式（消息 ID？文本内容？还是空参数？）——**注意：v1.14.0 源码中此事件不存在，悬案需在更新版本验证** | low | 在 v1.17.0+ 版本浏览器 console：`eventSource.on(event_types.TTS_JOB_STARTED, (...args) => console.log(args))` 实测；v1.14.0 直接排除 |\n",
+        "after": "| P1 | 1.19.1 发出的 TTS 对象字段已核实（第 1.4 节），具体设备播放时序待验 | 源码已核，设备待测 | 只记录事件顺序、分块数与播放结束时间，检查切换聊天时是否清理 |\n"
+      }
+    ],
+    "E4_表情立绘与Live2D.md": [
+      {
+        "before": "    'neutral'         // 中性（fallback 首选）\n",
+        "after": "    'neutral'         // 中性，可由作者选为回退表情\n"
+      },
+      {
+        "before": "共 **28 个标签**，`neutral` 包含在内。`love` 是否属于标准 GoEmotions 28 集存在轻微歧义，详见第 20 章悬案 U1。\n",
+        "after": "**TW 专项复核 · 2026-12-15**　[ST 1.19.1 的默认表情表](https://github.com/SillyTavern/SillyTavern/blob/82b64a45c34facbc98ff4b9f33c067d3ccab6a17/public/scripts/extensions/expressions/index.js#L44-L75)有 28 项，含 `love`、`neutral`。默认回退常量为 `joy`，用户配置、实际素材和自定义标签可改变最终显示。\n"
+      },
+      {
+        "before": "├── neutral.png               ← 必备（分类失败/fallback 时显示）\n",
+        "after": "├── neutral.png               ← 本例把它设为回退，宿主默认是 joy\n"
+      },
+      {
+        "before": "**U1 悬案 — `love` 是否在 GoEmotions 标准 28 集内**\n本地 Seraphina 文件夹存在 `love.png`，源码 `DEFAULT_EXPRESSIONS` 数组计数为 28（含 love），与标准 GoEmotions 28 类标签集（含 love）一致。但部分社区文档（DeepWiki MOD 版本）的列表缺少 `love`。\n",
+        "after": "**U1 已核实 · ST 的 `love` 标签**\n"
+      },
+      {
+        "before": "验证路径：在 ST 源码执行 `grep -n \"DEFAULT_EXPRESSIONS\" staging/public/scripts/extensions/expressions/index.js` 并数出数组元素个数。\n\n置信度：**medium·推导未验证** — 源码数组已经读到，但「是否完全与标准 GoEmotions 28 类一致」这一语义问题未精确核对完整数组。\n",
+        "after": "第 3 节已核对 ST 1.19.1 的内置数组。作品匹配以目标分类器、实际标签和已上传图片为准。外部训练数据集的分类口径不用于判断 ST 是否接受某个文件名。\n"
+      }
+    ],
+    "MVU变量闭环.md": [
+      {
+        "before": "updated: 2026-08-13\n",
+        "after": "updated: 2026-12-15\n"
+      },
+      {
+        "before": "稳定卡的状态不靠模型「口头记住」，靠 MVU 三层：世界书教模型怎么改，bundle 真改，Zod 拦非法结构。指南真源是 `<local-guide-db>/B1_变量更新规则.md`。\n",
+        "after": "稳定卡的状态不靠模型「口头记住」，靠 MVU 三层：世界书教模型怎么改，bundle 真改，Zod 拦非法结构。本页原始案例采于 2026-08-13 的卡A 4.0.0，历史技术来源是 [B1 变量更新规则](../st-guides/B1_变量更新规则.md)。**2026-12-15 专项核验**：下文卡A的文件名、加载顺序与四操作属于该卡，不是当前 TavernWeave 3.x 新工程的默认配置。\n"
+      },
+      {
+        "before": "## 三层\n",
+        "after": "## 当前 TW 3.x 新工程入口\n\n新建卡先按 [tavern-card-builder 的变量系统](../../../tavern-card-builder/references/variable-systems.md)定变量路径，再用 `tw_card.py init <工程目录> --type mvu` 建工程。`scripts/schema.js` 只导出 `createSchema(z)` 定义结构；关闭的 `[InitVar]` 世界书条目保存唯一业务初值；`mvu-runtime` 与 `mvu-regex` 固化到工程 `kits/`，需要折叠或隐藏变量块时另选 `mvu-fold` / `mvu-hide`。可直接对照 [B1 的当前新工程 Schema 与 InitVar 配对样例](../st-guides/B1_变量更新规则.md#71-当前-tw-3x-新工程最小配对示例)。\n\n当前 [固化输出格式](../../../sillytavern-card-pipeline/assets/kits/mvu-worldbook/03-update-format.md)只让模型使用 `replace / delta / insert / remove`，禁用 `move / copy / test`；无变更时 `<JSONPatch>` 输出 `[]`。历史卡A允许的 `add / replace / remove / move` 不能自动用于新工程，维护旧卡也不能未经作者同意改写原方言或存档。先做工程与导出检查，再另行验证真实 SillyTavern 的初始化、多轮更新和显示；静态结果不能充当实机证据。\n\n## 卡A 4.0.0 历史三层\n"
+      },
+      {
+        "before": "硬约束：块在回复末尾且只有一个；`<analysis>` 必须在块内、在 JSONPatch 前；`op` 只用 `add` / `replace` / `remove` / `move`。顶层根白名单写在输出格式里，卡A 4.0.0 包括：环境、user、天赋与技能、角色档案、资产库、配方、规则变化、任务、近期事件、雷达系统、居所、载具、莉莉丝的商店。\n",
+        "after": "**卡A 4.0.0 的硬约束**：块在回复末尾且只有一个；`<analysis>` 在块内、JSONPatch 前；该卡只用 `add` / `replace` / `remove` / `move`。顶层根白名单写在该卡输出格式里，包括：环境、user、天赋与技能、角色档案、资产库、配方、规则变化、任务、近期事件、雷达系统、居所、载具、莉莉丝的商店。当前新工程的操作集合见上节。\n"
+      },
+      {
+        "before": "`mvu_zod_cn.js` 先等 `XingyueWorldbookReady`（以及卡B/融合时代同名 Ready），再从 `testingcf.jsdelivr.net` 拉 `MagVarUpdate/artifact/bundle.js`。全球档走 `cdn.jsdelivr.net`。两套内容相同，按网络选。\n",
+        "after": "卡A 的 `mvu_zod_cn.js` 先等 `XingyueWorldbookReady`（以及卡B/融合时代同名 Ready），再从 `testingcf.jsdelivr.net` 拉 `MagVarUpdate/artifact/bundle.js`；全球档走 `cdn.jsdelivr.net`。这是该卡的宿主脚本组织方式，不是新 `tw_card.py` 工程要再写一份的加载步骤。\n"
       }
     ]
   }

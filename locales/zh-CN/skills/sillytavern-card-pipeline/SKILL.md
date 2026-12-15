@@ -37,6 +37,7 @@ description: "通过标准 tw_card.py 工具链或项目既有脚本，执行 Si
 
 按[影响范围与发布门槛](references/release-gate.md)执行校验：
 - **先暂存回读，通过再落盘**：`tw_card.py export` 先在暂存区生成 JSON 与 PNG，独立解码 PNG 块（校验 `chara`，若原图带 `ccv3` 同步写回并逐字段比对一致）、核验世界书绑定、父脚本夹开关继承与局部正则状态；全部通过后才更新 `dist/<安全卡名>.{png,json}`、`dist/.tw-state.json` 与 `dist/archive/<sha256>/`，报错时保留上一份合格成品不覆盖。
+- 改动地图时，复核[$tw-25d-map-builder](../tw-25d-map-builder/SKILL.md)的预览、资源路径、嵌入入口、存档隔离和返回路线。整卡导出与回读仍由本管线负责，地图编译器单独通过不能证明整卡完好。
 - **区分包内完备与真机执行**：离线导出通过仅证明卡包载荷完整，不代表宿主已放行运行；涉及首次导入确认框、远程镜像加载与多轮变量落盘时，交由 `$sillytavern-runtime-debug` 在真实 SillyTavern 中闭环验证。
 
 ## 4. 交付汇报内容

@@ -8,7 +8,7 @@
  *
  * Usage:
  *   node scripts/build-dsh-plugin.mjs --check
- *   node scripts/build-dsh-plugin.mjs [--out dist/dsh] [--zip] [--keep]
+ *   node scripts/build-dsh-plugin.mjs [--out dist/dsh] [--temp-root <dir>] [--zip] [--keep]
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -57,7 +57,7 @@ const FORBIDDEN = [
 ];
 
 function parseArgs(argv) {
-  const options = { check: false, zip: false, keep: false, out: path.join(repoRoot, "dist", "dsh") };
+  const options = { check: false, zip: false, keep: false, out: path.join(repoRoot, "dist", "dsh"), tempRoot: os.tmpdir() };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--check") options.check = true;
@@ -67,6 +67,10 @@ function parseArgs(argv) {
       index += 1;
       if (!argv[index]) throw new Error("--out requires a directory");
       options.out = path.resolve(argv[index]);
+    } else if (arg === "--temp-root") {
+      index += 1;
+      if (!argv[index]) throw new Error("--temp-root requires a directory");
+      options.tempRoot = path.resolve(argv[index]);
     } else throw new Error(`unknown argument: ${arg}`);
   }
   return options;
@@ -171,7 +175,7 @@ function validateStagedPackage(stage, version, contract) {
 
   const skillsRoot = path.join(stage, "skills");
   const skillDirs = readdirSync(skillsRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  assert(skillDirs.length === 23, `expected 23 packaged skills, found ${skillDirs.length}`);
+  assert(skillDirs.length === contract.composition.skills, `expected ${contract.composition.skills} packaged skills, found ${skillDirs.length}`);
   for (const skillName of skillDirs) {
     const meta = parseSkillMeta(path.join(skillsRoot, skillName, "SKILL.md"));
     assert(meta.name === skillName, `SKILL.md name mismatch for ${skillName}`);
@@ -259,12 +263,12 @@ function runNpmPack(stage, outDir) {
   return packed;
 }
 
-function verifyTarball(tarball, version) {
+function verifyTarball(tarball, version, skillCount) {
   const result = spawnSync("tar", ["-tzf", tarball], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (result.error || result.status !== 0) return { verified: false, reason: "tar unavailable" };
   const entries = result.stdout.split(/\r?\n/).filter(Boolean);
   const skillEntries = entries.filter((entry) => /^package\/skills\/[^/]+\/SKILL\.md$/.test(entry));
-  assert(skillEntries.length === 23, `tarball must contain 23 SKILL.md files, found ${skillEntries.length}`);
+  assert(skillEntries.length === skillCount, `tarball must contain ${skillCount} SKILL.md files, found ${skillEntries.length}`);
   assert(entries.includes("package/index.js"), "tarball is missing package/index.js");
   assert(entries.includes("package/cordis.patch.yml"), "tarball is missing package/cordis.patch.yml");
   assert(entries.includes("package/package.json"), "tarball is missing package/package.json");
@@ -300,12 +304,14 @@ function main() {
   const manifest = JSON.parse(readText(manifestPath));
   const contract = JSON.parse(readText(contractPath));
   const version = manifest.version;
+  assert(contract.composition.skills === manifest.skillCount, "DSH contract skill count differs from the manifest");
   syncSourceManifest(version);
   assert(/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version), `invalid manifest version: ${version}`);
   assert(frontDoorVersion() === manifest.hostFrontDoor.version, "Host Front Door marker version must match hostFrontDoor.version");
   assert(manifest.hostFrontDoor.version === version, "Host Front Door version must match the package version");
 
-  const tempRoot = mkdtempSync(path.join(os.tmpdir(), "tw-dsh-plugin-"));
+  mkdirSync(options.tempRoot, { recursive: true });
+  const tempRoot = mkdtempSync(path.join(options.tempRoot, "tw-dsh-plugin-"));
   const stage = path.join(tempRoot, "package");
   mkdirSync(stage, { recursive: true });
   let summary;
@@ -339,7 +345,7 @@ function main() {
       if (tarball !== finalTarball) renameSync(tarball, finalTarball);
       summary.tarball = finalTarball;
       summary.tarballBytes = statSync(finalTarball).size;
-      summary.tarballCheck = verifyTarball(finalTarball, version);
+      summary.tarballCheck = verifyTarball(finalTarball, version, manifest.skillCount);
       if (options.zip) {
         const zipPath = path.join(options.out, `TavernWeave-DSH-v${version}.zip`);
         const zipResult = spawnSync("tar", ["-a", "-cf", zipPath, "-C", tempRoot, "package"], { encoding: "utf8" });

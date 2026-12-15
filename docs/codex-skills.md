@@ -1,11 +1,11 @@
 # Codex 使用与安装
 
-TavernWeave 已有 23 个标准 Skill、各自的 `agents/openai.yaml` 和受支持的 `.codex-plugin/plugin.json`。本说明补充独立 Skill 的安装、路径解析和验收，不替换 Claude Code／DSH 的安装方式，也不修改用户的全局指令。
+TavernWeave 3.3.0 源码候选包含 24 个标准 Skill 和对应的 `agents/openai.yaml`。其中第 24 个是[交互地图](../skills/tw-25d-map-builder/SKILL.md)。已发布的 3.1.3 包含 23 个。候选的 Codex 分发脚本从 `.codex-plugin/plugin.json` 派生根目录 `plugin.json`，同时保留兼容清单。两份清单共享同一套技能。参见[版本自查与客户端边界](client-compatibility.md)。
 
 ## 先选一种安装方式
 
-- **插件方式**：使用 Codex 插件包及宿主当前提供的导入、市场或安装入口。包内的 `skills/` 由插件清单声明；不要将整个插件目录当作一个 Skill 塞入技能目录。账户侧启用见[统一插件指南](plugin-guide.md)。
-- **独立 Skill 方式**：把完整的 23 个 Skill 目录放入当前 Codex 扫描的目录。常用位置是用户级 `~/.agents/skills/`，或目标项目的 `.agents/skills/`。仓库源码自己的 `skills/` 不等于项目级发现目录。
+- **插件方式**使用宿主当前提供的导入、市场或安装入口。可移植清单按约定发现 `skills/`，旧清单则显式指定该目录。账户侧启用见[统一插件指南](plugin-guide.md)。
+- **独立 Skill 方式**：把完整的 24 个 Skill 目录放入当前 Codex 扫描的目录。常用位置是用户级 `~/.agents/skills/`，或目标项目的 `.agents/skills/`。仓库源码自己的 `skills/` 不等于项目级发现目录。
 
 同一环境尽量选一种方式，避免插件、用户目录和项目目录各装一套同名 Skill。已有旧路径安装不要直接删除或迁移，先确认宿主实际加载的来源。`CODEX_HOME` 用于 Codex 配置，并不表示应把新安装目标机械替换成它的 `skills/` 子目录。
 
@@ -13,7 +13,7 @@ TavernWeave 已有 23 个标准 Skill、各自的 `agents/openai.yaml` 和受支
 
 ## 跨平台独立安装
 
-需要 Python 3.9+。全新目标目录默认安装**简体中文**（`zh-CN`），也可以显式选 **English**（`en`）。两个选项使用相同的 23 个技能 ID、路由、脚本和成品校验，便于中文作者直接阅读 Skill 学会规划世界书、编写角色与开场、设计状态及排查导出报错。馆藏快照原文、接口名与固定口令保持原样。
+需要 Python 3.9+。全新目标目录默认安装**简体中文**（`zh-CN`），也可以显式选 **English**（`en`）。两个选项使用相同的 24 个技能 ID、路由、脚本和成品校验，便于中文作者直接阅读 Skill 学会规划世界书、编写角色与开场、设计状态及排查导出报错。馆藏快照原文、接口名与固定口令保持原样。
 
 以用户级目录为例。第一条只读预览，核对路径和 `changedSkills` 后再执行第二条写入。项目级安装将目标改为项目绝对路径下的 `.agents/skills`；Windows 可把 `python3` 换成 `py -3`。
 
@@ -23,7 +23,7 @@ python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --apply
 python3 scripts/install-codex-skills.py --target "$HOME/.agents/skills" --verify
 ```
 
-首次安装英文时加上 `--language en`。目标内只保留一套 23 个目录，并在上一级写入 `.tavernweave-language.json` 记录语言和版本。后续更新和核验省略 `--language` 时优先沿用既有记录；旧版无记录英文目录首次升级保留英文，需切中文时显式传入 `--language zh-CN`。安装语言与新人、入门、熟练、老手四档引导偏好分别独立保存。
+首次安装英文时加上 `--language en`。目标内只保留一套 24 个目录，并在上一级写入 `.tavernweave-language.json` 记录语言和版本。后续更新和核验省略 `--language` 时优先沿用既有记录；旧版无记录英文目录首次升级保留英文，需切中文时显式传入 `--language zh-CN`。安装语言与新人、入门、熟练、老手四档引导偏好分别独立保存。
 
 ### 切换、更新和恢复旧版
 
@@ -74,7 +74,7 @@ ChatGPT 的插件界面使用当前提供的技能选择入口，不必照搬 CL
 
 ## 脚本与资源路径
 
-保留 23 个兄弟 Skill 目录及资源，不要只复制入口文件。`<skill-root>` 始终是当前所用 `SKILL.md` 的真实目录；输入和输出使用项目目录。带空格的路径作为完整参数引用。`skill://...` 只是宿主资源定位符，不能直接交给 Node 或 Python。
+保留 24 个兄弟 Skill 目录及资源，不要只复制入口文件。`<skill-root>` 始终是当前所用 `SKILL.md` 的真实目录；输入和输出使用项目目录。带空格的路径作为完整参数引用。`skill://...` 只是宿主资源定位符，不能直接交给 Node 或 Python。
 
 从任意项目目录使用一个已解析的绝对路径：
 
@@ -98,6 +98,6 @@ node scripts/sync-guidance.mjs --check
 
 安装测试使用临时目录，覆盖预览、完整安装、幂等、备份、冲突、并发改动、回滚和路径限制，并从独立安装树运行资料路由及文本精修测试。它不触碰真实用户的 Codex 配置，也不代表已经完成所有操作系统或桌面插件的运行验收。
 
-[制作规则对照表](../locales/authoring-rules.json)用固定 ID 定位许可、例外、成品回读和失败处理等九条双语规则。语言校验检查 23 个技能名称、调用入口、代码示例、链接目标、宿主标记，以及译稿对照过的原文版本。维护者修改共同原文后，先复核对应译文中的许可、禁止、例外、失败和验收条件，再运行 `python3 -B scripts/check-codex-locales.py --record-reviewed` 记录版本。只通过哈希检查不能代表两种语言在每个模型上的行为相同。
+[制作规则对照表](../locales/authoring-rules.json)用固定 ID 定位许可、例外、成品回读和失败处理等九条双语规则。语言校验检查 24 个技能名称、调用入口、代码示例、链接目标、宿主标记，以及译稿对照过的原文版本。维护者修改共同原文后，先复核对应译文中的许可、禁止、例外、失败和验收条件，再运行 `python3 -B scripts/check-codex-locales.py --record-reviewed` 记录版本。只通过哈希检查不能代表两种语言在每个模型上的行为相同。
 
 2026-12-06 在 Windows 的两个隔离项目中，Codex `0.173.0-alpha.4.1` 分别发现简体中文和 English 的 23 个启用入口；两次返回的技能说明、显示名称、简短说明和默认请求都与当时安装文件一致，每种语言核对 92 个字段。测试配置按绝对路径停用了已有的 23 个同名用户级副本。宿主发现记录保存在[本机双语核对回执](codex-locale-discovery.json)（该回执记录的是改写前初版草稿的发现结果，供留档追溯；最新提交仍需重跑 Codex 实机发现刷新）。这项观察只覆盖该版本的本地发现与元数据读取。

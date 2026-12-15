@@ -193,6 +193,20 @@
   font-size: 12px;
 }
 
+.nav-sublink[href^="#release-v3-"] {
+  grid-template-columns: 39px minmax(0, 1fr);
+}
+
+.nav-sublink[href^="#release-v3-"] span:first-child,
+.release-version[id^="release-v3-"] .section-no {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.release-version[id^="release-v3-"] .section-no {
+  font-size: 13px;
+}
+
 .nav-sublink span:first-child {
   color: var(--accent);
 }
@@ -329,6 +343,7 @@
 }
 
 .release-version h2 {
+  text-wrap: balance;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
