@@ -516,6 +516,201 @@ test('real MagVarUpdate order: VARIABLE_INITIALIZED fires before setChatMessages
   } finally { f.close(); }
 });
 
+test('an early init event does not shorten the 3s grace period to the 900ms post-commit probe', async () => {
+  const clock = virtualClock();
+  let state = {};
+  const f = mockFrame({ ...clock, external: true, hostRegister: true, getState: () => state });
+  try {
+    f.start();
+    await clock.advance(200);
+    const payload = { stat_data: { lower: 1, upper: 5 } };
+    f.bus.emit('init', payload, 0);
+    await clock.advance(1400);
+    state = payload; // No render event after the write.
+    await clock.advance(5000);
+    assert.equal(f.notices.length, 0);
+  } finally { f.close(); }
+});
+
+function openingFrame(external = true) {
+  const clock = virtualClock();
+  const ctx = { chatId: 'a', characterId: 0, characters: [{ avatar: 'one.png', first_mes: 'hello' }],
+    chat: [{ mes: 'hello', is_user: false, is_system: false }], chatMetadata: {} };
+  const book = { name: 'A', listed: false, reads: 0 };
+  const writes = [];
+  const f = mockFrame({ ...clock, ctx, external, hostRegister: true,
+    getState: () => ctx.chat[0]?.variables?.[0] ?? {},
+    getCharWorldbookNames: () => ({ primary: book.name, additional: [] }) });
+  f.sandbox.tavern_events.WORLDINFO_UPDATED = 'book';
+  f.sandbox.getWorldbookNames = () => book.listed ? [book.name] : [];
+  f.sandbox.getWorldbook = async name => {
+    book.reads++;
+    assert.equal(name, 'A');
+    assert.ok(book.listed);
+    return [{ name: '[InitVar]', enabled: false, content: '{"lower":1,"upper":5}' }];
+  };
+  if (external) f.parent.Mvu.parseMessage = async (text, data) => {
+    assert.equal(text, 'hello');
+    assert.equal(data.stat_data.lower, 1);
+    data.stat_data.lower++; // Simulate the greeting's own update and MVU's pre-commit event.
+    f.bus.emit('end', data);
+    return data;
+  };
+  f.sandbox.setChatMessages = async ([row]) => {
+    writes.push(row.message_id);
+    ctx.chat[row.message_id].variables = [row.data];
+  };
+  return { ...f, clock, book, writes };
+}
+
+test('cold start lets the native provider see the imported book, not just the character binding', async () => {
+  const f = openingFrame(false);
+  try {
+    f.start();
+    await f.clock.advance(3968);
+    assert.equal(f.imports.length, 0);
+    f.book.listed = true;
+    await f.clock.advance(4500);
+    await until(() => f.imports.length === 1);
+    f.ctx.chat[0].variables = [{ stat_data: { lower: 3, upper: 5 } }];
+    await f.clock.advance(15000);
+    assert.equal(f.book.reads, 0);
+    assert.deepEqual(f.writes, []);
+  } finally { f.close(); }
+});
+
+test('existing MVU: late import and a rebuilt first message both recover without a user turn', async () => {
+  const f = openingFrame();
+  try {
+    f.start();
+    await f.clock.advance(3900);
+    f.bus.emit('book', 'A'); // ST updates the list *after* this event.
+    f.bus.emit('init'); // No payload and no subsequent commit: do not lose the pending retry.
+    await f.clock.advance(3968);
+    assert.equal(f.book.reads, 0);
+    f.book.listed = true;
+    await f.clock.advance(10000);
+    assert.deepEqual(f.writes, [0]);
+    const data = f.ctx.chat[0].variables[0];
+    assert.equal(data.stat_data.lower, 2);
+    assert.ok(Array.isArray(data.initialized_lorebooks.A));
+    f.ctx.chat[0] = { mes: 'hello', is_user: false, is_system: false };
+    f.bus.emit('render', 0, 'first_message');
+    await f.clock.advance(20000);
+    assert.deepEqual(f.writes, [0, 0]);
+    assert.equal(f.notices.length, 0);
+  } finally { f.close(); }
+});
+
+test('retry reads the book again, rejects invalid state and coalesces clicks', async () => {
+  const f = openingFrame();
+  try {
+    const read = f.sandbox.getWorldbook;
+    f.book.listed = true;
+    f.sandbox.getWorldbook = async () => [{ name: '[InitVar]', enabled: false, content: '{"lower":9,"upper":5}' }];
+    f.start();
+    await f.clock.advance(4000);
+    assert.deepEqual(f.writes, []);
+    f.sandbox.getWorldbook = read;
+    const retry = f.notices.at(-1).onclick;
+    retry(); retry();
+    await f.clock.advance(5000);
+    assert.equal(f.book.reads, 1);
+    assert.deepEqual(f.writes, [0]);
+  } finally { f.close(); }
+});
+
+test('never commit stale recovery after a native write, edit, swipe, turn, rebind, switch or unload', async () => {
+  for (const change of [
+    f => { f.ctx.chat[0].variables = [{ stat_data: { lower: 4, upper: 5 } }]; },
+    f => { f.ctx.chat[0].variables = [{ unrelated: true }]; },
+    f => { f.ctx.chat[0].mes = 'edited'; },
+    f => { f.ctx.chat[0].swipe_id = 1; },
+    f => { f.ctx.chat.push({ is_user: true }); },
+    f => { f.book.name = 'B'; },
+    f => { f.ctx.chatId = 'b'; f.bus.emit('chat'); },
+    f => f.close(),
+  ]) {
+    const f = openingFrame();
+    try {
+      f.book.listed = true;
+      let resume;
+      f.parent.Mvu.parseMessage = (_, data) => new Promise(resolve => { resume = () => resolve(data); });
+      f.start();
+      await f.clock.advance(3100);
+      assert.equal(typeof resume, 'function');
+      change(f);
+      resume();
+      await f.clock.advance(3500);
+      assert.deepEqual(f.writes, [], String(change));
+    } finally { f.close(); }
+  }
+});
+
+test('late worldbook notifications invalidate an in-flight seed, even for a same-name import', async () => {
+  const f = openingFrame();
+  try {
+    f.start();
+    await f.clock.advance(20000); // Bounded import polling has stopped.
+    assert.equal(f.notices.length, 1);
+    f.bus.emit('book', 'A');
+    f.book.listed = true;
+    let resume;
+    const parse = f.parent.Mvu.parseMessage;
+    f.parent.Mvu.parseMessage = (_, data) => new Promise(resolve => { resume = () => resolve(data); });
+    await f.clock.advance(21000);
+    f.bus.emit('book', 'A');
+    f.parent.Mvu.parseMessage = parse;
+    resume();
+    await f.clock.advance(23000);
+    assert.equal(f.book.reads, 2);
+    assert.deepEqual(f.writes, [0]);
+    assert.equal(f.ctx.chat[0].variables[0].stat_data.lower, 2);
+  } finally { f.close(); }
+});
+
+test('an old notice cannot bypass a rebuilt greeting’s grace period', async () => {
+  const f = openingFrame();
+  try {
+    f.start();
+    await f.clock.advance(10000);
+    const retry = f.notices.at(-1).onclick;
+    f.ctx.chat[0] = { mes: 'hello', is_user: false, is_system: false };
+    f.book.listed = true;
+    f.bus.emit('render', 0, 'first_message');
+    retry();
+    await f.clock.advance(12999);
+    assert.equal(f.book.reads, 0);
+    await f.clock.advance(14000);
+    assert.deepEqual(f.writes, [0]);
+  } finally { f.close(); }
+});
+
+test('recovery leaves used chats, swipes, other variables and custom init sources untouched', async () => {
+  for (const change of [
+    f => { f.ctx.chatMetadata.tainted = true; },
+    f => { f.ctx.groupId = 'group'; },
+    f => { f.ctx.chat[0].is_user = true; },
+    f => { f.ctx.chat[0].swipes = ['hello', 'alt']; },
+    f => { f.ctx.chat[0].variables = [{ unrelated: 1 }]; },
+    f => { f.ctx.chat[0].variables = [{ stat_data: {} }]; },
+    f => { f.ctx.chat[0].mes = f.ctx.characters[0].first_mes = '<initvar>{}</initvar>'; },
+    f => { f.sandbox.getWorldbook = async () => [{ name: '[InitVar]', enabled: false, content: 'invalid' }]; },
+    f => { const read = f.sandbox.getWorldbook; f.sandbox.getWorldbook = async n => (await read(n)).map(e => ({ ...e, enabled: true })); },
+    f => { const read = f.sandbox.getWorldbook; f.sandbox.getWorldbook = async n => (await read(n)).flatMap(e => [e, e]); },
+    f => { f.parent.Mvu.parseMessage = async () => ({ stat_data: { lower: 8, upper: 5 } }); },
+  ]) {
+    const f = openingFrame();
+    try {
+      f.book.listed = true;
+      change(f);
+      f.start();
+      await f.clock.advance(10000);
+      assert.deepEqual(f.writes, [], String(change));
+    } finally { f.close(); }
+  }
+});
+
 test('late VARIABLE_INITIALIZED before setChatMessages clears an already-shown warning instead of re-flashing it', async () => {
   const clock = virtualClock();
   let stateReady = false;
