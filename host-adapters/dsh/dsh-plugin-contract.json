@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.3.0",
+  "adapterVersion": "3.3.1",
   "status": "preview-plugin-bundle",
   "supportLevel": "preview-plugin-bundle",
   "runtimeAccepted": false,
   "modelQualityClaim": "not-evaluated",
   "package": {
     "name": "liarmttt-tavernweave-dsh",
-    "version": "3.3.0",
+    "version": "3.3.1",
     "presetId": "tavernweave",
     "presetName": "TavernWeave X DSH",
     "pluginRowId": "tavernweave-dsh"
@@ -85,7 +85,7 @@
     "runtimeAcceptedAt": "2026-10-18",
     "acceptedDshVersion": "0.2.1-rc.2",
     "acceptedPackageVersion": "2.1.0",
-    "acceptanceNote": "3.3.0 adds the independent 2.5D map skill. The historical desktop acceptance covers 2.1.0 with 23 skills only. A 3.3.0 DSH session, map skill loading, and real SillyTavern remain unverified.",
+    "acceptanceNote": "3.3.1 fixes the vendored mvu-runtime initial-floor race and unload cleanup on top of 3.3.0 (24 skills). The historical desktop acceptance covers 2.1.0 with 23 skills only. A 3.3.1 DSH session, map skill loading, and real SillyTavern remain unverified.",
     "partialChecks": [
       {
         "kind": "sdk-jsonrpc-runtime",

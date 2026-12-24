@@ -1,5 +1,14 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.3.1 · 修复 MVU 首楼变量误报弹窗与切卡僵尸实例清理 · 2026-12-24
+
+> 24 个 Skill 的名称和数量均未变。本版在 3.3.0 基础上修复 `sillytavern-card-pipeline` 固化套件 `mvu-runtime/runtime.js` 在真实 SillyTavern 中冷启动与反复开新聊天时频繁误弹“首楼还没有变量”且无法自动消除、以及切卡后遗留僵尸 `Mvu` 实例导致只能刷新酒馆恢复的问题，版本号由 3.3.0 升至 3.3.1。[下载 v3.3.1 正式版及校验文件](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1)。
+
+- **消除冷启动与开新聊天抢跑误报**：[`mvu-runtime/runtime.js`](skills/sillytavern-card-pipeline/assets/kits/mvu-runtime/runtime.js) 不再在 `Mvu` 挂载或 `CHAT_CHANGED` 瞬间 0ms 立即弹出常驻（`timeOut: 0`）警告，改为在 3 秒宽限期内静默探测并在跳过空欢迎页后才按世界书绑定情况给出可自动淡出（15 秒）且可点击复查的准确提示。
+- **修复 `VARIABLE_INITIALIZED` 先发后落盘时序错位**：针对 `MagVarUpdate@571f5d64` 在 `setChatMessages` 写入第 0 楼之前即触发初始化事件的真实时序，改为绝不在事件回调瞬间同步报错，立即清掉已确认有效载荷的提示并在落盘后延迟复核（同时兼容单/双 `i` 初始化事件名，并补充监听 `MESSAGE_SWIPED` 与 `MESSAGE_IFRAME_RENDER_ENDED`）。
+- **同步清理切卡僵尸 `host.Mvu` 与注册锁**：记录由当前卡片脚本启动的 `Mvu` 实例归属，在 `pagehide` 时同步清理本卡挂载的 `window.parent.Mvu` 与 `th_unique_check.MVU变量框架` 登记项（使用跨 iframe 安全的 duck-typing，绝不误删玩家预装的全局 MVU），并在旧窗口异常死亡或群聊卸载时正确回收注册锁，避免重开卡片或群聊反复报错。
+- **回归测试与验收边界**：在 [`tests/card-runtime-v2.test.mjs`](tests/card-runtime-v2.test.mjs) 新增 5 项覆盖真实落盘顺序、延迟清弹窗、同步 `pagehide` 回收、死窗口兜底与空欢迎页的离线回归单测，并同步更新全宿主发行清单与奶人教程站（缓存 `v64`）；此前已导出的老卡片工程需运行 `tw_card.py update-kit <工程目录> mvu-runtime` 并重新导出。真实 SillyTavern 实例与跨宿主新会话加载仍保持独立实机验收门。
+
 ## TavernWeaveX无限月读 3.3.0 · 交互地图、OCE 电脑诊断台与工程指南更新 · 2026-12-15
 
 - 同步 [OCE 0.6.0 电脑诊断台](skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md)。日常统计显示实时性能和手动发送的楼层体检。高级调试接收获准的日志、画面、布局和开关对比。两种功能共用窗口，切换需重新配对。Agent 可读取日常快照和窗口导出物。保留命令行联调，客户端自查增加诊断台文件检查。

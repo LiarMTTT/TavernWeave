@@ -1,6 +1,6 @@
 # TW 客户端兼容性与版本自查
 
-2026-12-15 核对，适用于 **3.3.0 正式版**。正式下载见 [3.3.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)。下面提到的新诊断命令和清单调整随 3.3.0 提供，旧包没有这些变更。
+2026-12-24 核对，适用于 **3.3.1 正式版**。正式下载见 [3.3.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1)。下面提到的新诊断命令和清单调整自 3.3.0 起提供，旧包没有这些变更。
 
 ## OCE 联动的运行位置
 
@@ -10,9 +10,9 @@
 
 先用新任务问一句“这次实际读了哪一份 TW？请只读说明所选技能、文件版本和这条建议的出处。没有证据的地方请标未知。”
 
-3.1.3 的清单为 23 个技能，3.3.0 的清单为 24 个。单看数量，分不清客户端用的是插件缓存、独立安装还是项目里的副本。还要分开看受控入口（Host Front Door，启动时给助手的工作说明）、技能目录、实际引用的指南。
+3.1.3 的清单为 23 个技能，3.3.1 的清单为 24 个。单看数量，分不清客户端用的是插件缓存、独立安装还是项目里的副本。还要分开看受控入口（Host Front Door，启动时给助手的工作说明）、技能目录、实际引用的指南。
 
-有 Node 时，在 3.3.0 源码根目录运行以下只读检查。第一行检查随脚本所在的副本。第二行把示例路径换成已定位的目录。可重复指定 `--root` 和 `--instructions`，顺序与结果对应。
+有 Node 时，在 3.3.1 源码根目录运行以下只读检查。第一行检查随脚本所在的副本。第二行把示例路径换成已定位的目录。可重复指定 `--root` 和 `--instructions`，顺序与结果对应。
 
 ```sh
 node skills/consult-tavernweave-library/scripts/check-client.mjs
@@ -31,7 +31,7 @@ node skills/consult-tavernweave-library/scripts/check-client.mjs --root "<插件
 
 ## 各端怎么核对
 
-| 客户端 | 3.3.0 的处理 | 已核对与仍待实测 |
+| 客户端 | 3.3.1 的处理 | 已核对与仍待实测 |
 |---|---|---|
 | Codex CLI 与桌面插件 | 分发脚本保留 `.codex-plugin/plugin.json`，派生根目录 `plugin.json`。按 [OpenAI 插件规范](https://developers.openai.com/plugins/build/plugins)把首次使用引导和界面字段一起放进 `extensions.com.openai`。 | CLI 0.172.0 在隔离市场分别列出了单独的新清单、旧清单和双清单。桌面启用后仍需在新任务查看技能路径。 |
 | Codex 独立技能与 dots | [独立技能](https://learn.chatgpt.com/docs/build-skills)按用户或项目的实际目录核对。[dots](https://learn.chatgpt.com/docs/dots/computers-and-apps)另外确认任务能访问的文件、工具与运行位置。 | 已检查本地文件。账户是否支持导入、云端任务是否实际加载，需在对应账户核实。 |

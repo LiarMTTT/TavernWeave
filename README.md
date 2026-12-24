@@ -1,6 +1,6 @@
 # TavernWeaveX无限月读
 
-> **3.3.0 正式版** 本次逐册复核了 31 份工程指南里的具体问题，修订 19 册和 1 篇 Wiki，并更新客户端适配。第 24 个技能支持[交互地图与楼层平面图](skills/tw-25d-map-builder/SKILL.md)。[OCE 0.6.0 电脑诊断台](skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md) 支持日常统计和高级调试。想核对实际调用的是哪份 TW，见[客户端兼容性与版本自查](docs/client-compatibility.md)。[下载 v3.3.0 正式版](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)，共 24 个技能。
+> **3.3.1 正式版** 修复内置 `mvu-runtime` 首楼变量误报弹窗、初始化事件落盘错位与切卡僵尸实例清理问题；延续 3.3.0 逐册复核的 31 份工程指南（修订 19 册与 1 篇 Wiki）、第 24 个技能[交互地图与楼层平面图](skills/tw-25d-map-builder/SKILL.md)与 [OCE 0.6.0 电脑诊断台](skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md)。想核对实际调用的是哪份 TW，见[客户端兼容性与版本自查](docs/client-compatibility.md)。[下载 v3.3.1 正式版](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1)，共 24 个技能。
 
 <p align="center">
   <img src="docs/assets/tavernweave-v1-cover.png" alt="一台位于幻想酒馆中的数字织机，将角色卡、世界书、设计资料与工程模块编织成统一工作流" width="100%">
@@ -12,7 +12,7 @@ TavernWeaveX无限月读（TW）帮助你制作、检查和持续维护角色卡
 
 安装标识沿用 `tavernweave-agent-skills`。Codex 与 Claude Code 可以使用独立技能或插件，ZCode 使用兼容插件入口。Antigravity 提供中英文原生插件，DeepSeek Harness 使用带有神之手客户端面板的 **TavernWeave X DSH** 插件。完整变更与历史版本见 [CHANGELOG](CHANGELOG.md)。
 
-**统一插件的主要用途是让有权限的用户在 dots 云端长任务中调用 TW。** Codex 与 dots 共用 `TavernWeave-Codex-v3.3.0.zip`，不另开 cloud 版。TW 提供 Skill 和参考资料；云端执行、续接、持久存储与工具来自实际宿主。本机安装不会自动同步到 dots 账户。使用方法和账户入口说明见 **[统一插件指南](docs/plugin-guide.md)**。
+**统一插件的主要用途是让有权限的用户在 dots 云端长任务中调用 TW。** Codex 与 dots 共用 `TavernWeave-Codex-v3.3.1.zip`，不另开 cloud 版。TW 提供 Skill 和参考资料；云端执行、续接、持久存储与工具来自实际宿主。本机安装不会自动同步到 dots 账户。使用方法和账户入口说明见 **[统一插件指南](docs/plugin-guide.md)**。
 
 使用酒馆超频引擎（OCE）0.6.0 时，Windows 用户可双击 [oce-console.cmd](skills/sillytavern-runtime-debug/scripts/oce-console.cmd)，其他系统可在 TW 根目录运行 `node skills/sillytavern-runtime-debug/scripts/oce-console.mjs`。需要本机 Node.js。窗口默认只在本机打开，点击「开启接收」后才接收数据。日常统计可以按楼层查看运行情况。高级调试可以接收经同意的日志、截图和超频开关对比。切换功能先停收，再用新配对码连接。另见[操作与数据范围](skills/sillytavern-runtime-debug/references/oce-lan-pin-debug.md)。
 
@@ -235,7 +235,7 @@ Codex 用户可先看[Codex 专项使用与安装](docs/codex-skills.md)：区�
 请完整安装并启用这个 Skill 仓库（全新环境默认安装简体中文 zh-CN）：
 https://github.com/LiarMTTT/TavernWeave
 
-请使用仓库自带安装器（如 scripts/install-codex-skills.py 或 scripts/install-tavernweave.ps1），不要只覆盖已有目录或直接裸拷英文根 skills/。安装后用校验脚本核对完整数量（3.3.0 正式版 24/24）与已选语言记录，并确认 tw-25d-map-builder、worldbook-design-and-writing、tavern-card-builder、sillytavern-card-pipeline、build-work-library、activate-tavernweave-soul、consult-tavernweave-library、orchestrate-project-blueprint、reflect-on-vibe-code-growth、rewrite-natural-prose 和 Library 离线挑选页均已就位。候选版还要检查 tw-25d-map-builder 的脚本、模板和示例。
+请使用仓库自带安装器（如 scripts/install-codex-skills.py 或 scripts/install-tavernweave.ps1），不要只覆盖已有目录或直接裸拷英文根 skills/。安装后用校验脚本核对完整数量（3.3.1 正式版 24/24）与已选语言记录，并确认 tw-25d-map-builder、worldbook-design-and-writing、tavern-card-builder、sillytavern-card-pipeline、build-work-library、activate-tavernweave-soul、consult-tavernweave-library、orchestrate-project-blueprint、reflect-on-vibe-code-growth、rewrite-natural-prose 和 Library 离线挑选页均已就位。候选版还要检查 tw-25d-map-builder 的脚本、模板和示例。
 
 请检测我使用的是 Codex 还是 Claude Code，说明 TavernWeave Host Front Door 是可选本地增强；先展示目标路径、受控区块和 diff，得到我确认后再按同语言安装。不要改写受控区块以外的用户规则。
 ```
@@ -280,7 +280,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\manage-host-front-
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-install.ps1 -TargetRoot '<实际插件根目录或 Skill 根目录>'
 ```
 
-通过回执的技能数必须与所用源码的安装清单一致。以下以 3.3.0 的 24 技能源码为例；已发布的 1.9.1 原包仍为 22/22：
+通过回执的技能数必须与所用源码的安装清单一致。以下以 3.3.1 的 24 技能源码为例；已发布的 1.9.1 原包仍为 22/22：
 
 ```text
 INSTALLATION VERIFIED: 24/24
@@ -294,13 +294,13 @@ Host rediscovery: required-new-task
 
 目标目录中的无关个人 Skill 会保留；机器清单中的 TavernWeave 官方目录必须与当前源码逐文件匹配。写入目标最后一级必须明确名为 `skills`；安装脚本拒绝盘符根、用户目录根、源码仓库内部目标和目录链接，替换失败时会回滚已有官方 Skill。
 
-完成对应版本的完整核验后新建任务或重启会话，使本地宿主重新发现 Skill。新任务中仍需实际调用世界书设计与写作、Soul、脑暴编排、照镜子与 Library；安装回执不能冒充宿主发现。v3.3.0 插件包（含 `TavernWeave-Antigravity-v3.3.0.zip` 与 `TavernWeave-Antigravity-en-v3.3.0.zip`）、`TavernWeave-DSH-v3.3.0.tgz`（DeepSeek Harness）与 SHA-256 校验文件见 [正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)。
+完成对应版本的完整核验后新建任务或重启会话，使本地宿主重新发现 Skill。新任务中仍需实际调用世界书设计与写作、Soul、脑暴编排、照镜子与 Library；安装回执不能冒充宿主发现。v3.3.1 插件包（含 `TavernWeave-Antigravity-v3.3.1.zip` 与 `TavernWeave-Antigravity-en-v3.3.1.zip`）、`TavernWeave-DSH-v3.3.1.tgz`（DeepSeek Harness）与 SHA-256 校验文件见 [正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1)。
 
 维护者若只是在发布前自检源码树，可显式使用 `-AllowSourceTree`；该开关不能用于普通用户的安装回执。
 
 ## Antigravity / AGY 插件
 
-Antigravity / AGY 用户请先看[原生插件构建、安装与验证](host-adapters/antigravity/README.md)。3.3.0 正式版与主清单共用 24 个 Skill，通过常驻规则加载前门，并提供 AGY Agent 与设置保存适配；严格校验和客户端实测分别记录。仓库根的 Claude 插件导入转换不是 AGY 原生包的安装路径。
+Antigravity / AGY 用户请先看[原生插件构建、安装与验证](host-adapters/antigravity/README.md)。3.3.1 正式版与主清单共用 24 个 Skill，通过常驻规则加载前门，并提供 AGY Agent 与设置保存适配；严格校验和客户端实测分别记录。仓库根的 Claude 插件导入转换不是 AGY 原生包的安装路径。
 
 ## Claude Code 插件
 
@@ -315,7 +315,7 @@ Antigravity / AGY 用户请先看[原生插件构建、安装与验证](host-ada
 
 | 组成 | 文件 | 对应 DSH |
 | --- | --- | --- |
-| 3.3.0 提供 24 个 Skill，名称带 `tavernweave-agent-skills:` 前缀 | `skills/` | Skill provider |
+| 3.3.1 提供 24 个 Skill，名称带 `tavernweave-agent-skills:` 前缀 | `skills/` | Skill provider |
 | Host Front Door 自动注入：每次会话开始时把前门作为会话上下文加入（需要 PATH 中有 `node`） | [`hooks/hooks.json`](hooks/hooks.json)、[`hooks/session-start-front-door.mjs`](hooks/session-start-front-door.mjs) | system prompt section |
 | `tavernweave` agent：TW 专用人设，工具集同样精简（不含联网与子代理） | [`agents/tavernweave.md`](agents/tavernweave.md) | `TavernWeave X DSH` preset |
 | Soul 模式切换：输入框上方一行 `Soul 阿瞳 ▸`，展开后选模式只把对应指令填进输入框，由你发送 | [`hooks/soul-switch.tsx`](hooks/soul-switch.tsx)（`hooks/hooks.json` 的 `modules`） | 神之手 Soul 小浮窗（CC 只保留这一项界面） |
@@ -345,10 +345,10 @@ Soul 模式切换用的是 Claude Code 插件的函数 hook 接口（官方标�
 
 2.1.0 起，DSH 改用独立插件包安装，**不要**把 `skills/` 复制到 `.agents/skills`，也不需要写 `AGENTS.md`：
 
-1. 从 [v3.3.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)下载 `TavernWeave-DSH-v3.3.0.tgz`。源码生成的本地包使用所选源码清单的版本号。
+1. 从 [v3.3.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1)下载 `TavernWeave-DSH-v3.3.1.tgz`。源码生成的本地包使用所选源码清单的版本号。
 2. DSH 桌面版：侧栏 **插件 → 添加插件 → 安装第三方插件 → 本地路径/tarball**，安装后启用 bundle；
 3. 新建任务，在 Agent preset 中选择 **TavernWeave X DSH**。
 
 CLI/Web profile 使用 `dsh plugin --profile <profile> add <本地路径|tarball|git 地址|包名>`；`desktop` profile 由 Desktop shell 管理，不要直接调用 CLI。
 
-3.3.0 插件包提供 24 个技能，通过系统提示词注入 Host Front Door。组成及验收记录见 [DSH 适配说明](host-adapters/dsh/README.md)。旧版 TW 2.1.0 在 DSH Desktop `0.2.1-rc.2` 上核对过插件页、预设、技能目录、前门、Soul 与终端。新版本需要重新核对这些行为。模型效果、跨平台与真实酒馆各自验收。
+3.3.1 插件包提供 24 个技能，通过系统提示词注入 Host Front Door。组成及验收记录见 [DSH 适配说明](host-adapters/dsh/README.md)。旧版 TW 2.1.0 在 DSH Desktop `0.2.1-rc.2` 上核对过插件页、预设、技能目录、前门、Soul 与终端。新版本需要重新核对这些行为。模型效果、跨平台与真实酒馆各自验收。

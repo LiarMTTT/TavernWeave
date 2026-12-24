@@ -1,6 +1,6 @@
 # Codex 使用与安装
 
-TavernWeave 3.3.0 正式版包含 24 个标准 Skill 和对应的 `agents/openai.yaml`。其中第 24 个是[交互地图](../skills/tw-25d-map-builder/SKILL.md)。上一版 3.1.3 包含 23 个。3.3.0 的 Codex 分发脚本从 `.codex-plugin/plugin.json` 派生根目录 `plugin.json`，同时保留兼容清单。两份清单共享同一套技能。参见[版本自查与客户端边界](client-compatibility.md)。
+TavernWeave 3.3.1 正式版包含 24 个标准 Skill 和对应的 `agents/openai.yaml`。其中第 24 个是[交互地图](../skills/tw-25d-map-builder/SKILL.md)。早先的 3.1.3 包含 23 个。3.3.x 的 Codex 分发脚本从 `.codex-plugin/plugin.json` 派生根目录 `plugin.json`，同时保留兼容清单。两份清单共享同一套技能。参见[版本自查与客户端边界](client-compatibility.md)。
 
 ## 先选一种安装方式
 

@@ -5,18 +5,23 @@
 
   const host = window.parent;
   const sharedKey = Symbol.for('tavernweave.mvu-runtime.v1');
-  const shared = host[sharedKey] ??= { flight: null, schemas: new Map() };
+  const shared = host[sharedKey] ??= { flight: null, schemas: new Map(), provider: null };
   const mirrors = ['testingcf.jsdelivr.net', 'cdn.jsdelivr.net'];
   const runtimePath = '/gh/MagicalAstrogy/MagVarUpdate@571f5d6439fc66415effb6fc45547cec88ab4062/artifact/bundle.js';
   const adapterPath = '/gh/StageDog/tavern_resource@a796a5da2cc5993182d2ed44ddefac156e11af1c/dist/util/mvu_zod.js';
   const timeoutMs = 15000;
+  const initialProbeDelaysMs = [250, 900, 1800];
+  const initialGraceMs = 3000;
+  const postCommitDelaysMs = [80, 300, 900];
+  const uniqueCheckKey = 'th_unique_check.MVU变量框架';
   const events = [];
+  const boundMvuEvents = new Set();
   const scriptId = getScriptId();
   let active;
   let ownerCard;
+  let schemaKey;
   let closed = false;
   let registered = false;
-  let mvuEventsBound = false;
   let stateSchema;
   let toast;
 
@@ -26,11 +31,43 @@
       && typeof provider?.events?.COMMAND_PARSED === 'string';
   }
 
+  function isDeadWindow(win) {
+    if (!win || win === window) return false;
+    try {
+      return Boolean(win.closed) || win.parent !== host;
+    } catch {
+      return true;
+    }
+  }
+
+  function releaseProvider(expectedOwner) {
+    const current = shared.provider;
+    if (!current || (expectedOwner && current.owner !== expectedOwner)) return;
+    shared.provider = null;
+    try {
+      if (host.Mvu === current.instance) delete host.Mvu;
+    } catch {
+      try { if (host.Mvu === current.instance) host.Mvu = undefined; } catch {}
+    }
+    try {
+      const unique = host[uniqueCheckKey];
+      if (typeof unique?.delete === 'function' && current.scriptId) unique.delete(current.scriptId);
+    } catch {}
+  }
+
   function context() {
     const ctx = host.SillyTavern.getContext();
     const isGroup = Boolean(ctx.groupId && ctx.characterId === undefined);
     const card = ctx.characters?.[ctx.characterId]?.avatar ?? (isGroup ? `group:${ctx.groupId}` : undefined);
     return { card, chat: ctx.chatId, isGroup };
+  }
+
+  function hasFirstMessage() {
+    try {
+      const ctx = host.SillyTavern.getContext();
+      if (Array.isArray(ctx?.chat)) return ctx.chat.length > 0;
+    } catch {}
+    return true;
   }
 
   function belongs(session) {
@@ -46,6 +83,21 @@
   // Stop waiting without pretending an already-evaluating ES module was cancelled.
   function remaining(session) {
     return Math.max(0, session.deadline - performance.now());
+  }
+
+  function clearSessionTimers(session) {
+    if (!session?.timers) return;
+    for (const id of session.timers) clearTimeout(id);
+    session.timers.clear();
+  }
+
+  function scheduleTimer(session, delay, callback) {
+    const id = setTimeout(() => {
+      session.timers.delete(id);
+      if (belongs(session)) callback();
+    }, delay);
+    session.timers.add(id);
+    return id;
   }
 
   function bounded(promise, signal, message, budget) {
@@ -120,10 +172,12 @@
   async function register(session) {
     if (registered) return;
     const key = JSON.stringify([session.card, scriptId]);
-    if (shared.schemas.get(key) && shared.schemas.get(key) !== window) {
+    const existing = shared.schemas.get(key);
+    if (existing && existing !== window && !isDeadWindow(existing)) {
       throw new Error('另一个脚本实例正在为此卡注册结构。');
     }
     shared.schemas.set(key, window);
+    schemaKey = key;
     try {
       let registerFn = typeof window.registerMvuSchema === 'function'
         ? window.registerMvuSchema
@@ -143,7 +197,10 @@
       stateSchema = schema;
       registered = true;
     } finally {
-      if (!registered && active === session && shared.schemas.get(key) === window) shared.schemas.delete(key);
+      if (!registered && active === session && shared.schemas.get(key) === window) {
+        shared.schemas.delete(key);
+        if (schemaKey === key) schemaKey = undefined;
+      }
     }
   }
 
@@ -176,6 +233,7 @@
         await evaluateBlob(blob);
         await waitGlobalInitialized('Mvu');
         if (!compatible(host.Mvu)) throw new Error('MVU 已启动但接口不匹配。');
+        shared.provider = { owner: window, instance: host.Mvu, scriptId };
         return;
       } catch (error) {
         if (host.Mvu !== undefined) throw error;
@@ -187,7 +245,19 @@
     throw new Error('两个镜像均无法下载模块。' + String(cause?.message ?? ''));
   }
 
+  function bindMvuEvent(name, handler) {
+    if (typeof name !== 'string' || !name || boundMvuEvents.has(name)) return;
+    boundMvuEvents.add(name);
+    events.push(eventOn(name, handler));
+  }
+
   async function obtain(session) {
+    if (shared.provider && isDeadWindow(shared.provider.owner)) {
+      releaseProvider(shared.provider.owner);
+    }
+    if (shared.flight?.owner && isDeadWindow(shared.flight.owner)) {
+      shared.flight = null;
+    }
     if (host.Mvu !== undefined && !compatible(host.Mvu)) {
       throw new Error('宿主已有不兼容或过旧的 Mvu，请检查其版本和开关。');
     }
@@ -213,15 +283,13 @@
     if (!belongs(session)) throw cancelled();
     await bounded(waitGlobalInitialized('Mvu'), session.controller.signal, '等待当前窗口绑定 Mvu 超时。', remaining(session));
     if (!belongs(session)) throw cancelled();
-    if (!compatible(window.Mvu)) throw new Error('当前窗口未取得兼容的 Mvu。');
-    if (!mvuEventsBound) {
-      mvuEventsBound = true;
-      const recheck = () => { if (active?.ready && belongs(active) && toast) inspectInitial(active); };
-      if (typeof window.Mvu.events?.VARIABLE_INITIALIZED === 'string') {
-        events.push(eventOn(window.Mvu.events.VARIABLE_INITIALIZED, recheck));
-      }
-      events.push(eventOn(window.Mvu.events.VARIABLE_UPDATE_ENDED, recheck));
-    }
+    const mvu = compatible(window.Mvu) ? window.Mvu : (compatible(host.Mvu) ? host.Mvu : null);
+    if (!mvu) throw new Error('当前窗口未取得兼容的 Mvu。');
+    const onMvuEvent = payload => handleMvuEvent(payload);
+    bindMvuEvent(mvu.events?.VARIABLE_INITIALIZED, onMvuEvent);
+    bindMvuEvent('mag_variable_initialized', onMvuEvent);
+    bindMvuEvent('mag_variable_initiailized', onMvuEvent);
+    bindMvuEvent(mvu.events.VARIABLE_UPDATE_ENDED, onMvuEvent);
   }
 
   function clearToast() {
@@ -229,16 +297,32 @@
     toast = undefined;
   }
 
-  function report(session, message, retry) {
+  function report(session, message, retry, options = {}) {
     if (!belongs(session)) return;
     clearToast();
-    toast = toastr.warning(message, 'MVU 变量', {
-      escapeHtml: true, closeButton: true, timeOut: 0, extendedTimeOut: 0,
+    const autoDismiss = Boolean(options.autoDismiss);
+    const current = toastr.warning(message, 'MVU 变量', {
+      escapeHtml: true,
+      closeButton: true,
+      timeOut: autoDismiss ? 15000 : 0,
+      extendedTimeOut: autoDismiss ? 5000 : 0,
+      onHidden: () => { if (toast === current) toast = undefined; },
       onclick: () => { if (belongs(session)) retry(); },
     });
+    toast = current;
   }
 
-  function inspectInitial(session) {
+  function isValidState(state) {
+    if (state === null || typeof state !== 'object' || Array.isArray(state)) return false;
+    try {
+      return Boolean(stateSchema?.safeParse(state)?.success);
+    } catch {
+      // A custom refinement may reject malformed historical data by throwing.
+      return false;
+    }
+  }
+
+  function readInitialStatus() {
     let first;
     try {
       first = getVariables({ type: 'message', message_id: 0 });
@@ -247,20 +331,118 @@
     }
     const state = first?.stat_data;
     const ready = state !== null && typeof state === 'object' && !Array.isArray(state);
-    let valid = false;
+    return { ready, valid: ready && isValidState(state) };
+  }
+
+  function hasPrimaryWorldbook() {
     try {
-      valid = ready && stateSchema.safeParse(state).success;
-    } catch {
-      // A custom refinement may reject malformed historical data by throwing.
+      if (typeof getCharWorldbookNames === 'function') {
+        const names = getCharWorldbookNames('current');
+        if (names && typeof names === 'object') return Boolean(names.primary);
+      }
+    } catch {}
+    return null;
+  }
+
+  function buildInitialWarning(ready) {
+    if (ready) {
+      return '首楼变量与本卡结构不符。请检查本卡世界书版本并开启新聊天，或点击此提示重新检查。';
     }
-    if (!valid) {
-      const reason = ready ? '首楼变量与本卡结构不符。' : '首楼还没有变量。';
-      report(session, reason + '请导入并关联本卡世界书，开启新聊天，或点击此提示重新检查。', () => {
-        clearToast();
-        inspectInitial(session);
-      });
-    } else {
+    if (hasPrimaryWorldbook() === false) {
+      return '首楼还没有变量（未检测到已关联的角色世界书）。请导入并关联本卡世界书，开启新聊天，或点击此提示重新检查。';
+    }
+    return '首楼还没有变量。请确认已导入并关联本卡世界书且 MVU 已启用，开启新聊天、发送首条消息或点击此提示重新检查。';
+  }
+
+  function markInitialVerified(session) {
+    session.awaitingInitial = false;
+    session.graceActive = false;
+    session.pendingWarn = false;
+    clearSessionTimers(session);
+    clearToast();
+  }
+
+  function inspectInitial(session) {
+    if (!belongs(session)) return false;
+    const { ready, valid } = readInitialStatus();
+    if (valid) {
+      markInitialVerified(session);
+      return true;
+    }
+    if (!hasFirstMessage()) return false;
+    session.awaitingInitial = true;
+    session.graceActive = false;
+    session.pendingWarn = false;
+    report(session, buildInitialWarning(ready), () => {
       clearToast();
+      inspectInitial(session);
+    }, { autoDismiss: true });
+    return false;
+  }
+
+  function schedulePostCommitVerify(session, warnOnFinalFailure) {
+    clearSessionTimers(session);
+    session.graceActive = false;
+    session.pendingWarn = Boolean(session.pendingWarn || warnOnFinalFailure);
+    const lastIndex = postCommitDelaysMs.length - 1;
+    postCommitDelaysMs.forEach((delay, index) => {
+      scheduleTimer(session, delay, () => {
+        if (readInitialStatus().valid) {
+          markInitialVerified(session);
+        } else if (index === lastIndex && session.pendingWarn) {
+          inspectInitial(session);
+        }
+      });
+    });
+  }
+
+  function startInitialWatch(session) {
+    if (!belongs(session)) return;
+    if (readInitialStatus().valid) {
+      markInitialVerified(session);
+      return;
+    }
+    clearSessionTimers(session);
+    session.awaitingInitial = true;
+    session.graceActive = true;
+    session.pendingWarn = true;
+    for (const delay of initialProbeDelaysMs) {
+      scheduleTimer(session, delay, () => {
+        if (readInitialStatus().valid) markInitialVerified(session);
+      });
+    }
+    scheduleTimer(session, initialGraceMs, () => {
+      session.graceActive = false;
+      inspectInitial(session);
+    });
+  }
+
+  function handleMvuEvent(payload) {
+    if (!active?.ready || !belongs(active)) return;
+    const session = active;
+    if (readInitialStatus().valid) {
+      markInitialVerified(session);
+      return;
+    }
+    // MagVarUpdate emits VARIABLE_INITIALIZED inside Promise.all *before* setChatMessages
+    // writes swipes_data to message 0. Never flash a false warning synchronously here.
+    const incomingValid = isValidState(payload?.stat_data);
+    if (incomingValid) clearToast();
+    if (incomingValid || session.awaitingInitial || toast) {
+      schedulePostCommitVerify(session, incomingValid || session.graceActive || session.pendingWarn);
+    }
+  }
+
+  function onMessageActivity() {
+    if (!active?.ready || !belongs(active)) return;
+    const session = active;
+    if (!session.awaitingInitial && !toast) return;
+    if (readInitialStatus().valid) {
+      markInitialVerified(session);
+      return;
+    }
+    if (!session.graceActive && session.timers.size === 0) {
+      schedulePostCommitVerify(session, false);
     }
   }
 
@@ -268,6 +450,7 @@
     if (!belongs(session) || session.busy) return;
     session.busy = true;
     session.deadline = performance.now() + timeoutMs;
+    clearSessionTimers(session);
     clearToast();
     (async () => {
       await register(session);
@@ -275,7 +458,7 @@
       await obtain(session);
       if (!belongs(session)) return;
       session.ready = true;
-      inspectInitial(session);
+      startInitialWatch(session);
     })().catch(error => {
       if (belongs(session)) report(session, String(error.message) + ' 点击重试。', () => run(session));
     }).finally(() => { session.busy = false; });
@@ -286,26 +469,42 @@
     const { card, chat, isGroup } = context();
     if (!ownerCard && card && !isGroup) ownerCard = card;
     if (active && active.card === card && active.chat === chat) return;
+    clearSessionTimers(active);
     active?.controller.abort();
     clearToast();
     active = undefined;
     if (!card || (!isGroup && ownerCard && card !== ownerCard) || !chat) return;
-    active = { card, chat, controller: new AbortController(), ready: false, busy: false };
+    active = {
+      card,
+      chat,
+      controller: new AbortController(),
+      ready: false,
+      busy: false,
+      awaitingInitial: false,
+      graceActive: false,
+      pendingWarn: false,
+      timers: new Set(),
+    };
     run(active);
   }
 
   events.push(eventOn(tavern_events.CHAT_CHANGED, enter));
-  events.push(eventOn(tavern_events.CHARACTER_MESSAGE_RENDERED, () => {
-    if (active?.ready && belongs(active) && toast) inspectInitial(active);
-  }));
+  events.push(eventOn(tavern_events.CHARACTER_MESSAGE_RENDERED, onMessageActivity));
+  if (typeof tavern_events.MESSAGE_SWIPED === 'string') {
+    events.push(eventOn(tavern_events.MESSAGE_SWIPED, onMessageActivity));
+  }
+  if (typeof iframe_events !== 'undefined' && typeof iframe_events?.MESSAGE_IFRAME_RENDER_ENDED === 'string') {
+    events.push(eventOn(iframe_events.MESSAGE_IFRAME_RENDER_ENDED, onMessageActivity));
+  }
   window.addEventListener('pagehide', () => {
     closed = true;
+    clearSessionTimers(active);
     active?.controller.abort();
     clearToast();
     for (const listener of events) listener.stop();
-    const key = JSON.stringify([ownerCard, scriptId]);
-    if (shared.schemas.get(key) === window) shared.schemas.delete(key);
+    if (schemaKey && shared.schemas.get(schemaKey) === window) shared.schemas.delete(schemaKey);
     if (shared.flight?.owner === window) shared.flight = null;
+    releaseProvider(window);
   }, { once: true });
   enter();
 })();
