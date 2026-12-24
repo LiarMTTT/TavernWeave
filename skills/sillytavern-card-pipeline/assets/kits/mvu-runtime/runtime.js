@@ -307,7 +307,7 @@
       timeOut: autoDismiss ? 15000 : 0,
       extendedTimeOut: autoDismiss ? 5000 : 0,
       onHidden: () => { if (toast === current) toast = undefined; },
-      onclick: () => { if (belongs(session)) retry(); },
+      onclick: () => { if (toast === current && belongs(session)) retry(); },
     });
     toast = current;
   }
@@ -331,27 +331,87 @@
     }
     const state = first?.stat_data;
     const ready = state !== null && typeof state === 'object' && !Array.isArray(state);
-    return { ready, valid: ready && isValidState(state) };
+    const empty = first && typeof first === 'object' && !Array.isArray(first) && !Object.keys(first).length;
+    return { ready, valid: ready && isValidState(state), empty };
   }
 
-  function hasPrimaryWorldbook() {
+  function primaryBook() {
     try {
-      if (typeof getCharWorldbookNames === 'function') {
-        const names = getCharWorldbookNames('current');
-        if (names && typeof names === 'object') return Boolean(names.primary);
-      }
-    } catch {}
-    return null;
+      return getCharWorldbookNames('current').primary;
+    } catch { return undefined; }
+  }
+
+  function listed(book) {
+    try { return Boolean(book && getWorldbookNames().includes(book)); }
+    catch { return false; }
+  }
+
+  function unusedGreeting() {
+    const ctx = host.SillyTavern.getContext();
+    const first = ctx.chat?.[0];
+    if (ctx.groupId || ctx.chatMetadata?.tainted || ctx.chat?.length !== 1 || !first?.mes
+        || first.is_user || first.is_system || first.gen_started || first.gen_finished) return;
+    return first;
+  }
+
+  // ST can publish the binding (and WORLDINFO_UPDATED) before refreshing world_names.
+  // Give the bundled provider a chance to run its own full init, including alternate greetings.
+  function waitForImport(session, retry) {
+    const book = primaryBook();
+    if (!book || typeof getWorldbookNames !== 'function' || listed(book) || !unusedGreeting()) return false;
+    session.importUntil ??= performance.now() + 5000;
+    if (performance.now() >= session.importUntil) return false;
+    session.pendingWarn = true;
+    scheduleTimer(session, 500, () => retry(session));
+    return true;
+  }
+
+  // An already-running MVU can miss the import. Only reconstruct TW's single disabled JSON
+  // [InitVar] on an untouched, empty opening. Leave custom init blocks and swipes to MVU.
+  async function recoverOpening(session, attempt) {
+    const { first } = attempt;
+    const book = primaryBook();
+    const mvu = host.Mvu;
+    const text = first.mes;
+    if (typeof getWorldbook !== 'function' || typeof setChatMessages !== 'function'
+        || !compatible(mvu) || /<initvar\b/i.test(text)) return;
+    const current = () => {
+      if (attempt.stale || session.recovering !== attempt || !belongs(session)
+          || host.Mvu !== mvu || unusedGreeting() !== first) return false;
+      const ctx = host.SillyTavern.getContext();
+      if (first.variables && (!Array.isArray(first.variables) || first.variables.length > 1)) return false;
+      return !first.swipe_id && (first.swipes?.length ?? 1) === 1 && first.mes === text
+        && ctx.characters[ctx.characterId]?.first_mes === text && primaryBook() === book
+        && listed(book) && readInitialStatus().empty;
+    };
+    if (!current()) return;
+    const { signal } = session.controller;
+    const entries = await bounded(getWorldbook(book), signal, '读取世界书超时', timeoutMs);
+    const init = entries.filter(e => e.name?.toLowerCase().includes('[initvar]'));
+    if (!current() || init.length !== 1 || init[0].enabled !== false
+        || init[0].name.toLowerCase() !== '[initvar]' || init[0].content.includes('{{')) return;
+    const raw = JSON.parse(init[0].content);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+    const parsed = stateSchema.safeParse(raw);
+    if (!parsed.success) return;
+    const seed = {
+      stat_data: { ...raw, ...parsed.data },
+      initialized_lorebooks: { [book]: [] },
+      schema: { type: 'object', properties: {} },
+    };
+    const data = await bounded(mvu.parseMessage(text, seed), signal, '解析开场白超时', timeoutMs);
+    if (!isValidState(data?.stat_data) || !current()) return;
+    await setChatMessages([{ message_id: 0, data }]);
   }
 
   function buildInitialWarning(ready) {
     if (ready) {
       return '首楼变量与本卡结构不符。请检查本卡世界书版本并开启新聊天，或点击此提示重新检查。';
     }
-    if (hasPrimaryWorldbook() === false) {
+    if (primaryBook() === null) {
       return '首楼还没有变量（未检测到已关联的角色世界书）。请导入并关联本卡世界书，开启新聊天，或点击此提示重新检查。';
     }
-    return '首楼还没有变量。请确认已导入并关联本卡世界书且 MVU 已启用，开启新聊天、发送首条消息或点击此提示重新检查。';
+    return '首楼还没有变量。请确认已导入并关联本卡世界书且 MVU 已启用，点击此提示重新检查并尝试补全空白开场，或开启新聊天。';
   }
 
   function markInitialVerified(session) {
@@ -362,22 +422,35 @@
     clearToast();
   }
 
-  function inspectInitial(session) {
-    if (!belongs(session)) return false;
-    const { ready, valid } = readInitialStatus();
-    if (valid) {
-      markInitialVerified(session);
-      return true;
-    }
-    if (!hasFirstMessage()) return false;
+  async function inspectInitial(session) {
+    if (!belongs(session) || session.recovering) return;
+    let status = readInitialStatus();
+    if (status.valid) return markInitialVerified(session);
+    if (!hasFirstMessage()) return;
     session.awaitingInitial = true;
     session.graceActive = false;
     session.pendingWarn = false;
-    report(session, buildInitialWarning(ready), () => {
+    const first = unusedGreeting();
+    if (first && status.empty) {
+      if (waitForImport(session, inspectInitial)) return;
+      const attempt = { first, stale: false };
+      session.recovering = attempt;
+      try {
+        await recoverOpening(session, attempt);
+      } catch {
+        // A missing book, invalid JSON or failed parse must never install defaults.
+      } finally {
+        if (session.recovering === attempt) session.recovering = null;
+      }
+      if (!belongs(session) || unusedGreeting() !== first) return;
+      if (attempt.stale) return onBookChanged();
+      status = readInitialStatus();
+      if (status.valid) return markInitialVerified(session);
+    }
+    report(session, buildInitialWarning(status.ready), () => {
       clearToast();
       inspectInitial(session);
     }, { autoDismiss: true });
-    return false;
   }
 
   function schedulePostCommitVerify(session, warnOnFinalFailure) {
@@ -386,7 +459,8 @@
     session.pendingWarn = Boolean(session.pendingWarn || warnOnFinalFailure);
     const lastIndex = postCommitDelaysMs.length - 1;
     postCommitDelaysMs.forEach((delay, index) => {
-      scheduleTimer(session, delay, () => {
+      const wait = index === lastIndex ? Math.max(delay, session.graceUntil - performance.now()) : delay;
+      scheduleTimer(session, wait, () => {
         if (readInitialStatus().valid) {
           markInitialVerified(session);
         } else if (index === lastIndex && session.pendingWarn) {
@@ -398,6 +472,10 @@
 
   function startInitialWatch(session) {
     if (!belongs(session)) return;
+    clearToast();
+    session.first = host.SillyTavern.getContext().chat?.[0];
+    session.recovering = null;
+    session.graceUntil = performance.now() + initialGraceMs;
     if (readInitialStatus().valid) {
       markInitialVerified(session);
       return;
@@ -418,7 +496,7 @@
   }
 
   function handleMvuEvent(payload) {
-    if (!active?.ready || !belongs(active)) return;
+    if (!active?.ready || !belongs(active) || active.recovering) return;
     const session = active;
     if (readInitialStatus().valid) {
       markInitialVerified(session);
@@ -433,9 +511,15 @@
     }
   }
 
-  function onMessageActivity() {
+  function onMessageActivity(id, type) {
     if (!active?.ready || !belongs(active)) return;
     const session = active;
+    // Saving the character can replace an unused greeting without a CHAT_CHANGED event.
+    const greeting = id === 0 && type === 'first_message' && unusedGreeting();
+    if (greeting && greeting !== session.first) {
+      startInitialWatch(session);
+      return;
+    }
     if (!session.awaitingInitial && !toast) return;
     if (readInitialStatus().valid) {
       markInitialVerified(session);
@@ -446,8 +530,24 @@
     }
   }
 
+  function onBookChanged(name) {
+    const session = active;
+    if (!session?.ready || !session.awaitingInitial || !belongs(session) || !unusedGreeting()
+        || (typeof name === 'string' && name !== primaryBook()) || !readInitialStatus().empty) return;
+    // A reimport can replace a book without changing its name. Discard the in-flight seed.
+    if (session.recovering) {
+      session.recovering.stale = true;
+      return;
+    }
+    if (session.timers.size) return;
+    session.pendingWarn = true;
+    session.importUntil = undefined;
+    scheduleTimer(session, 300, () => inspectInitial(session));
+  }
+
   function run(session) {
     if (!belongs(session) || session.busy) return;
+    if (!host.Mvu && waitForImport(session, run)) return;
     session.busy = true;
     session.deadline = performance.now() + timeoutMs;
     clearSessionTimers(session);
@@ -490,6 +590,9 @@
 
   events.push(eventOn(tavern_events.CHAT_CHANGED, enter));
   events.push(eventOn(tavern_events.CHARACTER_MESSAGE_RENDERED, onMessageActivity));
+  for (const name of [tavern_events.WORLDINFO_UPDATED, tavern_events.CHARACTER_EDITED]) {
+    if (typeof name === 'string') events.push(eventOn(name, onBookChanged));
+  }
   if (typeof tavern_events.MESSAGE_SWIPED === 'string') {
     events.push(eventOn(tavern_events.MESSAGE_SWIPED, onMessageActivity));
   }
