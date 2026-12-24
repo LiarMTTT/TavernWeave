@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "package": "tavernweave-agent-skills",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "codexLocaleReview": "locales/reviewed-sources.json",
   "codexSkillLanguages": ["zh-CN", "en"],
   "skillCount": 24,
@@ -156,7 +156,7 @@
   ],
   "hostRediscovery": "required-new-task",
   "hostFrontDoor": {
-    "version": "3.3.1",
+    "version": "3.3.2",
     "recommended": true,
     "managedBlock": "host-adapters/tavernweave-front-door.md",
     "hostMap": "host-adapters/host-map.json",

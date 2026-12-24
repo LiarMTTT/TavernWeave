@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.3.1",
+  "adapterVersion": "3.3.2",
   "hosts": {
     "codex": {
       "displayName": "Codex",

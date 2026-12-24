@@ -263,8 +263,11 @@ test('backup mirror rewrites internal testingcf.jsdelivr.net imports before exec
     await until(() => f.notices.length);
     assert.equal(f.imports.length, 1);
     assert.equal(f.registered.length, 1);
-    assert.deepEqual(f.requests.map(url => new URL(url).hostname), [
-      'testingcf.jsdelivr.net', 'cdn.jsdelivr.net', 'testingcf.jsdelivr.net', 'cdn.jsdelivr.net',
+    assert.deepEqual(f.requests, [
+      'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js',
+      'https://cdn.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js',
+      'https://testingcf.jsdelivr.net/gh/MagicalAstrogy/MagVarUpdate/artifact/bundle.js',
+      'https://cdn.jsdelivr.net/gh/MagicalAstrogy/MagVarUpdate/artifact/bundle.js',
     ]);
     assert(f.blobs.every(src => src.includes('https://cdn.jsdelivr.net/') && !src.includes('https://testingcf.jsdelivr.net/')));
   } finally { f.close(); }

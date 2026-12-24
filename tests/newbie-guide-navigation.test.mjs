@@ -81,12 +81,12 @@ test("navigation state is derived from the live document", async () => {
   assert.match(app, /target\.scrollIntoView\(\{ block: 'start', behavior:/);
   assert.match(app, /if \(body\.classList\.contains\('nav-open'\)\)/);
   assert.doesNotMatch(app, /\/ 49/);
-  assert.match(index, /style\.css\?v=64/);
-  assert.match(index, /layout-v6\.css\?v=64/);
-  assert.match(index, /app\.js\?v=64/);
-  assert.match(app, /content-0\.html\?v=64/);
-  assert.match(app, /content-8\.html\?v=64/);
-  assert.match(app, /content-9\.html\?v=64/);
+  assert.match(index, /style\.css\?v=65/);
+  assert.match(index, /layout-v6\.css\?v=65/);
+  assert.match(index, /app\.js\?v=65/);
+  assert.match(app, /content-0\.html\?v=65/);
+  assert.match(app, /content-8\.html\?v=65/);
+  assert.match(app, /content-9\.html\?v=65/);
   assert.match(app, /target\.querySelector\('\.release-entry'\)/);
 });
 
@@ -116,7 +116,7 @@ test("opening capability map explains TavernWeave by system and marks v1.2 and v
   assert.match(content0, /NEW · V1\.2\.0/);
   assert.match(content0, /NEW · V1\.3\.0/);
   assert.match(index, /class="nav-new">NEW<\/strong>/);
-  assert.match(index, /content="3\.3\.1" name="tw-guide-version"/);
+  assert.match(index, /content="3\.3\.2" name="tw-guide-version"/);
   assert.match(content0, /24 个专职 Skill/);
   assert.match(content0, /3\.3\.0 正式版新增的第 24 个 Skill/);
   assert.match(content0, /tw-25d-map-builder/);
@@ -125,7 +125,7 @@ test("opening capability map explains TavernWeave by system and marks v1.2 and v
   const qa = await readGuideFile("community-qa-content.html");
   assert.match(qa, /id="qa-tw-q29"/);
   assert.match(qa, /tw-25d-map-builder/);
-  assert.match(qa, /当前正式版 v3\.3\.1 提供 24 个 Skill/);
+  assert.match(qa, /当前正式版 v3\.3\.2 提供 24 个 Skill/);
   assert.doesNotMatch(content0 + qa, /未发布源码候选|候选源码|正式下载仍是/);
   assert.match(content0, /worldbook-design-and-writing/);
   assert.match(content0, /只做世界书时/);
@@ -139,7 +139,7 @@ test("opening capability map explains TavernWeave by system and marks v1.2 and v
   assert.match(content0, /资料库、安装与发布/);
   const welcome = await readGuideFile("welcome.html");
   assert.match(welcome, /id="hero-title"/);
-  assert.match(welcome, /当前正式版 v3\.3\.1 · 24 个 Skill/);
+  assert.match(welcome, /当前正式版 v3\.3\.2 · 24 个 Skill/);
   assert.doesNotMatch(content1, /id="hero-title"/);
 });
 
@@ -152,16 +152,16 @@ test("worldbook entry and installation counts match the current release", async 
   assert.match(content0, /已有条目只需改正文/);
   assert.match(content0, /条目边界和加载方式一起设计/);
   assert.match(content3, /<code>worldbook-design-and-writing<\/code><\/td>/);
-  assert.match(content3, /3\.3\.1 正式版/);
+  assert.match(content3, /3\.3\.2 正式版/);
   assert.match(content3, /第 24 个 <code>tw-25d-map-builder<\/code>/);
   assert.match(content3, /href="#tw-25d-map-builder"/);
-  assert.match(content3, /24\/24 个 TavernWeave Skill 与 v3\.3\.1 完整匹配/);
+  assert.match(content3, /24\/24 个 TavernWeave Skill 与 v3\.3\.2 完整匹配/);
   assert.match(content3, /tw-25d-map-builder 存在/);
   assert.doesNotMatch(content3, /未发布源码候选|23\/23 个 TavernWeave Skill/);
   assert.match(content3, /sillytavern-card-pipeline 存在/);
-  assert.match(content3, /releases\/tag\/v3\.3\.1/);
+  assert.match(content3, /releases\/tag\/v3\.3\.2/);
   assert.doesNotMatch(content3, /releases\/tag\/v2\.3\.0|releases\/tag\/v3\.2\.0/);
-  assert.match(content0, /href="#release-v3-3-1"/);
+  assert.match(content0, /href="#release-v3-3-2"/);
   assert.match(content0, /guides\/tw-tavern-cards\.html/);
   assert.match(content9, /id="release-v2-0-0"/);
   assert.match(content9, /id="release-v1-9-1"/);
@@ -174,7 +174,7 @@ test("ending release chapter contains user-facing major-version logs only", asyn
   const index = await readGuideFile("index.html");
   const content8 = await readGuideFile("content-8.html");
   const content9 = await readGuideFile("content-9.html");
-  const ids = ["release-history", "release-v3-3-1", "release-v3-3-0", "release-v3-1-3", "release-v3-1-2", "release-v3-1-1", "release-v3-1-0", "release-v3-0-0", "release-v2-4-0", "release-v2-3-0", "release-v2-2-0", "release-v2-1-0", "release-v2-0-0", "release-v1-9-1", "release-v1-9-0", "release-v1-9-0-rc-2", "release-v1-9-0-rc-1", "release-v1-8-0", "release-v1-7-0", "release-v1-6-0", "release-v1-5-0", "release-v1-4-0", "release-v1-3-0", "release-v1-2-0", "release-v1-1-0", "release-v1-0-0"];
+  const ids = ["release-history", "release-v3-3-2", "release-v3-3-0", "release-v3-1-3", "release-v3-1-2", "release-v3-1-1", "release-v3-1-0", "release-v3-0-0", "release-v2-4-0", "release-v2-3-0", "release-v2-2-0", "release-v2-1-0", "release-v2-0-0", "release-v1-9-1", "release-v1-9-0", "release-v1-9-0-rc-2", "release-v1-9-0-rc-1", "release-v1-8-0", "release-v1-7-0", "release-v1-6-0", "release-v1-5-0", "release-v1-4-0", "release-v1-3-0", "release-v1-2-0", "release-v1-1-0", "release-v1-0-0"];
 
   ids.forEach(id => {
     assert.match(index, new RegExp(`href="#${id}"`));
@@ -187,7 +187,7 @@ test("ending release chapter contains user-facing major-version logs only", asyn
   }
   const positions = ids.map(id => content9.indexOf(`id="${id}"`));
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
-  assert.match(content9, /id="release-v3-3-1"[\s\S]*?<details class="release-entry" open>/);
+  assert.match(content9, /id="release-v3-3-2"[\s\S]*?<details class="release-entry" open>/);
   assert.match(content9, /id="release-v3-3-0"[\s\S]*?<details class="release-entry">/);
   assert.match(content9, /id="release-v3-1-2"[\s\S]*?<details class="release-entry">/);
   assert.doesNotMatch(index + content9, /release-v3-2-0|releases\/tag\/v3\.2\.0/);
@@ -197,12 +197,12 @@ test("ending release chapter contains user-facing major-version logs only", asyn
   assert.match(content9, /id="release-v1-0-0"[\s\S]*?<details class="release-entry">/);
   assert.doesNotMatch(content9, /兼容性说明|验证结果|待验证/);
   assert.doesNotMatch(content8, /<footer class="footer">/);
-  assert.match(content9, /TavernWeaveX无限月读 奶人教程 · 内容同步至 v3\.3\.1<\/strong>/);
-  assert.match(content9, /当前正式下载为 3\.3\.1/);
-  assert.match(content9, /当前正式下载为 3\.3\.1，共 24 个 Skill/);
-  assert.match(content9, /releases\/tag\/v3\.3\.1/);
+  assert.match(content9, /TavernWeaveX无限月读 奶人教程 · 内容同步至 v3\.3\.2<\/strong>/);
+  assert.match(content9, /当前正式下载为 3\.3\.2/);
+  assert.match(content9, /当前正式下载为 3\.3\.2，共 24 个 Skill/);
+  assert.match(content9, /releases\/tag\/v3\.3\.2/);
   assert.doesNotMatch(content9, /未发布源码候选|候选源码|正式下载仍是/);
-  assert.match(content9, /v3\.3\.1 正式发布页/);
+  assert.match(content9, /v3\.3\.2 正式发布页/);
   assert.match(content9, /releases\/tag\/v3\.0\.0/);
   assert.match(content9, /releases\/tag\/v2\.4\.0/);
   assert.match(content9, /v2\.3\.0 提供 23 个 Skill/);

@@ -1,5 +1,5 @@
 {
-  "host-adapters/tavernweave-front-door.md": "9f173fd3692f00ecac181d521d9c0b10465949fb0e325666ae8bc0f9ef58795e",
+  "host-adapters/tavernweave-front-door.md": "e9900a9c722b69105789fae317f8f45c9121791df74389d4dc82febe9ee473d6",
   "skills/activate-tavernweave-soul/SKILL.md": "65a8509a96248c8836f1ffb9db72ceeaaf609ea34f878e8bf912dffd9c06146a",
   "skills/activate-tavernweave-soul/agents/openai.yaml": "dabd5bd6ff9eb808f44e9f3a1bc5a85838b1fab492b7abe3c23c1e38631b7679",
   "skills/build-work-library/SKILL.md": "0fff687e2f27c3dd581f434ecbb5a202ef8e10fd4e7181f9a7b38a0080225b3d",
@@ -40,7 +40,7 @@
   "skills/sillytavern-card-pipeline/references/acceptance-ledger.md": "555752054d36002573540cf8b4b93b52800ae359cb76525f2fb47282614220ed",
   "skills/sillytavern-card-pipeline/references/configuration-contracts.md": "aff8fc06af137741c559b57fe7dae10cb1f380d95cef07e2da4c1f6a02f676c6",
   "skills/sillytavern-card-pipeline/references/release-gate.md": "587d9891984db168e69dd7fa2a8e32ca431788b806e7f3c0366a30967c671ad0",
-  "skills/sillytavern-card-pipeline/references/starter-project.md": "97ecf94885fbbac3372a0e903667cdc503b3c3382f927ea6de5d00dae174ef7d",
+  "skills/sillytavern-card-pipeline/references/starter-project.md": "8955a85302112bb7cf361d8b93b6f5e1fcbc8a76e53a2b9503bd9d8b586acf2a",
   "skills/sillytavern-card-pipeline/references/tool-adapter-contract.md": "51f7328da68b2d8d16cf93dd6d95547acf9f4e84c12e0c7dd8d50a7270b7da9e",
   "skills/sillytavern-component-update/SKILL.md": "7ce9954d5267744d932f254a54ac4e8dac66f8f21b6359d62cfd5a5fa05fb596",
   "skills/sillytavern-component-update/agents/openai.yaml": "c370262f8dbb03d9245da87d23f3ffdcd6b7100de79454f118541a88bc858225",

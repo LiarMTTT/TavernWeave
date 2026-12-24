@@ -1,8 +1,17 @@
 # Changelog
 
-## TavernWeaveX无限月读 3.3.1 · 修复 MVU 首楼变量误报弹窗与切卡僵尸实例清理 · 2026-12-24
+## TavernWeaveX无限月读 3.3.2 · MVU 运行时解除云端版本锁定、首楼弹窗与切卡残留修复 · 2026-12-24
 
-> 24 个 Skill 的名称和数量均未变。本版在 3.3.0 基础上修复 `sillytavern-card-pipeline` 固化套件 `mvu-runtime/runtime.js` 在真实 SillyTavern 中冷启动与反复开新聊天时频繁误弹“首楼还没有变量”且无法自动消除、以及切卡后遗留僵尸 `Mvu` 实例导致只能刷新酒馆恢复的问题，版本号由 3.3.0 升至 3.3.1。[下载 v3.3.1 正式版及校验文件](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1)。
+> 24 个 Skill 的名称和数量均未变。本版在 3.3.0 / 3.3.1 基础上正式发布 `mvu-runtime` 完整修复，并将 `MagVarUpdate` 与 `mvu_zod.js` 改为默认双镜像（国内 `testingcf.jsdelivr.net` 优先、国外 `cdn.jsdelivr.net` 自动回退）云端加载最新版，不再锁死旧 commit 版本，版本号升至 3.3.2。[下载 v3.3.2 正式版及校验文件](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.2)。
+
+- **解除 MVU 与 Zod 适配器云端版本锁定**：[`mvu-runtime/runtime.js`](skills/sillytavern-card-pipeline/assets/kits/mvu-runtime/runtime.js) 取消对旧 commit（`MagVarUpdate@571f5d64`、`tavern_resource@a796a5da`）的硬编码锁定，改为通过 `testingcf.jsdelivr.net`（国内主镜像）与 `cdn.jsdelivr.net`（国外备用镜像）默认拉取云端最新 `/gh/MagicalAstrogy/MagVarUpdate/artifact/bundle.js` 与 `/gh/StageDog/tavern_resource/dist/util/mvu_zod.js`，同步保留离线复用与子依赖镜像重写。
+- **合并并正式发布 3.3.1 的时序与生命周期修复**：包含 3 秒首楼宽限探测（跳过空欢迎页、15 秒可自动淡出提示）、`VARIABLE_INITIALIZED` 先发后落盘延迟复核（兼容单/双 `i` 事件名及 `MESSAGE_SWIPED` / `MESSAGE_IFRAME_RENDER_ENDED`），以及 `pagehide` 同步清理本卡启动的 `window.parent.Mvu` 与 `th_unique_check` / 群聊注册锁（绝不误删玩家全局 MVU）。
+- **已有卡片工程升级方式**：此前用 TW 导出的 MVU 角色卡工程，更新后运行 `tw_card.py update-kit <工程目录> mvu-runtime` 并重新导出即可生效（或用 `tw_card.py export-item <工程目录> --script "MVU · 变量运行时"` 导单脚本热替换）。
+- **验收边界**：本机离线校验覆盖 `validate-release.ps1`、双语核验、DSH/Antigravity 打包自检与全量 Node/Python 回归单测（含未锁版本双镜像路径断言与 5 项真实落盘/切卡回归测试）；真实 SillyTavern 实例与跨宿主新会话加载仍保持独立实机验收门。
+
+## TavernWeaveX无限月读 3.3.1 · 修复 MVU 首楼变量误报弹窗与切卡僵尸实例清理 · 2026-12-24（未发 Release，由 3.3.2 替代）
+
+> 24 个 Skill 的名称和数量均未变。本版已提交并打 `v3.3.1` 标签，随后因发现 `runtime.js` 仍锁定旧版 MVU commit 未发布 GitHub Release，直接由 **3.3.2** 合并解锁后正式发布。
 
 - **消除冷启动与开新聊天抢跑误报**：[`mvu-runtime/runtime.js`](skills/sillytavern-card-pipeline/assets/kits/mvu-runtime/runtime.js) 不再在 `Mvu` 挂载或 `CHAT_CHANGED` 瞬间 0ms 立即弹出常驻（`timeOut: 0`）警告，改为在 3 秒宽限期内静默探测并在跳过空欢迎页后才按世界书绑定情况给出可自动淡出（15 秒）且可点击复查的准确提示。
 - **修复 `VARIABLE_INITIALIZED` 先发后落盘时序错位**：针对 `MagVarUpdate@571f5d64` 在 `setChatMessages` 写入第 0 楼之前即触发初始化事件的真实时序，改为绝不在事件回调瞬间同步报错，立即清掉已确认有效载荷的提示并在落盘后延迟复核（同时兼容单/双 `i` 初始化事件名，并补充监听 `MESSAGE_SWIPED` 与 `MESSAGE_IFRAME_RENDER_ENDED`）。

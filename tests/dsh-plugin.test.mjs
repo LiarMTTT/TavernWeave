@@ -37,7 +37,7 @@ test("manifest, host map and contract agree on the DSH plugin bundle", () => {
   assert.equal(contract.package.presetId, "tavernweave");
   assert.equal(contract.status, "preview-plugin-bundle");
   assert.equal(contract.supportLevel, contract.status);
-  assert.equal(contract.runtimeAccepted, false, "the 3.3.1 release has no new DSH runtime acceptance");
+  assert.equal(contract.runtimeAccepted, false, "the 3.3.2 release has no new DSH runtime acceptance");
   assert.equal(contract.evidence.acceptedPackageVersion, "2.1.0", "preserve historical runtime evidence");
   assert.equal(contract.composition.skills, 24);
   assert.equal(manifest.skillCount, 24);

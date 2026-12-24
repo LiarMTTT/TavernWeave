@@ -3,7 +3,7 @@
 TavernWeave 的 DeepSeek Harness（DSH）插件包。
 
 - 一个可选 Agent 预设 **TavernWeave X DSH**（preset id: `tavernweave`）；
-- 3.3.1 正式包内包含 TavernWeave 的 **24 个 Skill**（不依赖用户先装技能包）；含 `tw-25d-map-builder` 地图入口与 `mvu-runtime` 时序修复；
+- 3.3.2 正式包内包含 TavernWeave 的 **24 个 Skill**（不依赖用户先装技能包）；含 `tw-25d-map-builder` 地图入口与 `mvu-runtime` 时序修复；
 - 自动注入 **TavernWeave Host Front Door**（不再要求写 `AGENTS.md`）；
 - 包内同时携带 **神之手 DSH 客户端面板**：Skill 轮盘、完整浮窗、世界书、前端设计＆动效数据库、项目/卡管理；一次安装，不再单独装第二个 UI 包；
 - Skill 轮盘支持显示/隐藏，开关位于会话头，状态保存在本机；**设置 → TavernWeave** 提供三个运行时热切换开关（`enabled` 总开关、`injectSkills`、`injectFrontDoor`），无需重启 harness；

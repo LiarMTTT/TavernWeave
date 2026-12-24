@@ -7,8 +7,8 @@
   const sharedKey = Symbol.for('tavernweave.mvu-runtime.v1');
   const shared = host[sharedKey] ??= { flight: null, schemas: new Map(), provider: null };
   const mirrors = ['testingcf.jsdelivr.net', 'cdn.jsdelivr.net'];
-  const runtimePath = '/gh/MagicalAstrogy/MagVarUpdate@571f5d6439fc66415effb6fc45547cec88ab4062/artifact/bundle.js';
-  const adapterPath = '/gh/StageDog/tavern_resource@a796a5da2cc5993182d2ed44ddefac156e11af1c/dist/util/mvu_zod.js';
+  const runtimePath = '/gh/MagicalAstrogy/MagVarUpdate/artifact/bundle.js';
+  const adapterPath = '/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
   const timeoutMs = 15000;
   const initialProbeDelaysMs = [250, 900, 1800];
   const initialGraceMs = 3000;
@@ -115,7 +115,7 @@
     });
   }
 
-  // Both pinned entry modules use absolute dependency imports. Fetch before executing
+  // Both entry modules use absolute dependency imports. Fetch before executing
   // and rewrite hardcoded primary-mirror imports when falling back to a secondary mirror.
   async function fetchMirrorBlob(path, mirror, budget, session) {
     const attempt = new AbortController();
@@ -191,7 +191,7 @@
       }
       const schema = createSchema(z);
       if (typeof schema?.safeParse !== 'function') throw new Error('createSchema(z) 未返回可校验的结构。');
-      // The pinned adapter rebuilds ZodObject from .shape. A pipe preserves the
+      // The mvu_zod adapter rebuilds ZodObject from .shape. A pipe preserves the
       // original root's refinements, transforms and unknown-key policy.
       registerFn(z.unknown().pipe(schema));
       stateSchema = schema;

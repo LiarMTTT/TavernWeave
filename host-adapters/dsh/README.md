@@ -1,6 +1,6 @@
 # TavernWeave X DSH（DeepSeek Harness 插件包）
 
-这是 TavernWeave 2.1.0 起的 **DSH 正式适配入口**：一个可安装的 DeepSeek Harness bundle 插件包。3.3.1 正式版包含 24 个 TavernWeave Skill、Host Front Door、可选的 `tavernweave` Agent 预设，以及神之手 DSH 客户端面板（Skill 轮盘、完整浮窗、世界书、前端设计＆动效数据库、项目/卡管理）。
+这是 TavernWeave 2.1.0 起的 **DSH 正式适配入口**：一个可安装的 DeepSeek Harness bundle 插件包。3.3.2 正式版包含 24 个 TavernWeave Skill、Host Front Door、可选的 `tavernweave` Agent 预设，以及神之手 DSH 客户端面板（Skill 轮盘、完整浮窗、世界书、前端设计＆动效数据库、项目/卡管理）。
 
 > 旧的 TW Lite 离线预设（`tw-lite-entry` / `tw-lite-full` / `tw-lite-contract.json`）自 2.1.0 起已移除，不再维护。仓库历史里仍可追溯。
 
@@ -21,7 +21,7 @@
 
 ### 桌面版（DSH Desktop）
 
-1. 从 [v3.3.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.1) 下载 `TavernWeave-DSH-v3.3.1.tgz`。从源码生成的包采用本地清单版本。
+1. 从 [v3.3.2 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.2) 下载 `TavernWeave-DSH-v3.3.2.tgz`。从源码生成的包采用本地清单版本。
 2. 侧栏 **插件 → 添加插件 → 安装第三方插件**；
 3. 填入本地路径或 `.tgz`，完成安装并启用 bundle；
 4. 新建任务 → Agent preset 选择 **TavernWeave X DSH**。
@@ -42,7 +42,7 @@ dsh plugin --profile <profile> add <本地路径|tarball|git 地址|包名>
 
 ## 版本与验证记录
 
-- 3.3.1 正式版沿用 `>=0.2.1-rc.2 <0.3.0`。DSH [兼容性判断](https://github.com/deepseek-ai/deepseek-harness/blob/5cbf6b8d614020bb10f4c1343b0f26c61a40767f/packages/boot/app-boot/src/plugin-compatibility.ts)将预发布版纳入比较，范围包含 `0.3.0-rc.2`，不包含 `0.3.0` 正式版。
+- 3.3.2 正式版沿用 `>=0.2.1-rc.2 <0.3.0`。DSH [兼容性判断](https://github.com/deepseek-ai/deepseek-harness/blob/5cbf6b8d614020bb10f4c1343b0f26c61a40767f/packages/boot/app-boot/src/plugin-compatibility.ts)将预发布版纳入比较，范围包含 `0.3.0-rc.2`，不包含 `0.3.0` 正式版。
 - 当前离线测试覆盖配置开关、提示词与技能供给恢复，包括宿主未转发配置事件时的下一次读取。面板显示与跨任务偏好保存分别核对。
 - [历史实机记录](runtime-acceptance.md)对应 TW 2.1.0 和 DSH Desktop 0.2.1-rc.2，检查了插件页、预设选择、23 个技能、前门、Soul 与终端调用。该记录保留在合同的 `evidence` 字段。
-- 3.3.1 正式版延续 3.3.0 的 `tw-25d-map-builder` 与地图轮盘入口，并修复内置 `mvu-runtime` 的首楼变量时序与切卡清理。技能指导昼夜、楼层与装修差分、黑雾近远视野、探索记忆和头像坐标；不会自动安装、联网或替宿主写状态。3.3.1 尚未进行 DSH Desktop 新任务验收、卸载清理、多平台或真实 SillyTavern 验证。
+- 3.3.2 正式版延续 3.3.0 的 `tw-25d-map-builder` 与地图轮盘入口，并修复内置 `mvu-runtime` 的首楼变量时序与切卡清理。技能指导昼夜、楼层与装修差分、黑雾近远视野、探索记忆和头像坐标；不会自动安装、联网或替宿主写状态。3.3.2 尚未进行 DSH Desktop 新任务验收、卸载清理、多平台或真实 SillyTavern 验证。
