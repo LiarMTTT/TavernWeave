@@ -516,6 +516,251 @@ test('real MagVarUpdate order: VARIABLE_INITIALIZED fires before setChatMessages
   } finally { f.close(); }
 });
 
+function openingFrame(external = true) {
+  const clock = virtualClock();
+  const ctx = { chatId: 'a', characterId: 0, characters: [{ avatar: 'one.png', first_mes: 'hello' }],
+    chat: [{ mes: 'hello', is_user: false, is_system: false }], chatMetadata: {} };
+  const book = { name: 'A', listed: false };
+  const cleared = [];
+  const calls = [];
+  const f = mockFrame({ ...clock, ctx, external, hostRegister: true, cleared,
+    getState: () => ctx.chat[0]?.variables?.[0] ?? {},
+    getCharWorldbookNames: () => ({ primary: book.name, additional: [] }) });
+  f.sandbox.tavern_events.WORLDINFO_UPDATED = 'book';
+  f.sandbox.getWorldbookNames = () => book.listed ? [book.name] : [];
+  // Offer a usable seed so a premature fallback cannot pass by missing a host API.
+  f.sandbox.getWorldbook = async () => {
+    calls.push('getWorldbook');
+    return [{ name: '[InitVar]', enabled: false, content: '{"lower":1,"upper":5}' }];
+  };
+  if (external) f.parent.Mvu.parseMessage = async (_, data) => { calls.push('parseMessage'); return data; };
+  f.sandbox.setChatMessages = async () => { calls.push('setChatMessages'); };
+  return { ...f, clock, book, cleared, calls };
+}
+
+test('an early init event does not shorten the 3s grace period to the 900ms post-commit probe', async () => {
+  const f = openingFrame();
+  try {
+    f.book.listed = true;
+    f.start();
+    await f.clock.advance(200);
+    const payload = { stat_data: { lower: 1, upper: 5 } };
+    f.bus.emit('init', payload, 0);
+    await f.clock.advance(1400);
+    f.ctx.chat[0].variables = [payload]; // No render event after the write.
+    await f.clock.advance(5000);
+    assert.equal(f.notices.length, 0);
+    assert.deepEqual(f.calls, []);
+  } finally { f.close(); }
+});
+
+test('cold start waits for the primary book to be listed, including after a dead provider', async () => {
+  for (const stale of [false, true]) {
+    const f = openingFrame(false);
+    const old = stale && mockFrame({ parent: f.parent, ctx: f.ctx, ...f.clock });
+    try {
+      if (old) {
+        old.start();
+        await until(() => old.imports.length === 1 && old.frame.Mvu);
+        old.frame.closed = true; // Abrupt teardown without pagehide.
+      }
+      f.start();
+      await f.clock.advance(3968);
+      assert.equal(f.registered.length, stale ? 2 : 1, 'each frame must register before waiting');
+      assert.equal(f.parent.Mvu, undefined);
+      assert.equal(f.requests.length, 0);
+      f.book.listed = true;
+      await f.clock.advance(4468);
+      await until(() => f.imports.length === 1);
+      assert.equal(f.notices.length, 0);
+    } finally { f.close(); if (old) old.close(); }
+  }
+});
+
+test('an external MVU appearing during import wins even with a macro-expanded greeting', async () => {
+  const f = openingFrame(false);
+  try {
+    f.ctx.characters[0].first_mes = 'hello {{user}}';
+    f.ctx.chat[0].mes = 'hello Alice';
+    f.start();
+    await f.clock.advance(750);
+    assert.equal(f.registered.length, 1);
+    assert.equal(f.requests.length, 0);
+    const native = {
+      getMvuData() {}, parseMessage() { f.calls.push('parseMessage'); },
+      events: { VARIABLE_INITIALIZED: 'init', VARIABLE_UPDATE_ENDED: 'end', COMMAND_PARSED: 'cmd' },
+    };
+    f.parent.Mvu = native;
+    await f.clock.advance(1250);
+    assert.equal(f.frame.Mvu, native);
+    f.book.listed = true;
+    f.ctx.chat[0].variables = [{ stat_data: { lower: 4, upper: 5 } }];
+    await f.clock.advance(10000);
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.notices.length, 0);
+    assert.deepEqual(f.calls, []);
+  } finally { f.close(); }
+});
+
+test('a missing book delays native startup for at most 5s and only on an unused greeting', async () => {
+  for (const used of [false, true]) {
+    const f = openingFrame(false);
+    try {
+      if (used) f.ctx.chat.push({ is_user: true, mes: 'hi' });
+      f.start();
+      if (!used) {
+        await f.clock.advance(4999);
+        assert.equal(f.requests.length, 0);
+      }
+      await f.clock.advance(used ? 0 : 5000);
+      await until(() => f.imports.length === 1);
+      assert.equal(f.notices.length, 0);
+    } finally { f.close(); }
+  }
+});
+
+test('the import wait and both unresponsive mirrors share one 15s activation budget', async () => {
+  const f = openingFrame(false);
+  const attempts = [];
+  f.sandbox.fetch = (_, { signal }) => {
+    attempts.push(f.clock.performance.now());
+    return stall(signal);
+  };
+  try {
+    f.start();
+    await f.clock.advance(14999);
+    assert.deepEqual(attempts, [5000, 10000]);
+    assert.equal(f.notices.length, 0);
+    await f.clock.advance(15000);
+    assert.equal(f.notices.length, 1);
+    assert.match(f.notices[0].message, /两个镜像.*点击重试/);
+  } finally { f.close(); }
+});
+
+test('aborting a provider download on chat switch does not bypass the new greeting’s import wait', async () => {
+  const f = openingFrame(false);
+  const fetch = f.sandbox.fetch;
+  let prior;
+  f.sandbox.fetch = (url, init) => {
+    if (prior) return fetch(url, init);
+    prior = init.signal;
+    return stall(prior);
+  };
+  try {
+    f.book.listed = true;
+    f.start();
+    await f.clock.advance(100);
+    f.ctx.chatId = 'b';
+    f.ctx.chat = [{ mes: 'new greeting' }];
+    f.book.listed = false;
+    f.bus.emit('chat');
+    assert.equal(prior.aborted, true);
+    await f.clock.advance(2000);
+    assert.equal(f.requests.length, 0);
+    f.book.listed = true;
+    await f.clock.advance(2500);
+    await until(() => f.imports.length === 1);
+    assert.equal(f.requests.length, 1);
+    assert.equal(f.notices.length, 0);
+  } finally { f.close(); }
+});
+
+test('chat switch restarts the import wait and pagehide cancels it', async () => {
+  for (const unload of [false, true]) {
+    const f = openingFrame(false);
+    try {
+      f.start();
+      await f.clock.advance(1000);
+      f.ctx.chatId = 'b';
+      f.ctx.chat = [{ mes: 'hello' }];
+      f.bus.emit('chat');
+      await f.clock.advance(5999); // The old chat's deadline must not start this chat's provider.
+      assert.equal(f.requests.length, 0);
+      if (unload) {
+        f.frame.dispatchEvent(new Event('pagehide'));
+        f.book.listed = true;
+        await f.clock.advance(12000);
+        assert.equal(f.requests.length, 0);
+      } else {
+        await f.clock.advance(6000);
+        await until(() => f.imports.length === 1);
+      }
+      assert.equal(f.notices.length, 0);
+    } finally { f.close(); }
+  }
+});
+
+test('live MVU is reused immediately and remains the sole writer during retry and late native init', async () => {
+  const f = openingFrame();
+  try {
+    const native = f.parent.Mvu;
+    f.start();
+    await f.clock.advance(0);
+    assert.equal(f.frame.Mvu, native);
+    assert.equal(f.requests.length, 0);
+    await f.clock.advance(2999);
+    assert.equal(f.notices.length, 0);
+    await f.clock.advance(3000);
+    assert.equal(f.notices.length, 1);
+    f.book.listed = true;
+    f.notices[0].onclick();
+    await f.clock.advance(3100);
+    const payload = { stat_data: { lower: 4, upper: 5 } };
+    f.bus.emit('init', payload, 0);
+    await f.clock.advance(3200);
+    assert.equal(f.ctx.chat[0].variables, undefined);
+    f.ctx.chat[0].variables = [payload];
+    const count = f.notices.length;
+    await f.clock.advance(10000);
+    assert.equal(f.notices.length, count);
+    assert.equal(f.cleared.at(-1), f.notices.at(-1));
+    assert.deepEqual(f.calls, []);
+  } finally { f.close(); }
+});
+
+test('a rebuilt first_message gets its own grace period and invalidates the old notice', async () => {
+  const f = openingFrame();
+  try {
+    f.book.listed = true;
+    f.start();
+    await f.clock.advance(4000);
+    const old = f.notices[0];
+    f.ctx.chat[0] = { mes: 'hello' };
+    f.bus.emit('render', 0, 'first_message');
+    assert.deepEqual(f.cleared, [old]);
+    old.onclick();
+    await f.clock.advance(6999);
+    assert.equal(f.notices.length, 1);
+    await f.clock.advance(7000);
+    assert.equal(f.notices.length, 2);
+    old.onclick();
+    assert.equal(f.notices.length, 2);
+    assert.deepEqual(f.cleared, [old]);
+    assert.deepEqual(f.calls, []);
+  } finally { f.close(); }
+});
+
+test('a render probe cannot swallow WORLDINFO_UPDATED before a delayed list refresh and silent native write', async () => {
+  const f = openingFrame();
+  try {
+    f.start();
+    await f.clock.advance(10000);
+    assert.equal(f.notices.length, 1);
+    f.bus.emit('render', 0);
+    await f.clock.advance(10100);
+    f.bus.emit('book', 'A');
+    await f.clock.advance(11300);
+    f.book.listed = true;
+    await f.clock.advance(12000);
+    assert.equal(f.cleared.length, 0, 'book visibility alone is not a valid first floor');
+    f.ctx.chat[0].variables = [{ stat_data: { lower: 4, upper: 5 } }];
+    await f.clock.advance(15100);
+    assert.deepEqual(f.cleared, [f.notices[0]]);
+    assert.equal(f.notices.length, 1);
+    assert.deepEqual(f.calls, []);
+  } finally { f.close(); }
+});
+
 test('late VARIABLE_INITIALIZED before setChatMessages clears an already-shown warning instead of re-flashing it', async () => {
   const clock = virtualClock();
   let stateReady = false;

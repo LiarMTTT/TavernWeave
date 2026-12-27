@@ -10,6 +10,8 @@
   const runtimePath = '/gh/MagicalAstrogy/MagVarUpdate/artifact/bundle.js';
   const adapterPath = '/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
   const timeoutMs = 15000;
+  const bookWaitMs = 5000;
+  const bookPollMs = 500;
   const initialProbeDelaysMs = [250, 900, 1800];
   const initialGraceMs = 3000;
   const postCommitDelaysMs = [80, 300, 900];
@@ -85,10 +87,15 @@
     return Math.max(0, session.deadline - performance.now());
   }
 
-  function clearSessionTimers(session) {
-    if (!session?.timers) return;
+  function clearProbeTimers(session) {
     for (const id of session.timers) clearTimeout(id);
     session.timers.clear();
+  }
+
+  function clearSessionTimers(session) {
+    if (!session) return;
+    clearProbeTimers(session);
+    clearTimeout(session.bookTimer);
   }
 
   function scheduleTimer(session, delay, callback) {
@@ -251,18 +258,40 @@
     events.push(eventOn(name, handler));
   }
 
-  async function obtain(session) {
+  function discardDeadProviders() {
     if (shared.provider && isDeadWindow(shared.provider.owner)) {
       releaseProvider(shared.provider.owner);
     }
-    if (shared.flight?.owner && isDeadWindow(shared.flight.owner)) {
+    const flight = shared.flight;
+    if (flight && (isDeadWindow(flight.owner) || (flight.signal.aborted && !flight.started))) {
       shared.flight = null;
+    }
+  }
+
+  async function obtain(session, bookDeadline) {
+    // Register the schema immediately. Only defer starting our own MVU, within
+    // the existing activation budget, while ST imports the bound primary book.
+    const { signal } = session.controller;
+    for (;;) {
+      if (!belongs(session)) throw cancelled();
+      discardDeadProviders();
+      const left = bookDeadline - performance.now();
+      if (host.Mvu || shared.flight || left <= 0 || !unusedGreeting()
+          || !bookImportPending() || readInitialStatus().ready) break;
+      await new Promise(resolve => {
+        const timer = setTimeout(done, Math.min(bookPollMs, left));
+        function done() {
+          clearTimeout(timer);
+          signal.removeEventListener('abort', done);
+          resolve();
+        }
+        signal.addEventListener('abort', done, { once: true });
+      });
     }
     if (host.Mvu !== undefined && !compatible(host.Mvu)) {
       throw new Error('宿主已有不兼容或过旧的 Mvu，请检查其版本和开关。');
     }
     if (!host.Mvu) {
-      if (shared.flight?.signal.aborted && !shared.flight.started) shared.flight = null;
       if (!shared.flight) {
         const flight = { owner: window, signal: session.controller.signal, started: false, promise: null };
         shared.flight = flight;
@@ -307,7 +336,7 @@
       timeOut: autoDismiss ? 15000 : 0,
       extendedTimeOut: autoDismiss ? 5000 : 0,
       onHidden: () => { if (toast === current) toast = undefined; },
-      onclick: () => { if (belongs(session)) retry(); },
+      onclick: () => { if (toast === current && belongs(session)) retry(); },
     });
     toast = current;
   }
@@ -334,22 +363,38 @@
     return { ready, valid: ready && isValidState(state) };
   }
 
-  function hasPrimaryWorldbook() {
+  function primaryBook() {
     try {
-      if (typeof getCharWorldbookNames === 'function') {
-        const names = getCharWorldbookNames('current');
-        if (names && typeof names === 'object') return Boolean(names.primary);
-      }
-    } catch {}
-    return null;
+      if (typeof getCharWorldbookNames === 'function') return getCharWorldbookNames('current').primary;
+    } catch { return undefined; }
+  }
+
+  function bookImportPending() {
+    const book = primaryBook();
+    if (!book || typeof getWorldbookNames !== 'function') return false;
+    try {
+      const names = getWorldbookNames();
+      return Array.isArray(names) && !names.includes(book);
+    } catch { return false; }
+  }
+
+  function unusedGreeting() {
+    const ctx = host.SillyTavern.getContext();
+    const first = ctx.chat?.[0];
+    if (ctx.groupId || ctx.chatMetadata?.tainted || ctx.chat?.length !== 1 || !first?.mes
+        || first.is_user || first.is_system || first.gen_started || first.gen_finished) return;
+    return first;
   }
 
   function buildInitialWarning(ready) {
     if (ready) {
       return '首楼变量与本卡结构不符。请检查本卡世界书版本并开启新聊天，或点击此提示重新检查。';
     }
-    if (hasPrimaryWorldbook() === false) {
+    if (primaryBook() === null) {
       return '首楼还没有变量（未检测到已关联的角色世界书）。请导入并关联本卡世界书，开启新聊天，或点击此提示重新检查。';
+    }
+    if (bookImportPending()) {
+      return '首楼还没有变量。角色已绑定主世界书，但世界书列表中还没有它。请确认导入后点击此提示复查，或开启新聊天。';
     }
     return '首楼还没有变量。请确认已导入并关联本卡世界书且 MVU 已启用，开启新聊天、发送首条消息或点击此提示重新检查。';
   }
@@ -381,12 +426,13 @@
   }
 
   function schedulePostCommitVerify(session, warnOnFinalFailure) {
-    clearSessionTimers(session);
+    clearProbeTimers(session);
     session.graceActive = false;
     session.pendingWarn = Boolean(session.pendingWarn || warnOnFinalFailure);
     const lastIndex = postCommitDelaysMs.length - 1;
     postCommitDelaysMs.forEach((delay, index) => {
-      scheduleTimer(session, delay, () => {
+      const wait = index === lastIndex ? Math.max(delay, session.graceUntil - performance.now()) : delay;
+      scheduleTimer(session, wait, () => {
         if (readInitialStatus().valid) {
           markInitialVerified(session);
         } else if (index === lastIndex && session.pendingWarn) {
@@ -398,6 +444,9 @@
 
   function startInitialWatch(session) {
     if (!belongs(session)) return;
+    clearToast();
+    session.first = host.SillyTavern.getContext().chat?.[0];
+    session.graceUntil = performance.now() + initialGraceMs;
     if (readInitialStatus().valid) {
       markInitialVerified(session);
       return;
@@ -406,6 +455,7 @@
     session.awaitingInitial = true;
     session.graceActive = true;
     session.pendingWarn = true;
+    if (bookImportPending()) onBookChanged();
     for (const delay of initialProbeDelaysMs) {
       scheduleTimer(session, delay, () => {
         if (readInitialStatus().valid) markInitialVerified(session);
@@ -433,9 +483,15 @@
     }
   }
 
-  function onMessageActivity() {
+  function onMessageActivity(id, type) {
     if (!active?.ready || !belongs(active)) return;
     const session = active;
+    // Saving a character may rebuild the greeting without changing the chat ID.
+    const greeting = id === 0 && type === 'first_message' && unusedGreeting();
+    if (greeting && greeting !== session.first) {
+      startInitialWatch(session);
+      return;
+    }
     if (!session.awaitingInitial && !toast) return;
     if (readInitialStatus().valid) {
       markInitialVerified(session);
@@ -446,16 +502,34 @@
     }
   }
 
+  // A book notification can precede both the refreshed list and a silent native
+  // write. Keep this read-only check independent of render and MVU event timers.
+  function onBookChanged(name) {
+    const session = active;
+    if (!session?.ready || !session.awaitingInitial || !belongs(session) || !unusedGreeting()
+        || (typeof name === 'string' && name !== primaryBook())) return;
+    clearTimeout(session.bookTimer);
+    const until = performance.now() + bookWaitMs;
+    function check() {
+      if (!belongs(session) || !session.awaitingInitial) return;
+      if (readInitialStatus().valid) return markInitialVerified(session);
+      const left = until - performance.now();
+      if (left > 0) session.bookTimer = setTimeout(check, Math.min(bookPollMs, left));
+    }
+    check();
+  }
+
   function run(session) {
     if (!belongs(session) || session.busy) return;
+    const startedAt = performance.now();
     session.busy = true;
-    session.deadline = performance.now() + timeoutMs;
+    session.deadline = startedAt + timeoutMs;
     clearSessionTimers(session);
     clearToast();
     (async () => {
       await register(session);
       if (!belongs(session)) return;
-      await obtain(session);
+      await obtain(session, startedAt + bookWaitMs);
       if (!belongs(session)) return;
       session.ready = true;
       startInitialWatch(session);
@@ -490,6 +564,9 @@
 
   events.push(eventOn(tavern_events.CHAT_CHANGED, enter));
   events.push(eventOn(tavern_events.CHARACTER_MESSAGE_RENDERED, onMessageActivity));
+  for (const name of [tavern_events.WORLDINFO_UPDATED, tavern_events.CHARACTER_EDITED]) {
+    if (typeof name === 'string') events.push(eventOn(name, onBookChanged));
+  }
   if (typeof tavern_events.MESSAGE_SWIPED === 'string') {
     events.push(eventOn(tavern_events.MESSAGE_SWIPED, onMessageActivity));
   }
