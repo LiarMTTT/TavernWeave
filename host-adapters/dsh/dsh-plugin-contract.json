@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "adapterVersion": "3.3.2",
+  "adapterVersion": "3.3.3",
   "status": "preview-plugin-bundle",
   "supportLevel": "preview-plugin-bundle",
   "runtimeAccepted": false,
   "modelQualityClaim": "not-evaluated",
   "package": {
     "name": "liarmttt-tavernweave-dsh",
-    "version": "3.3.2",
+    "version": "3.3.3",
     "presetId": "tavernweave",
     "presetName": "TavernWeave X DSH",
     "pluginRowId": "tavernweave-dsh"
@@ -15,8 +15,8 @@
   "upstream": {
     "repository": "https://github.com/deepseek-ai/deepseek-harness",
     "branch": "master",
-    "auditedRuntimeVersion": "0.2.1-rc.2",
-    "auditedAt": "2026-10-18",
+    "auditedRuntimeVersion": "0.4.0-rc.2",
+    "auditedAt": "2026-12-30",
     "warning": "Upstream declares Developer Preview and compatibility-breaking changes. Re-audit, reinstall and rerun the gates below before claiming compatibility with another DSH build."
   },
   "composition": {
@@ -85,8 +85,20 @@
     "runtimeAcceptedAt": "2026-10-18",
     "acceptedDshVersion": "0.2.1-rc.2",
     "acceptedPackageVersion": "2.1.0",
-    "acceptanceNote": "3.3.2 fixes the vendored mvu-runtime initial-floor race and unload cleanup on top of 3.3.0 (24 skills). The historical desktop acceptance covers 2.1.0 with 23 skills only. A 3.3.2 DSH session, map skill loading, and real SillyTavern remain unverified.",
+    "acceptanceNote": "Desktop acceptance covers TW 2.1.0 with 23 skills only. The Web checks below used a local post-3.3.2 build with the #16 fix. The original 3.3.2 release excludes DSH 0.4.",
     "partialChecks": [
+      {
+        "kind": "web-profile-godhand",
+        "date": "2026-12-30",
+        "dshVersions": ["0.4.0-rc.2", "0.4.1-alpha.1"],
+        "howRun": "Installed the local tarball via dsh plugin --profile web add in separate DSH_HOME directories on Windows. Exercised WebServer with temporary files and the Web UI in Chrome.",
+        "observed": [
+          "The TavernWeave X DSH preset was selectable and the panel listed 24 TW skills.",
+          "The blank session controls opened the panel with the wheel hidden. The library page and data loaded.",
+          "Workspace, card, project, worldbook and MVU routes returned 200 for the authenticated owner. Workspace returned 401 without login and 403 for an untrusted Origin."
+        ],
+        "notYetVerified": ["Desktop 0.4", "Model turns", "Linux/WSL", "Real SillyTavern"]
+      },
       {
         "kind": "sdk-jsonrpc-runtime",
         "date": "2026-10-18",

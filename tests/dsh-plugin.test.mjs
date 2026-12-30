@@ -37,7 +37,7 @@ test("manifest, host map and contract agree on the DSH plugin bundle", () => {
   assert.equal(contract.package.presetId, "tavernweave");
   assert.equal(contract.status, "preview-plugin-bundle");
   assert.equal(contract.supportLevel, contract.status);
-  assert.equal(contract.runtimeAccepted, false, "the 3.3.2 release has no new DSH runtime acceptance");
+  assert.equal(contract.runtimeAccepted, false, "partial Web verification does not complete all runtime gates");
   assert.equal(contract.evidence.acceptedPackageVersion, "2.1.0", "preserve historical runtime evidence");
   assert.equal(contract.composition.skills, 24);
   assert.equal(manifest.skillCount, 24);
@@ -52,8 +52,10 @@ test("manifest, host map and contract agree on the DSH plugin bundle", () => {
   assert.equal(manifest.dshPlugin.status, contract.status);
   assert.equal(manifest.dshPlugin.contract, "host-adapters/dsh/dsh-plugin-contract.json");
   assert.equal(manifest.dshPreview, undefined, "legacy dshPreview must be removed");
-  assert.equal(contract.upstream.auditedRuntimeVersion, "0.2.1-rc.2");
-  assert.ok(packageTemplate.engines.dsh.includes(contract.upstream.auditedRuntimeVersion), "engines.dsh must include the audited runtime version");
+  assert.equal(contract.upstream.auditedRuntimeVersion, "0.4.0-rc.2");
+  // DSH includes prereleases in comparisons. <0.5.0 alone would also admit 0.5.0-alpha.
+  assert.equal(packageTemplate.engines.dsh, ">=0.2.1-rc.2 <0.5.0-0");
+  assert.equal(sourcePackage.engines.dsh, packageTemplate.engines.dsh);
   assert.ok(contract.forbiddenClaimsBeforeRuntimeAcceptance.includes("front-door-file-equals-host-loading"));
 });
 
@@ -278,7 +280,7 @@ test("packaged build validates and carries the skill bundle", () => {
   assert.ok(summary.longestDescription <= summary.maxDescription);
   assert.ok(summary.frontDoorBytes > 2000);
   assert.ok(summary.scannedFiles > 100);
-  assert.ok(summary.enginesDsh.includes("0.2.1-rc.2"));
+  assert.equal(summary.enginesDsh, sourcePackage.engines.dsh);
 });
 
 test("legacy TW Lite DSH presets and preview test are removed", () => {

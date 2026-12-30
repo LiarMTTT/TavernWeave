@@ -2,6 +2,17 @@
 
 > 机器合同：[`dsh-plugin-contract.json`](dsh-plugin-contract.json)。在 `runtimeAccepted` 翻转为 `true` 之前，本文件只记录部分证据。
 
+## DSH 0.4 Web 兼容性复测（2026-12-30）
+
+Windows，Node.js 24.22.3。使用包含 [#16 修复](https://github.com/LiarMTTT/TavernWeave/issues/16)的本地构建，包内版本仍为 3.3.2。原发布包不含修复。
+
+1. 在 `0.4.0-rc.2` 用宿主的版本检查复现原清单不兼容。仅放宽测试副本的版本后，登录状态下工作区 GET、POST 和卡片列表仍返回 `503 connection-unavailable`。
+2. 给 `0.4.0-rc.2`、`0.4.1-alpha.1` 分别设置空的 `DSH_HOME`，通过 `dsh plugin --profile web add <本地 tgz 绝对路径>` 安装修复包，以 `dsh web --host 127.0.0.1 --port 0 --no-open` 启动。无需版本豁免。
+3. Chrome 中在标准模式或智能体模式菜单切换到 **TavernWeave X DSH**，两版均列出 24 个 TW 技能。隐藏轮盘后，空白会话仍可从 Soul 旁打开神之手。切换到资料库和世界书页，再收起面板。资料库页面、脚本、样式和目录均返回 200。
+4. 临时样本的工作区读写、项目扫描、卡片列表/读取/检查、世界书选择/读取/保存/版本、MVU 选择/检查和静态资料库均返回 200。工作区未登录返回 401，登录后带非信任来源返回 403。非 owner、已失效身份、旧接口与备份内容另由 `tests/dsh-godhand.test.mjs` 覆盖。
+
+本次未调用模型，未测试 Desktop 0.4、Linux/WSL 或真实 SillyTavern。下文保留早期 SDK 和桌面记录。
+
 ## 已完成：SDK JSON-RPC 运行时的真实模型轮次（2026-10-18）
 
 - DSH：`0.2.1-rc.2`（本机安装版 `@deepseek-ai/dsh` 版本）

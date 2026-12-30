@@ -1,6 +1,6 @@
 {
   "name": "liarmttt-tavernweave-dsh",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "private": true,
   "description": "TavernWeave X DSH: 24 rolecard and map engineering Skills, Host Front Door, selectable agent preset, and the bundled TavernWeave DSH client panel in one DeepSeek Harness plugin.",
   "type": "module",
@@ -33,7 +33,7 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0"
+    "dsh": ">=0.2.1-rc.2 <0.5.0-0"
   },
   "keywords": [
     "tavernweave",

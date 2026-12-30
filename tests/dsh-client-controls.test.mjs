@@ -76,6 +76,13 @@ test("轮盘开关：与神之手按钮注册在同一会话头席位，order �
   assert.equal(Math.abs(brand.order - wheel.order), 1, "两个按钮的 order 必须相邻");
 });
 
+test("DSH 空白会话隐藏会话头时，Soul 旁仍有面板和轮盘入口", () => {
+  const dock = slice("function SoulDock(", "/* 缩略态：Skill 轮盘 */");
+  assert.match(dock, /props\.session\?\.blank === true && !props\.session\.promptAttempted && !props\.session\.running/u);
+  assert.match(dock, /blank \? h\(HeaderButton\) : null/u);
+  assert.match(dock, /blank \? h\(WheelToggleButton\) : null/u);
+});
+
 test("轮盘开关：收起回轮盘时会强制把轮盘打开，打开完整浮窗不改开关", () => {
   const compactWithWheel = [...src.matchAll(/setUi\(\{ mode: 'compact', wheelOn: true \}\)/gu)].length;
   assert.ok(compactWithWheel >= 2, "浮窗“收起到轮盘”和 Esc 收起都要带 wheelOn: true");

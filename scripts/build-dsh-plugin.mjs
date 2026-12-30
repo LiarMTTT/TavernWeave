@@ -158,6 +158,8 @@ function validateStagedPackage(stage, version, contract) {
   assert(typeof pkg.description === "string" && pkg.description.length > 20, "package description is missing");
   assert(pkg.dsh?.bundle?.patch === "./cordis.patch.yml", "dsh.bundle.patch must point at ./cordis.patch.yml");
   assert(typeof pkg.engines?.dsh === "string" && pkg.engines.dsh.length > 0, "engines.dsh is missing");
+  const sourcePackage = JSON.parse(readText(path.join(pluginDir, "package.json")));
+  assert(pkg.engines.dsh === sourcePackage.engines?.dsh, "engines.dsh differs between package.template.json and package.json");
   assert(JSON.stringify(pkg.exports ?? {}).includes("./locale/*.json"), "locale exports are missing");
 
   const patch = readText(path.join(stage, "cordis.patch.yml"));

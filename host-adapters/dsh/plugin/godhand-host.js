@@ -22,8 +22,8 @@
  *   - 静态文件只接受 GET/HEAD，不列目录，根前缀校验，拒绝 `\` / NUL / `..`；
  *   - POST 只接受 `application/json`（允许 charset），body 上限 8 MiB；
  *   - 错误只返回 `{ code, message }`，不把文件内容写进错误；
- *   - `connection` 服务是可选注入：拿得到且带 `requestRejection` 就先让它裁决；
- *     文件类 POST 在 connection 缺失时 fail closed（503），静态资料库仍只读可看。
+ *   - 新版 WebServer 负责认证，只有有效的 owner Peer 可访问。旧版走
+ *     `connection.requestRejection`，无认证能力时只保留静态资料库。
  *
  * 已知边界（与合同一致）：模块级 `selectedRoot` / `selectedMvuRoot` 只存在内存里，
  * 宿主重启后需要客户端重新选目录；MVU 是静态解析，不是运行时 Zod 校验；卡内
@@ -163,11 +163,8 @@ async function handle(ctx, res, work) {
   }
 }
 
-/**
- * `connection` 是可选服务：声明 inject 会强制它存在，所以用 ctx.get 试探；
- * 老版本/本机组合没有这个服务时按本机路由处理。
- */
-function connectionOf(ctx) {
+/** 旧版 WebServer 不传 Peer，只在此时查找可选的 connection 服务。 */
+function legacyConnectionOf(ctx) {
   let connection;
   try {
     connection = typeof ctx.get === 'function' ? ctx.get('connection') : undefined;
@@ -184,12 +181,17 @@ function connectionOf(ctx) {
   return connection && typeof connection.requestRejection === 'function' ? connection : undefined;
 }
 
-/** 先让 connection 的 Host/Origin/登录围栏裁决；被拒绝时不写任何业务响应。
- *  世界书路由是真实文件读写：connection 缺失时必须 fail closed，不能退回“本机路由”。 */
-function rejectIfFenced(ctx, req, res, { requireFence = false } = {}) {
-  const connection = connectionOf(ctx);
+function rejectIfFenced(ctx, req, res, peer, isLibrary) {
+  // DSH 0.2.2-rc.2 起 WebServer 已校验来源和凭据。只信任它传入的
+  // Peer，不重复登录，也不让旧接口覆盖非 owner 或已失效的身份。
+  if (peer !== undefined) {
+    if (peer?.principal?.kind === 'owner' && !peer.signal?.aborted) return false;
+    sendJson(res, 403, { code: 'forbidden', message: 'owner access required' });
+    return true;
+  }
+  const connection = legacyConnectionOf(ctx);
   if (connection === undefined) {
-    if (!requireFence) return false;
+    if (isLibrary) return false;
     sendJson(res, 503, { code: 'connection-unavailable', message: 'connection service is required for file routes' });
     return true;
   }
@@ -299,7 +301,6 @@ function mimeOf(target) {
 }
 
 async function serveLibrary(ctx, config, cache, req, res) {
-  if (rejectIfFenced(ctx, req, res)) return;
   const method = methodOf(req);
   if (method !== 'GET' && method !== 'HEAD') {
     sendMethodNotAllowed(res, 'GET, HEAD');
@@ -2925,36 +2926,38 @@ export function apply(ctx, config = {}) {
   };
   const register = (route, label) => ctx.effect(() => ctx.webServer.register({
     ...route,
-    handler: (req, res) => (refuseWhenDisabled(res) ? undefined : route.handler(req, res)),
+    auth: 'required',
+    handler: (req, res, peer) => handle(ctx, res, () => {
+      if (refuseWhenDisabled(res) || rejectIfFenced(ctx, req, res, peer, route.path === LIBRARY_PREFIX)) return;
+      return route.handler(req, res);
+    }),
   }), label);
 
   const postRoute = (routePath, work, label) => {
     register({
       kind: 'exact',
       path: routePath,
-      handler: (req, res) => handle(ctx, res, async () => {
-        if (rejectIfFenced(ctx, req, res, { requireFence: true })) return;
+      handler: async (req, res) => {
         if (methodOf(req) !== 'POST') {
           sendMethodNotAllowed(res, 'POST');
           return;
         }
         const body = await readJsonBody(req);
         sendJson(res, 200, await work(body));
-      }),
+      },
     }, label);
   };
 
   register({
     kind: 'prefix',
     path: LIBRARY_PREFIX,
-    handler: (req, res) => handle(ctx, res, () => serveLibrary(ctx, config, libraryCache, req, res)),
+    handler: (req, res) => serveLibrary(ctx, config, libraryCache, req, res),
   }, 'godhand: GET /godhand/library/*');
 
   register({
     kind: 'exact',
     path: WORKSPACE_ROUTE,
-    handler: (req, res) => handle(ctx, res, async () => {
-      if (rejectIfFenced(ctx, req, res, { requireFence: true })) return;
+    handler: async (req, res) => {
       const method = methodOf(req);
       if (method === 'GET') {
         sendJson(res, 200, await readWorkspaceState());
@@ -2966,7 +2969,7 @@ export function apply(ctx, config = {}) {
         return;
       }
       sendMethodNotAllowed(res, 'GET, POST');
-    }),
+    },
   }, 'godhand: GET/POST /godhand/workspace');
 
   postRoute(WORLDBOOK_ROUTES.select, selectWorldbook, 'godhand: POST /godhand/worldbook/select');

@@ -3,16 +3,16 @@
 TavernWeave 的 DeepSeek Harness（DSH）插件包。
 
 - 一个可选 Agent 预设 **TavernWeave X DSH**（preset id: `tavernweave`）；
-- 3.3.2 正式包内包含 TavernWeave 的 **24 个 Skill**（不依赖用户先装技能包）；含 `tw-25d-map-builder` 地图入口与 `mvu-runtime` 时序修复；
+- 包内包含 TavernWeave 的 **24 个 Skill**（不依赖用户先装技能包），含 `tw-25d-map-builder` 地图入口与 `mvu-runtime` 时序修复；
 - 自动注入 **TavernWeave Host Front Door**（不再要求写 `AGENTS.md`）；
 - 包内同时携带 **神之手 DSH 客户端面板**：Skill 轮盘、完整浮窗、世界书、前端设计＆动效数据库、项目/卡管理；一次安装，不再单独装第二个 UI 包；
-- Skill 轮盘支持显示/隐藏，开关位于会话头，状态保存在本机；**设置 → TavernWeave** 提供三个运行时热切换开关（`enabled` 总开关、`injectSkills`、`injectFrontDoor`），无需重启 harness；
+- 新版 DSH 的空白会话中，神之手与轮盘开关位于 Soul 旁，开始对话后移至会话头。轮盘显示偏好保存在本机。**设置 → TavernWeave** 提供三个运行时热切换开关（`enabled` 总开关、`injectSkills`、`injectFrontDoor`），无需重启 harness；
 - DSH preset 摘要写明“24 个角色卡与地图工程 Skill、Host Front Door 与精简工具组合”，便于在选择 preset 时看清包内能力和工具边界；
 - 安装/升级/卸载走 DSH 自己的插件机制（bundle patch），不复制文件到用户技能目录。
 
 ## 要求
 
-- DeepSeek Harness `0.2.1-rc.2`（`engines.dsh` 已声明；DSH 仍处于 Developer Preview，升级 DSH 后需重新核验）。
+- 本包声明 DeepSeek Harness `>=0.2.1-rc.2 <0.5.0-0`。DSH 0.4 使用宿主已认证的所有者身份访问神之手。旧版仍沿用原有认证接口。
 - 安装后新建会话，在 Agent preset 选择器里选择 **TavernWeave X DSH**。
 
 ## 安装（DSH 桌面版）

@@ -1,6 +1,6 @@
 # TW 客户端兼容性与版本自查
 
-2026-12-24 核对，适用于 **3.3.2 正式版**。正式下载见 [3.3.2 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.2)。下面提到的新诊断命令和清单调整自 3.3.0 起提供，旧包没有这些变更。
+2026-12-30 核对，适用于 **3.3.3 正式版**。正式下载见 [3.3.3 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.3)。下面提到的新诊断命令和清单调整自 3.3.0 起提供，旧包没有这些变更。
 
 ## OCE 联动的运行位置
 
@@ -10,9 +10,9 @@
 
 先用新任务问一句“这次实际读了哪一份 TW？请只读说明所选技能、文件版本和这条建议的出处。没有证据的地方请标未知。”
 
-3.1.3 的清单为 23 个技能，3.3.2 的清单为 24 个。单看数量，分不清客户端用的是插件缓存、独立安装还是项目里的副本。还要分开看受控入口（Host Front Door，启动时给助手的工作说明）、技能目录、实际引用的指南。
+3.1.3 的清单为 23 个技能，3.3.3 的清单为 24 个。单看数量，分不清客户端用的是插件缓存、独立安装还是项目里的副本。还要分开看受控入口（Host Front Door，启动时给助手的工作说明）、技能目录、实际引用的指南。
 
-有 Node 时，在 3.3.2 源码根目录运行以下只读检查。第一行检查随脚本所在的副本。第二行把示例路径换成已定位的目录。可重复指定 `--root` 和 `--instructions`，顺序与结果对应。
+有 Node 时，在 3.3.3 源码根目录运行以下只读检查。第一行检查随脚本所在的副本。第二行把示例路径换成已定位的目录。可重复指定 `--root` 和 `--instructions`，顺序与结果对应。
 
 ```sh
 node skills/consult-tavernweave-library/scripts/check-client.mjs
@@ -31,14 +31,14 @@ node skills/consult-tavernweave-library/scripts/check-client.mjs --root "<插件
 
 ## 各端怎么核对
 
-| 客户端 | 3.3.2 的处理 | 已核对与仍待实测 |
+| 客户端 | 3.3.3 的处理 | 已核对与仍待实测 |
 |---|---|---|
 | Codex CLI 与桌面插件 | 分发脚本保留 `.codex-plugin/plugin.json`，派生根目录 `plugin.json`。按 [OpenAI 插件规范](https://developers.openai.com/plugins/build/plugins)把首次使用引导和界面字段一起放进 `extensions.com.openai`。 | CLI 0.172.0 在隔离市场分别列出了单独的新清单、旧清单和双清单。桌面启用后仍需在新任务查看技能路径。 |
 | Codex 独立技能与 dots | [独立技能](https://learn.chatgpt.com/docs/build-skills)按用户或项目的实际目录核对。[dots](https://learn.chatgpt.com/docs/dots/computers-and-apps)另外确认任务能访问的文件、工具与运行位置。 | 已检查本地文件。账户是否支持导入、云端任务是否实际加载，需在对应账户核实。 |
 | Claude Code | 保留 SessionStart 注入和 `CLAUDE.md` 去重。[函数钩子](https://code.claude.com/docs/en/plugins/mods/reference)写入状态失败后放行原请求。 | 2.1.332 的 `claude plugin validate . --strict` 和 `claude plugin test .` 通过。未在交互会话确认按钮、代理调用或实际注入。 |
 | ZCode | 按[插件规范](https://zcode.z.ai/cn/docs/plugin)复用 Claude 插件，市场清单采用 GitHub 仓库和版本标签。按[指令目录](https://zcode.z.ai/cn/docs/agents)和[钩子约定](https://zcode.z.ai/cn/docs/hooks)分别检查用户与工作区根的 `AGENTS.md`。 | 已在本地模拟会话输入和去重。待验证真实市场解析、启用与新会话注入。Soul 可用文本入口核对，未确认支持 Claude 的提示框按钮。 |
 | Antigravity | 依照[插件规范](https://antigravity.google/docs/build-plugins/)优先识别 `.antigravity-plugin/plugin.json`，再查根清单。检查双语主代理、子代理和工具声明。 | 两种语言的源码检查与诊断测试通过。实际工具授权、预设选择和同名技能取用顺序仍需新会话验证。 |
-| DeepSeek Harness | 使用原生插件与 `TavernWeave X DSH` 预设。按[官方版本判断](https://github.com/deepseek-ai/deepseek-harness/blob/5cbf6b8d614020bb10f4c1343b0f26c61a40767f/packages/boot/app-boot/src/plugin-compatibility.ts)保留现有范围。 | 覆盖配置事件缺失时的读取与恢复。历史桌面验收仅适用于 [TW 2.1.0 和 DSH 0.2.1-rc.2](../host-adapters/dsh/runtime-acceptance.md)。 |
+| DeepSeek Harness | 3.3.2 原发布包会被 DSH 0.4 跳过。请按[新版适配说明](../host-adapters/dsh/README.md)安装修复包，再选择 `TavernWeave X DSH` 预设。 | 2026-12-30 增补了 [DSH Web 验证记录](../host-adapters/dsh/runtime-acceptance.md)。此前的 Desktop 验收仅适用于 TW 2.1.0 和 DSH 0.2.1-rc.2。 |
 
 发布前应核对 ZCode 市场指定的 Git 标签和发行源码提交相同。旧版市场将 ZIP 地址填在 JSON 来源字段里，遇到解析失败时先核对来源。ZIP 文件的校验值继续单独提供。
 

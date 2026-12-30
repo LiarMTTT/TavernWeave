@@ -9,7 +9,7 @@
  *       完整浮窗可拖动、可缩放、不全屏，记住位置、尺寸和上次页签；收起后回到轮盘。
  *   - conversation.session.header.utilities ：会话头的神之手按钮（宿主原生 Button + Tooltip），开合完整浮窗
  *       旁边还有一个轮盘开关：显示/隐藏左侧的 Skill 轮盘，状态存本机；旧存储没有这个字段时按显示处理
- *   - conversation.input.dock               ：输入栏上方的 Soul 小浮窗，右对齐，不占布局
+ *   - conversation.input.dock               ：输入栏上方的 Soul 小浮窗，空白会话在这里提供神之手和轮盘开关
  *
  * 数据都来自真实宿主：
  *   - Skill 目录：ctx.remote.skills.list({ sessionId })，随会话预设变化
@@ -2421,8 +2421,8 @@
 .gh2-brand{display:inline-flex;flex:none;color:${GOLD}}
 .gh2-title{font-size:.93em;font-weight:600;color:var(--dsw-alias-label-primary,#e9e9ec);white-space:nowrap}
 .gh2-spacer{flex:1}
-.gh2-iconbtn{width:28px;padding:0;flex:none;color:var(--dsw-alias-label-secondary,#b5b5bb)}
-.gh2-iconbtn svg{width:15px;height:15px}
+button.gh2-iconbtn{width:28px;padding:0;flex:none;color:var(--dsw-alias-label-secondary,#b5b5bb)}
+.gh2-iconbtn svg{width:15px;height:15px;flex:none}
 .gh2-hbtn{position:relative}
 .gh2-hbtn[aria-pressed="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(255,255,255,.1));color:var(--dsw-alias-label-primary,#e9e9ec)}
 .gh2-hbtn.is-live{color:${LIVE}}
@@ -2509,6 +2509,9 @@
 .gh2-drophint{position:fixed;z-index:12;border:1.5px dashed light-dark(rgba(138,100,32,.7),rgba(216,179,106,.75));background:light-dark(rgba(138,100,32,.05),rgba(216,179,106,.05));pointer-events:none}
 .gh2-souldock{position:relative;height:0;width:calc(100% - 2 * var(--dsh-composer-side-clearance,0px));max-width:var(--dsh-composer-card-max-width,100%);margin:0 auto;z-index:4}
 .gh2-soul{position:absolute;right:0;bottom:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.gh2-soul-actions{display:flex;align-items:center;gap:4px}
+.gh2-souldock.is-blank{height:auto;container-type:inline-size}
+@container (max-width:620px){.gh2-souldock.is-blank .gh2-soul{position:relative;bottom:auto}}
 .gh2-soulpill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px 0 10px;border-radius:13px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1,#1e1e22));backdrop-filter:var(--dsw-menu-backdrop-filter,none);box-shadow:var(--dsw-elevation-panel,0 4px 16px rgba(0,0,0,.25));color:var(--dsw-alias-label-secondary,#b5b5bb);font:inherit;font-size:12px;line-height:1;white-space:nowrap;cursor:pointer}
 .gh2-soulpill:hover{color:var(--dsw-alias-label-primary,#e9e9ec)}
 .gh2-soulpill:disabled{cursor:default;opacity:.6}
@@ -2932,23 +2935,28 @@
             h(Chip, { key: 'off', active: false, disabled: s.activity.soul === 'off', onClick: () => pick('off') }, '关闭'),
           ]
           : h('p', { className: 'gh2-soulnote' }, '这个会话没拿到 TW Soul 技能：先看 设置 → TavernWeave 的「注入 24 个 Skill」是不是开着（开了会立刻重拉目录），再确认这个会话是不是用 “TavernWeave X DSH” 预设建的。'));
-        return h('div', { className: 'gh2-root gh2-souldock' },
+        // DSH 隐藏空白会话的 header.utilities。轮盘关闭或窗口较窄时也要能打开面板。
+        const blank = props.session?.blank === true && !props.session.promptAttempted && !props.session.running;
+        return h('div', { className: 'gh2-root gh2-souldock' + (blank ? ' is-blank' : '') },
           h('div', { className: 'gh2-soul', ref: rootRef },
             pop,
-            h('button', {
-              type: 'button',
-              className: 'gh2-soulpill' + (current ? ' is-on' : '') + (known && !available ? ' is-off' : ''),
-              'data-gh': 'soul-pill',
-              'aria-haspopup': 'true',
-              'aria-expanded': open,
-              disabled: !known,
-              title: current ? '当前模式按本会话最近一条 Soul 指令推断' : undefined,
-              onClick: () => {
-                // 目录可能是开关翻之前拉的：打开浮窗时重拉一次，别让“Soul 不可用”挂在那儿。
-                if (!open) { try { loadCatalog(sid); } catch { /* 拉不到就沿用旧目录 */ } }
-                setOpen((v) => !v);
-              },
-            }, h('span', { className: 'gh2-souldot', 'aria-hidden': 'true' }), label, h(IconChevron))));
+            h('div', { className: 'gh2-soul-actions' },
+              blank ? h(HeaderButton) : null,
+              blank ? h(WheelToggleButton) : null,
+              h('button', {
+                type: 'button',
+                className: 'gh2-soulpill' + (current ? ' is-on' : '') + (known && !available ? ' is-off' : ''),
+                'data-gh': 'soul-pill',
+                'aria-haspopup': 'true',
+                'aria-expanded': open,
+                disabled: !known,
+                title: current ? '当前模式按本会话最近一条 Soul 指令推断' : undefined,
+                onClick: () => {
+                  // 目录可能是开关翻之前拉的：打开浮窗时重拉一次，别让“Soul 不可用”挂在那儿。
+                  if (!open) { try { loadCatalog(sid); } catch { /* 拉不到就沿用旧目录 */ } }
+                  setOpen((v) => !v);
+                },
+              }, h('span', { className: 'gh2-souldot', 'aria-hidden': 'true' }), label, h(IconChevron)))));
       }
 
       /* 缩略态：Skill 轮盘 */

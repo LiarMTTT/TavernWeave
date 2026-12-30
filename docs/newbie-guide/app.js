@@ -3,19 +3,19 @@
 
   try {
     const urls = [
-      './welcome.html?v=65',
-      './content-0.html?v=65',
-      './community.html?v=65',
-      './community-qa-content.html?v=65',
-      './content-1.html?v=65',
-      './content-2.html?v=65',
-      './content-3.html?v=65',
-      './content-4.html?v=65',
-      './content-5.html?v=65',
-      './content-6.html?v=65',
-      './content-7.html?v=65',
-      './content-8.html?v=65',
-      './content-9.html?v=65',
+      './welcome.html?v=66',
+      './content-0.html?v=66',
+      './community.html?v=66',
+      './community-qa-content.html?v=66',
+      './content-1.html?v=66',
+      './content-2.html?v=66',
+      './content-3.html?v=66',
+      './content-4.html?v=66',
+      './content-5.html?v=66',
+      './content-6.html?v=66',
+      './content-7.html?v=66',
+      './content-8.html?v=66',
+      './content-9.html?v=66',
     ];
     const responses = await Promise.all(urls.map(url => fetch(url, { cache: 'no-store' })));
     const failed = responses.find(response => !response.ok);

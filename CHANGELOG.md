@@ -1,5 +1,15 @@
 # Changelog
 
+## TavernWeaveX无限月读 3.3.3 · 适配 DSH 0.4，修复神之手文件操作和 MVU 首楼误报 · 2026-12-30
+
+本版保留 24 个 Skill。[下载 v3.3.3 发行包与校验文件](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.3) · [DSH 插件 npm 包](https://www.npmjs.com/package/liarmttt-tavernweave-dsh/v/3.3.3)
+
+- **DSH 0.4 兼容性**（[#16](https://github.com/LiarMTTT/TavernWeave/issues/16)）。修复版本限制导致整个插件被跳过的问题。神之手使用新版 WebServer 已验证的所有者身份，解决登录后工作区、角色卡、项目、世界书和 MVU 接口仍返回 503 的问题。旧版继续调用原认证接口。
+- **空白会话入口**。DSH 隐藏会话头时，神之手和轮盘开关显示在 Soul 旁。隐藏轮盘或使用窄窗口时也能打开面板。
+- **MVU 首楼变量**（采纳 [#15](https://github.com/LiarMTTT/TavernWeave/pull/15) 的部分修复）。首次导入主世界书较慢或初始化事件早于变量写入时，运行时会等待并复查，避免提前提示变量缺失。切换会话后，过期提示不会触发旧会话重试。变量仍由 MVU 原生逻辑初始化和写入。
+- **升级**。DSH 用户更新到 `liarmttt-tavernweave-dsh@3.3.3` 或安装同版 TGZ，启用后新建任务并选择 **TavernWeave X DSH**。已有制卡工程如需带上 MVU 修复，运行 `tw_card.py update-kit <工程目录> mvu-runtime` 后重新导出。
+- **验证范围**。在 Windows 上用 DSH Web `0.4.0-rc.2` 和 `0.4.1-alpha.1` 验证本次适配的预设切换、24 个技能、神之手面板与文件读写。[复测记录](host-adapters/dsh/runtime-acceptance.md)列出实测范围。未做 Desktop 0.4、真实模型轮次或 SillyTavern 实机验收。
+
 ## TavernWeaveX无限月读 3.3.2 · MVU 运行时解除云端版本锁定、首楼弹窗与切卡残留修复 · 2026-12-24
 
 > 24 个 Skill 的名称和数量均未变。本版在 3.3.0 / 3.3.1 基础上正式发布 `mvu-runtime` 完整修复，并将 `MagVarUpdate` 与 `mvu_zod.js` 改为默认双镜像（国内 `testingcf.jsdelivr.net` 优先、国外 `cdn.jsdelivr.net` 自动回退）云端加载最新版，不再锁死旧 commit 版本，版本号升至 3.3.2。[下载 v3.3.2 正式版及校验文件](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.2)。

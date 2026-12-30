@@ -1,6 +1,6 @@
 # TavernWeave 社区常见问题 Q&A
 
-这份问答收的是 TW 讨论帖里大家反复问的问题，意思相近的合成了一题。答案按当前 **TavernWeaveX无限月读 3.3.2 正式版**和 24 个 Skill 的实际分工整理；完整发行包与校验文件见 [v3.3.2 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.2)。此前的 [v3.3.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)同为 24 个 Skill，[v3.1.3 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3)、[v3.1.2 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.2)与 [v3.1.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.1)均为 23 个 Skill；更早的 [v1.9.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v1.9.1)保留历史包，含 22 个 Skill。使用哪个版本，就按那个版本的清单核对。
+这份问答收的是 TW 讨论帖里大家反复问的问题，意思相近的合成了一题。答案按当前 **TavernWeaveX无限月读 3.3.3 正式版**和 24 个 Skill 的实际分工整理；完整发行包与校验文件见 [v3.3.3 正式发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.3)。此前的 [v3.3.0 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.3.0)同为 24 个 Skill，[v3.1.3 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.3)、[v3.1.2 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.2)与 [v3.1.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v3.1.1)均为 23 个 Skill；更早的 [v1.9.1 发布页](https://github.com/LiarMTTT/TavernWeave/releases/tag/v1.9.1)保留历史包，含 22 个 Skill。使用哪个版本，就按那个版本的清单核对。
 
 不同客户端、酒馆版本和模型服务，表现可能不一样。凡是“装上后到底能不能用”“导进酒馆能不能跑”这类问题，最后都要在你自己的环境里实际试一次。
 
@@ -50,7 +50,7 @@
 
 **A：** 只用 TW 自带的资料的话，不用另装。你要准备的是：
 
-1. **TW 的完整 Skill 清单**：当前 3.3.2 正式版有 24 个；历史 1.9.1 原包有 22 个。按实际选用版本安装，不把两份清单混用。
+1. **TW 的完整 Skill 清单**：当前 3.3.3 正式版有 24 个；历史 1.9.1 原包有 22 个。按实际选用版本安装，不把两份清单混用。
 2. **Host Front Door**：可选，推荐装。
 3. **酒馆（ST）本体**，以及你的作品自己需要的扩展或依赖，按作品需要单独准备。
 
@@ -58,7 +58,7 @@ STDB 的正式指南和筛选过的 AFV 设计、动效参考，已经打包进 
 
 ### Q04. 安装时给 Agent 什么指令？工作目录选哪里？
 
-**A：** 安装指令直接用 [README 的安装指令](https://github.com/LiarMTTT/TavernWeave/blob/main/README.md#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%9B%B4%E6%96%B0)，要求 Agent 按所选版本 `skills/` 的完整清单安装。当前 3.3.2 正式版应核对 `24/24`；历史 1.9.1 原包应核对 `22/22`。
+**A：** 安装指令直接用 [README 的安装指令](https://github.com/LiarMTTT/TavernWeave/blob/main/README.md#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%9B%B4%E6%96%B0)，要求 Agent 按所选版本 `skills/` 的完整清单安装。当前 3.3.3 正式版应核对 `24/24`；历史 1.9.1 原包应核对 `22/22`。
 
 这里有两个容易混的文件夹：
 
@@ -69,7 +69,7 @@ STDB 的正式指南和筛选过的 AFV 设计、动效参考，已经打包进 
 
 **A：** 要看那个环境能不能做到三件事：找到并读取 Skill、读写需要的文件、调用工具。
 
-Codex 和 Claude Code 支持独立技能和插件。ZCode 使用兼容插件入口，Antigravity 有中英两种原生插件。DeepSeek Harness 需要在插件页启用 **TavernWeave X DSH**，再在新任务选择同名预设。已记录的实机检查对应 DSH `0.2.1-rc.2` 与 TW `2.1.0`，其他版本须另验。各端的文件与实际启用方式见[插件指南](https://github.com/LiarMTTT/TavernWeave/blob/main/docs/plugin-guide.md)。
+Codex 和 Claude Code 支持独立技能和插件。ZCode 使用兼容插件入口，Antigravity 有中英两种原生插件。DeepSeek Harness 0.4 请在插件页安装并启用 `TavernWeave-DSH-v3.3.3.tgz`，新建任务后选择 **TavernWeave X DSH** 预设。空白会话里点 Soul 旁的神之手图标，开始对话后从顶部打开面板。各端的文件与实际启用方式见[插件指南](https://github.com/LiarMTTT/TavernWeave/blob/main/docs/plugin-guide.md)。
 
 手机或网页能打开对话时，再让它实际调用一个 Skill，说明用到了哪些文件和工具。
 
@@ -83,7 +83,7 @@ Codex 和 Claude Code 支持独立技能和插件。ZCode 使用兼容插件入�
 
 **A：** 不一定，要分两步确认。
 
-1. **文件齐不齐**：对实际安装目录运行仓库自带的核验器。若使用 3.3.2 正式版，预期是 `INSTALLATION VERIFIED: 24/24`；若使用历史 1.9.1 原包，预期是 `INSTALLATION VERIFIED: 22/22`。这只说明对应版本的 Skill 文件齐全。
+1. **文件齐不齐**：对实际安装目录运行仓库自带的核验器。若使用 3.3.3 正式版，预期是 `INSTALLATION VERIFIED: 24/24`；若使用历史 1.9.1 原包，预期是 `INSTALLATION VERIFIED: 22/22`。这只说明对应版本的 Skill 文件齐全。
 2. **客户端用不用**：新建一个任务或重启客户端，让 Agent 实际调用一个 Skill，并说出它读了哪个入口、做了什么。
 
 仅凭技能数量无法确认当前会话加载了哪个版本。若回答仍沿用旧做法，建议问“请只读报告这次调用的 TW 入口、版本和对应示例的依据。查不到的请标为未知。”再比较插件缓存、独立技能和全局指令各自的版本，先别删任何一份。
@@ -239,6 +239,8 @@ Agent 没读到的内容，要标成“待核实”，不能拿模型的印象�
 
 每一段都要在几种情况下试：新开聊天、换不同开场、编辑或重新生成、切换聊天、重新加载页面。有些开场方式，要等玩家真正发出一条消息，变量才会进入正常的更新流程。
 
+如果新开聊天时先提示首楼没有变量，过一会儿又有了，可能是检查早于写入。TW 3.3.3 调整了首楼复查和冷启动时等待主世界书的时机。已有 TW 工程请用 `tw_card.py update-kit <工程目录> mvu-runtime` 更新后重新导出，再复现一次。
+
 两个常见误区：
 
 - 状态栏显示旧值，不能直接断定模型没更新，也可能是中间某一段断了；
@@ -291,7 +293,7 @@ Agent 没读到的内容，要标成“待核实”，不能拿模型的印象�
 
 检查最终的 JSON／PNG 里真的带着这些资源，或者外部地址在你的环境里打得开。会动的媒体，比如音视频和 Live2D，还要在真实酒馆里看启动、切换、关掉时的表现，以及在手机上的样子。
 
-做港镇大地图和室内装修差分时，也先分清参考结构与实际图片。3.3.0 新增的 `tw-25d-map-builder` 可指导母图、分块、建筑贴图、同墙体坐标的各层差分图与像素检查；要用实际图像工具产出图片，再核对建筑位置、门窗和上下楼梯落点。黑雾视野、头像坐标和地图点选需要交互预览与真实目标酒馆验证；点选只产生待确认坐标或行动，不应直接改写原卡或旧存档。当前正式版 v3.3.2 提供 24 个 Skill，包含地图技能。
+做港镇大地图和室内装修差分时，也先分清参考结构与实际图片。3.3.0 新增的 `tw-25d-map-builder` 可指导母图、分块、建筑贴图、同墙体坐标的各层差分图与像素检查；要用实际图像工具产出图片，再核对建筑位置、门窗和上下楼梯落点。黑雾视野、头像坐标和地图点选需要交互预览与真实目标酒馆验证；点选只产生待确认坐标或行动，不应直接改写原卡或旧存档。当前正式版 v3.3.3 提供 24 个 Skill，包含地图技能。
 
 ### Q30. Agent 说“会用工具”，却没调用 MCP 或 Skill，该怎么办？
 
@@ -321,7 +323,7 @@ Agent 没读到的内容，要标成“待核实”，不能拿模型的印象�
 
 **A：** 一部分能用。创作目标和你确认过的决定可以照用；安装目录、API 的表现、扩展事件和实际运行结果，要按新版本重新查。
 
-- **更新 TW 后**：按所用版本核对 Skill 清单（当前 3.3.2 正式版为 `24/24`；历史 1.9.1 原包为 `22/22`）和全局规则状态，再开新任务实际调用一次 Skill。
+- **更新 TW 后**：按所用版本核对 Skill 清单（当前 3.3.3 正式版为 `24/24`；历史 1.9.1 原包为 `22/22`）和全局规则状态，再开新任务实际调用一次 Skill。
 - **更新 ST 或扩展后**：把受影响的操作在真实酒馆里重新跑一遍。
 
 记录时写明是“旧版本测过”还是“当前版本测过”。
@@ -396,7 +398,7 @@ Agent 没读到的内容，要标成“待核实”，不能拿模型的印象�
 
 ### Q42. 能不能把 TW 的 DeepSeek Harness 适配说成“正式兼容”？
 
-**A：** 目前有独立插件包。历史实机记录是 DSH Desktop `0.2.1-rc.2` 配合 TW `2.1.0` 的部分场景。看 [DSH 记录](https://github.com/LiarMTTT/TavernWeave/blob/main/host-adapters/dsh/dsh-plugin-contract.json)时需要一起核对 `acceptedDshVersion` 和 `acceptedPackageVersion`，不能把旧包的结论套用到新版。
+**A：** 请写清宿主和版本。针对 [#16](https://github.com/LiarMTTT/TavernWeave/issues/16) 的修复已在 Windows 上用 DSH Web `0.4.0-rc.2` 和 `0.4.1-alpha.1` 测过，能选择预设、列出 24 个 TW 技能并使用神之手文件功能。此前的桌面实测对应 DSH Desktop `0.2.1-rc.2` 和 TW `2.1.0`。新版 Desktop、模型调用与真实酒馆仍需分别核对，详见 [DSH 记录](https://github.com/LiarMTTT/TavernWeave/blob/main/host-adapters/dsh/runtime-acceptance.md)。
 
 对外介绍时要写清验证到哪一步：插件安装、preset 选择、Skill 加载、真实酒馆与模型效果是不同证据。等目标环境里安装、选择 preset、找到 Skill、调用工具和做出实际作品都跑通了，再更新说法。
 
